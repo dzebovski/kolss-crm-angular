@@ -171,6 +171,12 @@ export class V2LeadCardService {
     await this.leads.translateHistoryEvent(leadId, eventId);
   }
 
+  /** English translation of free text (the first message), not stored. */
+  async translateText(text: string): Promise<string> {
+    const result = await this.api.translateText({ text, targetLanguage: 'EN' });
+    return result.translation;
+  }
+
   /** Call result or lead status popup (`v2_status` activity, contract §3.2). */
   async recordStatus(
     leadId: string,

@@ -103,12 +103,17 @@ export class V2LeadTimeline {
   readonly pending = input(false);
   /** Event ids whose translation is being requested. */
   readonly translating = input<ReadonlySet<string>>(new Set());
+  /** On-screen English translations of the first message, keyed by its text (not stored). */
+  readonly quoteTranslations = input<ReadonlyMap<string, string>>(new Map());
+  /** First-message texts whose translation is being requested. */
+  readonly translatingQuotes = input<ReadonlySet<string>>(new Set());
   readonly attachmentError = input<{ readonly eventId: string; readonly message: string } | null>(
     null,
   );
   readonly editRequested = output<LeadEvent>();
   readonly deleteRequested = output<LeadEvent>();
   readonly translateRequested = output<LeadEvent>();
+  readonly translateQuoteRequested = output<string>();
   readonly openAttachmentRequested = output<{
     readonly eventId: string;
     readonly documentId: string;
@@ -127,11 +132,13 @@ export class V2LeadTimeline {
     const now = this.now();
     const locale = this.i18n.locale();
     const canMutate = this.canMutate();
+    const quoteTranslations = this.quoteTranslations();
     return this.items()
       .filter((item) => matchesV2TimelineFilter(item, this.filter()))
       .map((item) => {
         const event = item.event;
         const mutable = Boolean(event && canMutate(event));
+        const quoteTranslation = item.quote ? (quoteTranslations.get(item.quote) ?? null) : null;
         return {
           id: item.id,
           event,
@@ -164,11 +171,12 @@ export class V2LeadTimeline {
                 }),
               }
             : null,
-          translation: event?.translationEn ?? null,
+          translation: event?.translationEn ?? quoteTranslation,
           canEdit: mutable && Boolean(event && v2EventCorrectionType(event)),
           edited: Boolean(event?.editAudit || event?.correctionAudit),
           canDelete: mutable,
           canTranslate: Boolean(event?.comment?.trim() && !event.translationEn),
+          canTranslateQuote: Boolean(item.quote && !quoteTranslation),
         };
       });
   });

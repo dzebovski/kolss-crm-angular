@@ -198,6 +198,8 @@ export class V2LeadCardPage {
   protected readonly entryPending = signal(false);
   protected readonly attachmentError = signal<{ eventId: string; message: string } | null>(null);
   protected readonly translatingIds = signal<ReadonlySet<string>>(new Set());
+  protected readonly quoteTranslations = signal<ReadonlyMap<string, string>>(new Map());
+  protected readonly translatingQuotes = signal<ReadonlySet<string>>(new Set());
 
   protected readonly timeline = computed(() => {
     const lead = this.loaded()?.lead;
@@ -388,6 +390,25 @@ export class V2LeadCardPage {
       this.translatingIds.update((ids) => {
         const next = new Set(ids);
         next.delete(event.id);
+        return next;
+      });
+    }
+  }
+
+  /** First message: translated on screen only (`/v1/translate`), the lead has no field for it. */
+  protected async translateQuote(text: string): Promise<void> {
+    if (this.translatingQuotes().has(text)) return;
+    this.translatingQuotes.update((texts) => new Set(texts).add(text));
+    this.actionError.set('');
+    try {
+      const translation = await this.service.translateText(text);
+      this.quoteTranslations.update((map) => new Map(map).set(text, translation));
+    } catch {
+      this.actionError.set(this.i18n.t('leadDetail.translationFailed'));
+    } finally {
+      this.translatingQuotes.update((texts) => {
+        const next = new Set(texts);
+        next.delete(text);
         return next;
       });
     }

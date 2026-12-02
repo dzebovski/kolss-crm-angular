@@ -133,10 +133,13 @@
       [canMutate]="canMutateEntry"
       [pending]="entryPending()"
       [translating]="translatingIds()"
+      [quoteTranslations]="quoteTranslations()"
+      [translatingQuotes]="translatingQuotes()"
       [attachmentError]="attachmentError()"
       (editRequested)="editEntry($event)"
       (deleteRequested)="deleteEntry($event)"
       (translateRequested)="translateEntry($event)"
+      (translateQuoteRequested)="translateQuote($event)"
       (openAttachmentRequested)="openAttachment($event)"
     />
   }
