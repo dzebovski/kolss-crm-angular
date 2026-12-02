@@ -2013,6 +2013,8 @@ export const messagesUk = {
   'v2.projectCard.paidTotal': 'Оплачено',
   'v2.projectCard.paidNone': 'Оплат немає',
   'v2.projectCard.paymentCount': 'Оплат: {count}',
+  'v2.projectCard.remaining': 'Залишилось',
+  'v2.projectCard.paidInFull': 'Сплачено повністю',
   'v2.projectMeetings.tasks': 'Задачі',
   'v2.projectMeetings.addTask': 'Додати задачу',
   'v2.projectMeetings.noTasks': 'Задач ще немає.',

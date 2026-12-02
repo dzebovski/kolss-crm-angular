@@ -173,3 +173,59 @@
   font-size: 13px;
   color: var(--v2-danger);
 }
+
+// Paid field: share of the estimate paid and what is left (estimate − payments, estimate currency).
+.v2-project-header__field .v2-project-header__balance {
+  display: flex;
+  align-items: center;
+  gap: var(--v2-space-2);
+  margin-top: 2px;
+}
+
+.v2-project-header__bar {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--v2-line);
+}
+
+.v2-project-header__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--v2-ink);
+}
+
+.v2-project-header__percent {
+  color: var(--v2-muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-project-header__field .v2-project-header__remaining {
+  color: var(--v2-muted);
+  font-size: 12px;
+  font-weight: 400;
+
+  strong {
+    color: var(--v2-ink);
+    font-weight: 600;
+  }
+}
+
+.v2-project-header__field .v2-project-header__remaining--done {
+  color: var(--v2-success-ink);
+  font-weight: 500;
+}
+
+.v2-project-header__field .v2-project-header__remaining--over strong {
+  color: var(--v2-warning-ink);
+}
+
+.v2-project-header__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v2-space-1) var(--v2-space-3);
+}

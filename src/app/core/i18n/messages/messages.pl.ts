@@ -2021,6 +2021,8 @@ export const messagesPl: Record<MessageKey, string> = {
   'v2.projectCard.paidTotal': 'Zapłacono',
   'v2.projectCard.paidNone': 'Brak płatności',
   'v2.projectCard.paymentCount': 'Płatności: {count}',
+  'v2.projectCard.remaining': 'Do zapłaty',
+  'v2.projectCard.paidInFull': 'Zapłacono w całości',
   'v2.projectMeetings.tasks': 'Zadania',
   'v2.projectMeetings.addTask': 'Dodaj zadanie',
   'v2.projectMeetings.noTasks': 'Brak zadań.',

@@ -126,18 +126,47 @@
     <dd [class.v2-project-header__unset]="!paid()">
       {{ paid() ?? ('v2.projectCard.paidNone' | translate) }}
     </dd>
-    <dd class="v2-project-header__sub">
+    @if (balance(); as left) {
+      <dd class="v2-project-header__balance">
+        <span class="v2-project-header__bar" aria-hidden="true">
+          <span class="v2-project-header__bar-fill" [style.width.%]="left.percent"></span>
+        </span>
+        <span class="v2-project-header__percent">{{ left.percent }}%</span>
+      </dd>
+      <dd
+        class="v2-project-header__remaining"
+        [class.v2-project-header__remaining--done]="left.kind === 'done'"
+        [class.v2-project-header__remaining--over]="left.kind === 'over'"
+        [attr.title]="
+          left.otherCurrencies ? ('v2.projectPayments.otherCurrencies' | translate) : null
+        "
+      >
+        @switch (left.kind) {
+          @case ('due') {
+            {{ 'v2.projectCard.remaining' | translate }} <strong>{{ left.text }}</strong>
+          }
+          @case ('done') {
+            {{ 'v2.projectCard.paidInFull' | translate }}
+          }
+          @case ('over') {
+            {{ 'v2.projectPayments.overpaid' | translate }} <strong>{{ left.text }}</strong>
+          }
+        }
+        @if (left.otherCurrencies) {
+          <span aria-hidden="true">*</span>
+        }
+      </dd>
+    }
+    <dd class="v2-project-header__sub v2-project-header__links">
       <a class="v2-project-header__link" [routerLink]="['/v2/projects', current.id, 'payments']">
         {{ 'v2.projectCard.paymentCount' | translate: { count: current.payments.length } }}
       </a>
-    </dd>
-    @if (allowed.canAddPayment) {
-      <dd>
+      @if (allowed.canAddPayment) {
         <button type="button" class="v2-project-header__link" (click)="addPayment.emit()">
           {{ 'v2.projectCard.payment.add' | translate }}
         </button>
-      </dd>
-    }
+      }
+    </dd>
   </div>
 </dl>
 

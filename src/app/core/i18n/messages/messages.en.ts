@@ -2014,6 +2014,8 @@ export const messagesEn: Record<MessageKey, string> = {
   'v2.projectCard.paidTotal': 'Paid',
   'v2.projectCard.paidNone': 'No payments',
   'v2.projectCard.paymentCount': 'Payments: {count}',
+  'v2.projectCard.remaining': 'Left to pay',
+  'v2.projectCard.paidInFull': 'Paid in full',
   'v2.projectMeetings.tasks': 'Tasks',
   'v2.projectMeetings.addTask': 'Add task',
   'v2.projectMeetings.noTasks': 'No tasks yet.',

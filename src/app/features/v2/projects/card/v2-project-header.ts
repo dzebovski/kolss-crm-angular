@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { formatV2CardDate } from '@domain/v2/date-format';
-import { formatV2Money } from '@domain/v2/project-money';
+import { formatV2Money, v2PercentOf, v2ProjectBalance } from '@domain/v2/project-money';
 import { v2IsProjectClosed, type V2ProjectActions } from '@domain/v2/project-status';
 import type { V2Project } from '@domain/v2/project.types';
 import { V2Button } from '../../ui/v2-button';
@@ -61,6 +61,19 @@ export class V2ProjectHeader {
     const locale = this.i18n.locale();
     const totals = this.project().paidTotals.map((money) => formatV2Money(money, locale));
     return totals.length ? totals.join(' + ') : null;
+  });
+  /** Estimate minus payments in the estimate's currency; null without an estimate. */
+  protected readonly balance = computed(() => {
+    const { estimate, paidTotals } = this.project();
+    const balance = v2ProjectBalance(estimate, paidTotals);
+    if (!estimate || !balance) return null;
+    const left = balance.remaining.amount;
+    return {
+      kind: left > 0 ? 'due' : left < 0 ? 'over' : 'done',
+      text: formatV2Money({ ...balance.remaining, amount: Math.abs(left) }, this.i18n.locale()),
+      percent: v2PercentOf(balance.paid.amount, estimate.amount),
+      otherCurrencies: balance.otherCurrencies,
+    } as const;
   });
   /** Tooltip of a locked Project finished: the viewer hint, else "only from Installation". */
   protected readonly finishHint = computed(() =>

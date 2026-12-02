@@ -21,7 +21,8 @@ const GENERATED = [
   'v2.projectCard.generate.main',
 ] as const satisfies readonly MessageKey[];
 
-// Tabs of Project card v4 (owner decisions 2026-11-14): Documents (upload several files, list,
+// Tabs of Project card v4 (owner decisions 2026-11-14; order 2026-12-02: Statuses & tasks first and
+// open by default): Documents (upload several files, list,
 // download, delete — P11; generation comes with P14) and Statuses & tasks (comments, the project's
 // tasks and meetings — P12). Comments are read here, the timeline only notes them.
 @Component({
@@ -70,10 +71,10 @@ export class V2ProjectTabs {
   readonly deleteDocument = output<V2ProjectDocument>();
   readonly addComment = output<void>();
 
-  protected readonly tab = signal<V2ProjectTab>('documents');
+  protected readonly tab = signal<V2ProjectTab>('statuses');
   protected readonly tabs: readonly { id: V2ProjectTab; labelKey: MessageKey }[] = [
-    { id: 'documents', labelKey: 'v2.projectCard.tab.documents' },
     { id: 'statuses', labelKey: 'v2.projectCard.tab.statuses' },
+    { id: 'documents', labelKey: 'v2.projectCard.tab.documents' },
   ];
   protected readonly generated = GENERATED;
 
