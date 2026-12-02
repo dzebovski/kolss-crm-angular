@@ -33,6 +33,13 @@ describe('parseV2TasksQuery', () => {
     });
   });
 
+  it('opens Team only for super admins, without search, person or open task', () => {
+    expect(parseV2TasksQuery({ view: 'team' }, true).view).toBe('my_day');
+    expect(
+      parseV2TasksQuery({ view: 'team', q: 'x', who: 'u1', task: 'manual:t1' }, true, true),
+    ).toMatchObject({ view: 'team', q: '', assigneeId: '', taskId: null });
+  });
+
   it('ignores the person filter outside All tasks and lets a list win', () => {
     expect(parseV2TasksQuery({ view: 'done', who: 'u1' }, true).assigneeId).toBe('');
     expect(parseV2TasksQuery({ view: 'upcoming', list: 'L1' }, true)).toMatchObject({

@@ -15,10 +15,12 @@ import { AuthService } from '@core/auth/auth.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import type { MessageKey } from '@core/i18n/messages';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { canViewAllTasks } from '@core/policy/task.policy';
+import { isOfficeId, OFFICE_CONFIG } from '@core/office/office.config';
+import { canViewAllTasks, canViewTeamTasks } from '@core/policy/task.policy';
 import { SessionService } from '@core/session/session.service';
 import { formatV2CardDate } from '@domain/v2/date-format';
 import { v2CanEditTaskList } from '@domain/v2/task-form';
+import { v2TaskTeamSummary, v2TeamPeople, v2TeamTotals } from '@domain/v2/task-team';
 import {
   v2DayProgress,
   v2GroupTasks,
@@ -54,6 +56,7 @@ import {
 } from './v2-tasks-query';
 import { V2TasksNewMenu } from './v2-tasks-new-menu';
 import { V2TasksSidebar } from './v2-tasks-sidebar';
+import { V2TasksTeam, type V2TeamOfficeView } from './v2-tasks-team';
 import { V2TasksToolbar } from './v2-tasks-toolbar';
 
 /** URL update delay after typing in search, as the leads list; also debounces the fetch. */
@@ -82,6 +85,7 @@ interface GroupCard {
     V2TaskPanel,
     V2TasksNewMenu,
     V2TasksSidebar,
+    V2TasksTeam,
     V2TasksToolbar,
   ],
   templateUrl: './v2-tasks-page.html',
@@ -108,6 +112,7 @@ export class V2TasksPage {
   readonly task = input<string>();
 
   protected readonly canViewAll = computed(() => canViewAllTasks(this.auth.profile()?.role));
+  protected readonly canViewTeam = computed(() => canViewTeamTasks(this.auth.profile()?.role));
   protected readonly query = computed(() =>
     parseV2TasksQuery(
       {
@@ -119,6 +124,7 @@ export class V2TasksPage {
         task: this.task(),
       },
       this.canViewAll(),
+      this.canViewTeam(),
     ),
   );
 
@@ -132,8 +138,9 @@ export class V2TasksPage {
 
   private readonly filters = computed<V2TaskFeedFilters>(() => {
     const query = this.query();
+    // Team counts the `all` feed (everyone, open + done today) in the CRM.
     return {
-      view: query.view,
+      view: query.view === 'team' ? 'all' : query.view,
       listId: query.listId,
       officeId: this.session.selectedOfficeId(),
       assigneeId: query.assigneeId || null,
@@ -230,8 +237,29 @@ export class V2TasksPage {
     ];
   });
 
+  protected readonly isTeamView = computed(() => this.query().view === 'team');
+  /** Team: the office picked in the header, else every office the viewer may filter by. */
+  protected readonly teamOffices = computed<readonly V2TeamOfficeView[]>(() => {
+    if (!this.isTeamView()) return [];
+    const selected = this.session.selectedOfficeId();
+    const offices = (this.session.officeContext()?.filterOffices ?? [])
+      .filter((office) => office.is_active && (selected === null || office.id === selected))
+      .map((office) => ({ id: office.id, code: office.code }))
+      .sort((a, b) => this.officeOrder(a.code) - this.officeOrder(b.code));
+    return v2TaskTeamSummary(this.items(), offices, v2TeamPeople(this.employees()), this.now()).map(
+      (office) => ({
+        ...office,
+        label: isOfficeId(office.officeCode)
+          ? this.i18n.t(OFFICE_CONFIG[office.officeCode].nameKey)
+          : office.officeCode,
+      }),
+    );
+  });
+  protected readonly teamTotals = computed(() => v2TeamTotals(this.teamOffices()));
+
   protected readonly cards = computed<readonly GroupCard[]>(() => {
     const view = this.query().view;
+    if (view === 'team') return [];
     const now = this.now();
     const locale = this.i18n.locale();
     const t = (key: MessageKey, params?: Record<string, string | number>): string =>
@@ -368,6 +396,10 @@ export class V2TasksPage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  private officeOrder(code: string): number {
+    return isOfficeId(code) ? OFFICE_CONFIG[code].sortOrder : Number.MAX_SAFE_INTEGER;
   }
 
   private navigate(patch: Partial<V2TasksQuery>): void {

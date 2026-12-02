@@ -14,6 +14,7 @@
     [lists]="lists()"
     [listsFailed]="listsFailed()"
     [canViewAll]="canViewAll()"
+    [canViewTeam]="canViewTeam()"
     (newList)="openListDialog()"
   />
 
@@ -31,6 +32,7 @@
         [title]="title()"
         [subtitle]="subtitle()"
         [progress]="progress()"
+        [showSearch]="!isTeamView()"
         [search]="searchText()"
         [assigneeOptions]="assigneeOptions()"
         [assignee]="query().assigneeId"
@@ -70,6 +72,11 @@
           {{ 'v2.tasks.retry' | translate }}
         </button>
       </app-v2-empty-state>
+    } @else if (isTeamView()) {
+      <app-v2-tasks-team [totals]="teamTotals()" [offices]="teamOffices()" />
+      @if (truncated()) {
+        <p class="v2-tasks__note">{{ 'v2.tasks.team.truncated' | translate }}</p>
+      }
     } @else {
       @for (card of cards(); track card.group.key) {
         <app-v2-task-group

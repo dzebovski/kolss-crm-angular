@@ -39,13 +39,15 @@ import { V2_TASK_CHIP_KINDS, V2_TASK_CHIP_LABEL, V2_TASK_KIND_TONE } from './v2-
     </div>
 
     <div class="v2-toolbar__filters">
-      <app-v2-search-field
-        class="v2-toolbar__search"
-        [ariaLabel]="'v2.tasks.search.label' | translate"
-        [placeholder]="'v2.tasks.search.placeholder' | translate"
-        [value]="search()"
-        (valueChange)="searchChange.emit($event)"
-      />
+      @if (showSearch()) {
+        <app-v2-search-field
+          class="v2-toolbar__search"
+          [ariaLabel]="'v2.tasks.search.label' | translate"
+          [placeholder]="'v2.tasks.search.placeholder' | translate"
+          [value]="search()"
+          (valueChange)="searchChange.emit($event)"
+        />
+      }
       @if (assigneeOptions(); as options) {
         <app-v2-select
           class="v2-toolbar__assignee"
@@ -55,7 +57,9 @@ import { V2_TASK_CHIP_KINDS, V2_TASK_CHIP_LABEL, V2_TASK_KIND_TONE } from './v2-
           (valueChange)="assigneeChange.emit($event)"
         />
       }
-      <span class="v2-toolbar__divider" aria-hidden="true"></span>
+      @if (showSearch() || assigneeOptions()) {
+        <span class="v2-toolbar__divider" aria-hidden="true"></span>
+      }
       <div
         class="v2-toolbar__chips"
         role="group"
@@ -90,6 +94,8 @@ export class V2TasksToolbar {
   readonly subtitle = input('');
   /** My day only. */
   readonly progress = input<V2DayProgress | null>(null);
+  /** Team has no search: it counts everyone's tasks. */
+  readonly showSearch = input(true);
   readonly search = input('');
   /** All tasks only: the person filter's options (first = Everyone); `null` hides it. */
   readonly assigneeOptions = input<readonly V2SelectOption[] | null>(null);

@@ -52,17 +52,22 @@ export const V2_TASK_KIND_TONE: Record<V2TaskKind, { readonly fg: string; readon
   personal: { fg: 'var(--v2-muted)', bg: 'var(--v2-surface-sunk)' },
 };
 
-export const V2_TASK_VIEW_LABEL: Record<Exclude<V2TaskView, 'list'>, MessageKey> = {
+/** Page views with a title: the API's views (but `list`) and Team. */
+export type V2TaskTitledView = Exclude<V2TaskView, 'list'> | 'team';
+
+export const V2_TASK_VIEW_LABEL: Record<V2TaskTitledView, MessageKey> = {
   my_day: 'v2.tasks.view.my_day',
   upcoming: 'v2.tasks.view.upcoming',
   all: 'v2.tasks.view.all',
+  team: 'v2.tasks.view.team',
   done: 'v2.tasks.view.done',
 };
 
-export const V2_TASK_VIEW_SUB: Record<Exclude<V2TaskView, 'list'>, MessageKey> = {
+export const V2_TASK_VIEW_SUB: Record<V2TaskTitledView, MessageKey> = {
   my_day: 'v2.tasks.sub.my_day',
   upcoming: 'v2.tasks.sub.upcoming',
   all: 'v2.tasks.sub.all',
+  team: 'v2.tasks.sub.team',
   done: 'v2.tasks.sub.done',
 };
 

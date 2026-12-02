@@ -12,6 +12,11 @@ export function canViewAllTasks(role: UserRole | null | undefined): boolean {
   return role === ROLE_SUPER_ADMIN || role === ROLE_OFFICE_ADMIN || role === ROLE_CURATOR;
 }
 
+/** "Team" (everyone's tasks per office and person) is for super admins only (owner, 2026-12-02); it reads the `all` feed. */
+export function canViewTeamTasks(role: UserRole | null | undefined): boolean {
+  return role === ROLE_SUPER_ADMIN;
+}
+
 /** Admins may delete any manual task they can edit (Q-T3); others only their own. */
 export function isTaskAdmin(role: UserRole | null | undefined): boolean {
   return role === ROLE_SUPER_ADMIN || role === ROLE_OFFICE_ADMIN;

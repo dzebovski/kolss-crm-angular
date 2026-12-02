@@ -2,18 +2,18 @@ import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import type { V2TaskCounts, V2TaskList, V2TaskView } from '@domain/v2/task.types';
+import type { V2TaskCounts, V2TaskList } from '@domain/v2/task.types';
+import { V2_TASK_VIEW_LABEL, type V2TaskTitledView } from './v2-task-labels';
+import type { V2TasksPageView } from './v2-tasks-query';
 
 interface NavLink {
-  readonly view: Exclude<V2TaskView, 'list'>;
-  readonly labelKey:
-    'v2.tasks.view.my_day' | 'v2.tasks.view.upcoming' | 'v2.tasks.view.all' | 'v2.tasks.view.done';
+  readonly view: V2TaskTitledView;
   readonly count: number | null;
   readonly danger: boolean;
 }
 
 // Views and task lists (Tasks-my-day-panel.dc.html, left card, 248px): My day, Upcoming, All
-// tasks (admins, curators), Done, then TASK LISTS with a + button and `done/total` per list.
+// tasks (admins, curators), Team (super admins; not drawn, added 2026-12-02), Done, then TASK LISTS with a + button and `done/total` per list.
 // The links keep the search and the source chips and drop the task selection.
 @Component({
   selector: 'app-v2-tasks-sidebar',
@@ -33,7 +33,7 @@ interface NavLink {
           queryParamsHandling="merge"
           [attr.aria-current]="link.view === view() && !listId() ? 'page' : null"
         >
-          <span>{{ link.labelKey | translate }}</span>
+          <span>{{ label(link.view) | translate }}</span>
           @if (link.count !== null) {
             <span class="v2-tasks-nav__count" [class.v2-tasks-nav__count--danger]="link.danger">
               {{
@@ -84,13 +84,15 @@ interface NavLink {
   styleUrl: './v2-tasks-sidebar.scss',
 })
 export class V2TasksSidebar {
-  readonly view = input.required<V2TaskView>();
+  readonly view = input.required<V2TasksPageView>();
   readonly listId = input<string | null>(null);
   readonly counts = input<V2TaskCounts | null>(null);
   readonly lists = input<readonly V2TaskList[]>([]);
   readonly listsFailed = input(false);
   /** "All tasks" is for admins and curators. */
   readonly canViewAll = input(false);
+  /** "Team" is for super admins. */
+  readonly canViewTeam = input(false);
 
   readonly newList = output<void>();
 
@@ -99,13 +101,11 @@ export class V2TasksSidebar {
     const links: NavLink[] = [
       {
         view: 'my_day',
-        labelKey: 'v2.tasks.view.my_day',
         count: counts?.myDay ?? null,
         danger: false,
       },
       {
         view: 'upcoming',
-        labelKey: 'v2.tasks.view.upcoming',
         count: counts?.upcoming ?? null,
         danger: false,
       },
@@ -113,12 +113,18 @@ export class V2TasksSidebar {
     if (this.canViewAll()) {
       links.push({
         view: 'all',
-        labelKey: 'v2.tasks.view.all',
         count: counts?.overdue ?? null,
         danger: true,
       });
     }
-    links.push({ view: 'done', labelKey: 'v2.tasks.view.done', count: null, danger: false });
+    if (this.canViewTeam()) {
+      links.push({ view: 'team', count: null, danger: false });
+    }
+    links.push({ view: 'done', count: null, danger: false });
     return links;
   });
+
+  protected label(view: V2TaskTitledView): (typeof V2_TASK_VIEW_LABEL)[V2TaskTitledView] {
+    return V2_TASK_VIEW_LABEL[view];
+  }
 }
