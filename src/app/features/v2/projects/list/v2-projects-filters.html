@@ -21,6 +21,15 @@
       />
     }
 
+    @if (sort(); as sort) {
+      <app-v2-segmented-control
+        [options]="sortOptions()"
+        [value]="sort"
+        [ariaLabel]="'v2.list.sort' | translate"
+        (valueChange)="sortChange.emit($event)"
+      />
+    }
+
     <div class="v2-pfilters__spacer"></div>
 
     @if (filtersActive()) {

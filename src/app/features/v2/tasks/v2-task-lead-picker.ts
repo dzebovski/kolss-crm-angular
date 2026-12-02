@@ -211,6 +211,7 @@ export class V2TaskLeadPicker {
             search: params,
             statuses: [],
             ratings: [],
+            sort: 'created',
           },
           '',
         )

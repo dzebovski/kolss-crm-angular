@@ -6,7 +6,7 @@
   <div class="v2-table__scroll">
     <div class="v2-table__row v2-table__head">
       <span class="v2-table__sorted">
-        {{ 'v2.leads.col.date' | translate }}
+        {{ (sort() === 'activity' ? 'v2.list.col.activity' : 'v2.leads.col.date') | translate }}
         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 5v14" />
           <path d="M6 13l6 6 6-6" />

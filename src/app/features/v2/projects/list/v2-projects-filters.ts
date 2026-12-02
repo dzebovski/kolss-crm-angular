@@ -7,9 +7,11 @@ import {
   V2_PROJECT_STATUS_COLOR,
   v2ProjectStatusLabelKey,
 } from '@domain/v2/project-status';
+import type { V2ListSort } from '@domain/v2/lead-list.rules';
 import type { V2ProjectFacets, V2ProjectStatus } from '@domain/v2/project.types';
 import { V2FilterChip } from '../../ui/v2-filter-chip';
 import { V2SearchField } from '../../ui/v2-search-field';
+import { V2SegmentedControl, type V2SegmentOption } from '../../ui/v2-segmented-control';
 import { V2Select, type V2SelectOption } from '../../ui/v2-select';
 
 export interface V2ProjectChip {
@@ -62,11 +64,12 @@ export function v2ManagerOptions(
   ];
 }
 
-// Filters card of the Projects-list board: search, manager select, Clear filters and the
-// multi-select status chips with counts. Presentational: the page owns the state (query params).
+// Filters card of the Projects-list board: search, manager select, the Newest / Recent activity
+// sort (list only; v1 parity, not on the board), Clear filters and the multi-select status chips
+// with counts. Presentational: the page owns the state (query params).
 @Component({
   selector: 'app-v2-projects-filters',
-  imports: [TranslatePipe, V2FilterChip, V2SearchField, V2Select],
+  imports: [TranslatePipe, V2FilterChip, V2SearchField, V2SegmentedControl, V2Select],
   templateUrl: './v2-projects-filters.html',
   styleUrl: './v2-projects-filters.scss',
 })
@@ -80,9 +83,13 @@ export class V2ProjectsFilters {
   /** The kanban has a column per stage, so it hides the status chips. */
   readonly showStatuses = input(true);
   readonly filtersActive = input.required<boolean>();
+  /** List order; `null` hides the sort (the kanban). */
+  readonly sort = input<V2ListSort | null>(null);
+  readonly sortOptions = input<readonly V2SegmentOption<V2ListSort>[]>([]);
 
   readonly searchChange = output<string>();
   readonly managerChange = output<string>();
+  readonly sortChange = output<V2ListSort>();
   readonly statusToggle = output<V2ProjectStatus>();
   readonly clear = output<void>();
 }

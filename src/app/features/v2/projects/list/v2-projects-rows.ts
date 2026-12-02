@@ -2,6 +2,7 @@ import type { MessageKey } from '@core/i18n/messages';
 import type { LocaleCode } from '@domain/i18n.types';
 import { calendarDayDiff, formatV2CardDate, formatV2RelativeTime } from '@domain/v2/date-format';
 import type { V2LeadProduct } from '@domain/v2/lead-card.types';
+import type { V2ListSort } from '@domain/v2/lead-list.rules';
 import { v2Initials } from '@domain/v2/lead-list.rules';
 import { v2ProjectMoneyCell, type V2ProjectMoneyCell } from '@domain/v2/project-money';
 import { v2ProjectNextEvent, type V2ProjectNextEvent } from '@domain/v2/project-status';
@@ -11,6 +12,7 @@ import { V2_PRODUCT_LABEL } from '../../ui/v2-lead-labels';
 /** What a table row and a kanban card show for one project. */
 export interface V2ProjectRow {
   readonly project: V2ProjectListItem;
+  /** First column: the creation day, or the last activity day in the activity sort. */
   readonly created: string;
   /** Products as one title (`Kitchen + wardrobe`), empty without products. */
   readonly title: string;
@@ -26,11 +28,16 @@ export function toV2ProjectRow(
   now: Date,
   locale: LocaleCode,
   t: (key: MessageKey) => string,
+  sort: V2ListSort = 'created',
 ): V2ProjectRow {
   const next = v2ProjectNextEvent(project, now);
   return {
     project,
-    created: formatV2CardDate(project.createdAt, now, locale),
+    created: formatV2CardDate(
+      sort === 'activity' ? project.lastActivityAt : project.createdAt,
+      now,
+      locale,
+    ),
     title: joinV2ProductLabels(
       project.products.map((product) => {
         const key = V2_PRODUCT_LABEL[product as V2LeadProduct] as MessageKey | undefined;

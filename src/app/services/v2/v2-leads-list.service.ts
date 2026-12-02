@@ -4,6 +4,7 @@ import { KolssApiClient } from '@core/api/generated/kolss-api.client';
 import type { CreateLeadRequest, LeadFacetsResponse } from '@core/api/generated/kolss-api.types';
 import { v2LeadColumnsFromRow } from '@domain/v2/lead-card.mapper';
 import { toV2LeadListItem } from '@domain/v2/lead-view.mapper';
+import type { V2ListSort } from '@domain/v2/lead-list.rules';
 import type { V2LeadListItem, V2LeadRating, V2LeadStatus } from '@domain/v2/lead-view.types';
 import { mapLeadListRow } from '@services/leads.mapper';
 
@@ -20,6 +21,8 @@ export interface V2LeadsListFilters {
   readonly search: string;
   readonly statuses: readonly V2LeadStatus[];
   readonly ratings: readonly V2LeadRating[];
+  /** `activity`: most recently active first, and the period bounds the last activity. */
+  readonly sort: V2ListSort;
 }
 
 export interface V2LeadsPage {
@@ -72,6 +75,7 @@ export class V2LeadsListService {
       days: filters.days ?? undefined,
       createdFrom: filters.createdFrom ?? undefined,
       createdTo: filters.createdTo ?? undefined,
+      sort: filters.sort === 'activity' ? 'activity' : undefined,
     };
   }
 }

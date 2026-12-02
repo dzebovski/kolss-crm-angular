@@ -52,5 +52,7 @@ export interface V2LeadListItem {
   readonly managerName: string | null;
   /** ISO timestamp the lead arrived; drives the list date column and month groups. */
   readonly createdAt: string;
+  /** ISO timestamp of the latest activity (arrival or newest event); the "Recent activity" sort. */
+  readonly lastActivityAt: string;
   readonly lastComment: V2LeadLastComment | null;
 }

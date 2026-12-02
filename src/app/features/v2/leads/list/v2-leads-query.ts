@@ -6,12 +6,15 @@ import {
   V2_LEAD_RATING_FILTERS,
   V2_LEAD_STATUS_FILTERS,
   type V2LeadPeriod,
+  type V2ListSort,
 } from '@domain/v2/lead-list.rules';
 import type { V2LeadRating, V2LeadStatus } from '@domain/v2/lead-view.types';
 
-/** Deep-linkable list filters: `?q=…&period=week&status=later,noanswer&rating=hot`. */
+/** Deep-linkable list filters: `?q=…&period=week&status=later,noanswer&rating=hot&sort=activity`. */
 export interface V2LeadsQuery {
   readonly q: string;
+  /** `activity` also makes the period mean "active within", as in the v1 list. */
+  readonly sort: V2ListSort;
   readonly period: V2LeadPeriod;
   readonly createdFrom: string | null;
   readonly createdTo: string | null;
@@ -21,6 +24,7 @@ export interface V2LeadsQuery {
 
 export interface V2LeadsRawQuery {
   readonly q?: string | null;
+  readonly sort?: string | null;
   readonly period?: string | null;
   readonly createdFrom?: string | null;
   readonly createdTo?: string | null;
@@ -48,6 +52,7 @@ export function parseV2LeadsQuery(raw: V2LeadsRawQuery): V2LeadsQuery {
     );
   return {
     q: raw.q ?? '',
+    sort: raw.sort === 'activity' ? 'activity' : 'created',
     period: customValid
       ? 'custom'
       : period in V2_LEAD_PERIOD_DAYS && period !== 'custom'
@@ -64,6 +69,7 @@ export function parseV2LeadsQuery(raw: V2LeadsRawQuery): V2LeadsQuery {
 export function toV2LeadsQueryParams(query: V2LeadsQuery): Params {
   return {
     q: query.q.trim() || null,
+    sort: query.sort === 'activity' ? 'activity' : null,
     period: query.period === V2_DEFAULT_LEAD_PERIOD ? null : query.period,
     createdFrom: query.period === 'custom' ? query.createdFrom : null,
     createdTo: query.period === 'custom' ? query.createdTo : null,

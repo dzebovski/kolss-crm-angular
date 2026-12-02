@@ -126,6 +126,7 @@ export function toV2ProjectListItem(item: ProjectListItem): V2ProjectListItem {
     estimate: item.estimate ? toMoney(item.estimate) : null,
     paidTotals: item.paidTotals.map(toMoney),
     createdAt: item.createdAt,
+    lastActivityAt: item.lastActivityAt,
     lastComment: item.lastComment ? { text: item.lastComment.text, at: item.lastComment.at } : null,
   };
 }

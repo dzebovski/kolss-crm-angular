@@ -7,7 +7,7 @@ import type {
   ShowroomVisitRow,
 } from '@services/leads.mapper';
 
-export const API_CONTRACT_VERSION = '2.45.0' as const;
+export const API_CONTRACT_VERSION = '2.46.0' as const;
 
 /** CRM v2 lead rating (`leads.rating`, OpenAPI `LeadRating`, 2.20.0). */
 export type LeadRating = 'cold' | 'medium' | 'hot';
@@ -828,6 +828,8 @@ export interface ProjectListItem {
   /** Payments summed per currency (2.43.0). */
   readonly paidTotals: readonly ProjectMoney[];
   readonly createdAt: string;
+  /** Added in 2.46.0. */
+  readonly lastActivityAt: string;
   readonly lastComment: { readonly text: string; readonly at: string } | null;
 }
 
@@ -837,6 +839,12 @@ export interface ProjectListResponse {
   readonly nextCursor: string;
 }
 
+/**
+ * `sort` of `GET /v1/leads`, `/v1/leads/facets` and `GET /v1/projects` (2.46.0). For leads,
+ * `activity` also makes the period filters bound the last activity instead of the arrival.
+ */
+export type ListSort = 'created' | 'activity';
+
 /** `GET /v1/projects` filters; `status` is sent comma-separated. */
 export interface ProjectListQuery {
   /** Matches the client name, phone or code. */
@@ -844,6 +852,8 @@ export interface ProjectListQuery {
   readonly managerId?: string;
   readonly officeId?: string;
   readonly status?: readonly ProjectStatus[];
+  /** 2.46.0: `activity` = most recently active first; default `created` (newest first). */
+  readonly sort?: ListSort;
   /** 1–100, default 30. */
   readonly limit?: number;
   readonly cursor?: string;

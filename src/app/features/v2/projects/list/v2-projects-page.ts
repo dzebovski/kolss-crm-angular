@@ -14,6 +14,7 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { isOfficeId, OFFICE_CONFIG } from '@core/office/office.config';
 import { SessionService } from '@core/session/session.service';
 import { v2PluralCategory } from '@domain/v2/plural';
+import type { V2ListSort } from '@domain/v2/lead-list.rules';
 import type { V2ProjectListItem, V2ProjectStatus } from '@domain/v2/project.types';
 import { V2ProjectsService } from '@services/v2/v2-projects.service';
 import { UsersService } from '@services/users.service';
@@ -73,6 +74,7 @@ export class V2ProjectsPage {
 
   // Query params, bound by `withComponentInputBinding()`.
   readonly view = input<string>();
+  readonly sort = input<string>();
   readonly q = input<string>();
   readonly manager = input<string>();
   readonly status = input<string>();
@@ -80,6 +82,7 @@ export class V2ProjectsPage {
   protected readonly query = computed(() =>
     parseV2ProjectsQuery({
       view: this.view(),
+      sort: this.sort(),
       q: this.q(),
       manager: this.manager(),
       status: this.status(),
@@ -103,12 +106,19 @@ export class V2ProjectsPage {
     { value: 'kanban', label: this.i18n.t('v2.projects.view.kanban') },
   ]);
 
-  /** The status chips do not apply to the kanban (every stage is a column). */
+  /** Newest / Recent activity, as the v1 list; the list view only. */
+  protected readonly sortOptions = computed<readonly V2SegmentOption<V2ListSort>[]>(() => [
+    { value: 'created', label: this.i18n.t('v2.list.sort.created') },
+    { value: 'activity', label: this.i18n.t('v2.list.sort.activity') },
+  ]);
+
+  /** The status chips and the sort do not apply to the kanban (every stage is a column). */
   protected readonly filters = computed<Filters>(() => ({
     officeId: this.session.selectedOfficeId(),
     q: this.query().q.trim(),
     managerId: this.query().manager,
-    statuses: this.query().view === 'kanban' ? [] : this.query().statuses,
+    statuses: this.kanban() ? [] : this.query().statuses,
+    sort: this.kanban() ? 'created' : this.query().sort,
   }));
 
   /** The first page (list view only). Reloads on filter changes; discards stale loads. */
@@ -286,6 +296,10 @@ export class V2ProjectsPage {
         ? statuses.filter((value) => value !== status)
         : [...statuses, status],
     });
+  }
+
+  protected onSort(sort: V2ListSort): void {
+    this.navigate({ sort });
   }
 
   protected onView(view: V2ProjectsView): void {

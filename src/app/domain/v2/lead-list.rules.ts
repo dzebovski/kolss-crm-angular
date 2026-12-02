@@ -9,12 +9,30 @@ export interface V2LeadMonthGroup {
   readonly items: readonly V2LeadListItem[];
 }
 
-/** Newest first by arrival, then split into month groups in that order (Leads board). */
-export function groupV2LeadsByMonth(items: readonly V2LeadListItem[]): readonly V2LeadMonthGroup[] {
-  const sorted = [...items].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+/**
+ * List order of the Leads list (2.46.0): `created` = newest arrivals first (the board),
+ * `activity` = most recent activity first, as the v1 list's "Recent activity".
+ */
+export type V2ListSort = 'created' | 'activity';
+
+/** The timestamp a lead is sorted, grouped and dated by in the given list order. */
+export function v2LeadSortTime(item: V2LeadListItem, sort: V2ListSort): string {
+  return sort === 'activity' ? item.lastActivityAt : item.createdAt;
+}
+
+/**
+ * Newest first by arrival (or by last activity in the activity sort), then split into month
+ * groups in that order (Leads board).
+ */
+export function groupV2LeadsByMonth(
+  items: readonly V2LeadListItem[],
+  sort: V2ListSort = 'created',
+): readonly V2LeadMonthGroup[] {
+  const time = (item: V2LeadListItem) => Date.parse(v2LeadSortTime(item, sort));
+  const sorted = [...items].sort((a, b) => time(b) - time(a));
   const groups: { key: string; month: Date; items: V2LeadListItem[] }[] = [];
   for (const item of sorted) {
-    const date = new Date(item.createdAt);
+    const date = new Date(v2LeadSortTime(item, sort));
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
     const last = groups.at(-1);
     if (last?.key === key) last.items.push(item);

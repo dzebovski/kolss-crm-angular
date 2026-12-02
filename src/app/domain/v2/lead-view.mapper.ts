@@ -29,6 +29,7 @@ export function toV2LeadListItem(lead: Lead, columns: V2LeadColumns): V2LeadList
     managerId: lead.assignedToId,
     managerName: null,
     createdAt: lead.sourceCreatedAt,
+    lastActivityAt: lead.lastActivityAt,
     lastComment: latest ? { text: latest.comment, at: latest.occurredAt } : null,
   };
 }

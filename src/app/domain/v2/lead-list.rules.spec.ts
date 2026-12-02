@@ -17,6 +17,7 @@ function lead(id: string, createdAt: string, status: V2LeadDisplayStatus = 'new'
     managerId: null,
     managerName: null,
     createdAt,
+    lastActivityAt: createdAt,
     lastComment: null,
   };
 }
@@ -31,6 +32,19 @@ describe('groupV2LeadsByMonth', () => {
     ]);
     expect(groups.map((group) => group.key)).toEqual(['2026-09', '2026-08', '2025-09']);
     expect(groups[0].items.map((item) => item.id)).toEqual(['b', 'c']);
+  });
+
+  it('orders and groups by last activity in the activity sort', () => {
+    const old = lead('old', new Date(2026, 5, 1).toISOString());
+    const groups = groupV2LeadsByMonth(
+      [
+        lead('new', new Date(2026, 8, 20).toISOString()),
+        { ...old, lastActivityAt: new Date(2026, 8, 25).toISOString() },
+      ],
+      'activity',
+    );
+    expect(groups.map((group) => group.key)).toEqual(['2026-09']);
+    expect(groups[0].items.map((item) => item.id)).toEqual(['old', 'new']);
   });
 });
 

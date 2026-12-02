@@ -5,7 +5,9 @@
 >
   <div class="v2-ptable__scroll">
     <div class="v2-ptable__row v2-ptable__head">
-      <span>{{ 'v2.projects.col.created' | translate }}</span>
+      <span>{{
+        (sort() === 'activity' ? 'v2.list.col.activity' : 'v2.projects.col.created') | translate
+      }}</span>
       <span>{{ 'v2.projects.col.client' | translate }}</span>
       <span>{{ 'v2.projects.col.status' | translate }}</span>
       <span>{{ 'v2.projects.col.nextEvent' | translate }}</span>

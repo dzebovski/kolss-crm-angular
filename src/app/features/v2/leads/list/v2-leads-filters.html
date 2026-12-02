@@ -26,6 +26,14 @@
     } @else {
       <span class="v2-filters__range">{{ rangeLabel() }}</span>
     }
+
+    <app-v2-segmented-control
+      class="v2-filters__sort"
+      [options]="sortOptions()"
+      [value]="sort()"
+      [ariaLabel]="'v2.list.sort' | translate"
+      (valueChange)="sortChange.emit($event)"
+    />
   </div>
 
   @if (rangeOpen()) {

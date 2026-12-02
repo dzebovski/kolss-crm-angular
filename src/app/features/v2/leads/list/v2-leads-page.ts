@@ -22,6 +22,7 @@ import {
   V2_LEAD_STATUS_FILTERS,
   v2PeriodStart,
   type V2LeadPeriod,
+  type V2ListSort,
 } from '@domain/v2/lead-list.rules';
 import type { V2LeadListItem, V2LeadRating, V2LeadStatus } from '@domain/v2/lead-view.types';
 import { v2PluralCategory } from '@domain/v2/plural';
@@ -76,6 +77,7 @@ export class V2LeadsPage {
 
   // Query params, bound by `withComponentInputBinding()`.
   readonly q = input<string>();
+  readonly sort = input<string>();
   readonly period = input<string>();
   readonly createdFrom = input<string>();
   readonly createdTo = input<string>();
@@ -85,6 +87,7 @@ export class V2LeadsPage {
   protected readonly query = computed(() =>
     parseV2LeadsQuery({
       q: this.q(),
+      sort: this.sort(),
       period: this.period(),
       createdFrom: this.createdFrom(),
       createdTo: this.createdTo(),
@@ -115,6 +118,7 @@ export class V2LeadsPage {
     search: this.query().q,
     statuses: this.query().statuses,
     ratings: this.query().ratings,
+    sort: this.query().sort,
   }));
 
   /** Office + period only, ignoring search and chips: the "in this period" denominator. */
@@ -126,6 +130,7 @@ export class V2LeadsPage {
     search: '',
     statuses: [],
     ratings: [],
+    sort: this.query().sort,
   }));
 
   /** The first page (30 rows). Reloads whenever the filters change; discards stale in-flight loads. */
@@ -228,6 +233,15 @@ export class V2LeadsPage {
       value,
       label: this.i18n.t(PERIOD_LABEL[value]),
     }));
+  });
+
+  /** Newest / Recent activity, as the v1 list; in Recent activity the period means "active within". */
+  protected readonly sortOptions = computed<readonly V2SegmentOption<V2ListSort>[]>(() => {
+    this.i18n.locale();
+    return [
+      { value: 'created', label: this.i18n.t('v2.list.sort.created') },
+      { value: 'activity', label: this.i18n.t('v2.list.sort.activity') },
+    ];
   });
 
   protected readonly rangeOpen = signal(false);
@@ -352,6 +366,10 @@ export class V2LeadsPage {
   protected onPeriod(period: V2LeadPeriod): void {
     this.rangeOpen.set(false);
     this.navigate({ period });
+  }
+
+  protected onSort(sort: V2ListSort): void {
+    this.navigate({ sort });
   }
 
   protected openCustomRange(): void {

@@ -42,6 +42,8 @@
 
 <app-v2-leads-filters
   [search]="searchText()"
+  [sort]="query().sort"
+  [sortOptions]="sortOptions()"
   [period]="displayedPeriod()"
   [periodOptions]="periodOptions()"
   [rangeLabel]="rangeLabel()"
@@ -53,6 +55,7 @@
   [ratingChips]="ratingChips()"
   [filtersActive]="filtersActive()"
   (searchChange)="onSearch($event)"
+  (sortChange)="onSort($event)"
   (periodChange)="onPeriod($event)"
   (customOpen)="openCustomRange()"
   (customApply)="applyCustomRange($event)"
@@ -62,7 +65,7 @@
   (clear)="clearFilters()"
 />
 
-<app-v2-leads-table [leads]="shownLeads()" [now]="now()" [busy]="loading()">
+<app-v2-leads-table [leads]="shownLeads()" [sort]="query().sort" [now]="now()" [busy]="loading()">
   @if (loading()) {
     <!-- The table draws the skeleton; this tells screen readers. -->
     <p class="v2-leads__sr-only" role="status">{{ 'v2.leads.loading' | translate }}</p>

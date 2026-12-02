@@ -12,7 +12,12 @@ import {
   formatV2RelativeTime,
   formatV2Time,
 } from '@domain/v2/date-format';
-import { groupV2LeadsByMonth, v2Initials } from '@domain/v2/lead-list.rules';
+import {
+  groupV2LeadsByMonth,
+  v2Initials,
+  v2LeadSortTime,
+  type V2ListSort,
+} from '@domain/v2/lead-list.rules';
 import type { V2LeadListItem } from '@domain/v2/lead-view.types';
 import { v2PluralCategory } from '@domain/v2/plural';
 import { V2CodeChip } from '../../ui/v2-code-chip';
@@ -53,6 +58,8 @@ export class V2LeadsTable {
   private readonly document = inject(DOCUMENT);
 
   readonly leads = input.required<readonly V2LeadListItem[]>();
+  /** Recent activity: the date column, order and month groups follow the last activity. */
+  readonly sort = input<V2ListSort>('created');
   readonly now = input.required<Date>();
   /** Marks the list busy while the leads load; the state message is projected. */
   readonly busy = input(false);
@@ -94,7 +101,8 @@ export class V2LeadsTable {
     const locale = this.i18n.locale();
     const now = this.now();
     const collapsed = this.collapsed();
-    return groupV2LeadsByMonth(this.leads()).map((group) => ({
+    const sort = this.sort();
+    return groupV2LeadsByMonth(this.leads(), sort).map((group) => ({
       key: group.key,
       label: formatV2MonthYear(group.month, locale),
       open: !collapsed.has(group.key),
@@ -103,8 +111,8 @@ export class V2LeadsTable {
       }),
       rows: group.items.map((lead) => ({
         lead,
-        date: formatV2CardDate(lead.createdAt, now, locale),
-        time: formatV2Time(lead.createdAt),
+        date: formatV2CardDate(v2LeadSortTime(lead, sort), now, locale),
+        time: formatV2Time(v2LeadSortTime(lead, sort)),
         commentAge: lead.lastComment ? formatV2RelativeTime(lead.lastComment.at, now, locale) : '',
         managerInitials: lead.managerName ? v2Initials(lead.managerName) : '',
         officeKey: OFFICE_CONFIG[lead.officeId].nameKey,

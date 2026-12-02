@@ -51,9 +51,12 @@
   [managerOptions]="managerOptions()"
   [statusChips]="statusChips()"
   [showStatuses]="!kanban()"
+  [sort]="kanban() ? null : query().sort"
+  [sortOptions]="sortOptions()"
   [filtersActive]="filtersActive()"
   (searchChange)="onSearch($event)"
   (managerChange)="onManager($event)"
+  (sortChange)="onSort($event)"
   (statusToggle)="toggleStatus($event)"
   (clear)="clearFilters()"
 />
@@ -98,7 +101,12 @@
     </button>
   </app-v2-state-panel>
 } @else {
-  <app-v2-projects-table [projects]="shownProjects()" [now]="now()" [busy]="loading()">
+  <app-v2-projects-table
+    [projects]="shownProjects()"
+    [sort]="query().sort"
+    [now]="now()"
+    [busy]="loading()"
+  >
     @if (loading()) {
       <!-- The table draws the skeleton; this tells screen readers. -->
       <p class="v2-projects__sr-only" role="status">{{ 'v2.projects.loading' | translate }}</p>

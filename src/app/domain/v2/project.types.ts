@@ -136,6 +136,7 @@ export interface V2ProjectListItem {
   readonly estimate: V2Money | null;
   readonly paidTotals: readonly V2Money[];
   readonly createdAt: string;
+  readonly lastActivityAt: string;
   readonly lastComment: { readonly text: string; readonly at: string } | null;
 }
 

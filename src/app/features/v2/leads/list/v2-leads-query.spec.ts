@@ -8,9 +8,11 @@ describe('v2 leads query params', () => {
         period: 'week',
         status: 'lost,foo,later',
         rating: 'hot,warm',
+        sort: 'activity',
       }),
     ).toEqual({
       q: 'anna',
+      sort: 'activity',
       period: 'week',
       createdFrom: null,
       createdTo: null,
@@ -18,6 +20,7 @@ describe('v2 leads query params', () => {
       ratings: ['hot'],
     });
     expect(parseV2LeadsQuery({ period: 'custom' }).period).toBe('d40');
+    expect(parseV2LeadsQuery({ sort: 'name' }).sort).toBe('created');
     expect(
       parseV2LeadsQuery({
         period: 'custom',
@@ -35,6 +38,7 @@ describe('v2 leads query params', () => {
     expect(
       toV2LeadsQueryParams({
         q: '  ',
+        sort: 'created',
         period: 'd40',
         createdFrom: null,
         createdTo: null,
@@ -43,6 +47,7 @@ describe('v2 leads query params', () => {
       }),
     ).toEqual({
       q: null,
+      sort: null,
       period: null,
       createdFrom: null,
       createdTo: null,
@@ -53,6 +58,7 @@ describe('v2 leads query params', () => {
     expect(
       toV2LeadsQueryParams({
         q: '',
+        sort: 'activity',
         period: 'custom',
         createdFrom: '2026-08-10',
         createdTo: '2026-09-23',
@@ -60,6 +66,7 @@ describe('v2 leads query params', () => {
         ratings: [],
       }),
     ).toMatchObject({
+      sort: 'activity',
       period: 'custom',
       createdFrom: '2026-08-10',
       createdTo: '2026-09-23',

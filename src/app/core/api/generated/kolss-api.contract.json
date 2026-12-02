@@ -1,6 +1,6 @@
 {
-  "version": "2.45.0",
-  "sha256": "2fcffe32663f23caff5d344f97b3f0fce67462e132691bdbf4ae99142ef02d6b",
+  "version": "2.46.0",
+  "sha256": "aa2d8342e15ce066edc4a15c3b6def26c4a1b2addcdf41ee58b0b82cbe7e0193",
   "operationIds": [
     "healthLive",
     "healthReady",

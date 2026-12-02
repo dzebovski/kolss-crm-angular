@@ -156,6 +156,7 @@ describe('toV2ProjectListItem', () => {
       estimate: { amount: 90000, currency: 'PLN' },
       paidTotals: [],
       createdAt: '2026-09-24T10:00:00Z',
+      lastActivityAt: '2026-09-25T10:00:00Z',
       lastComment: null,
     };
     expect(toV2ProjectListItem(item)).toMatchObject({

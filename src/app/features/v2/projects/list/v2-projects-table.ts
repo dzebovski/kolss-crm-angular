@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import type { V2ListSort } from '@domain/v2/lead-list.rules';
 import type { V2ProjectListItem } from '@domain/v2/project.types';
 import { V2CodeChip } from '../../ui/v2-code-chip';
 import { V2ProjectStatusPill } from '../../ui/v2-project-status-pill';
@@ -26,6 +27,8 @@ export class V2ProjectsTable {
 
   readonly projects = input.required<readonly V2ProjectListItem[]>();
   readonly now = input.required<Date>();
+  /** Recent activity: the first column shows the last activity day. */
+  readonly sort = input<V2ListSort>('created');
   /** Marks the list busy while the projects load; the skeleton shows while it has no rows. */
   readonly busy = input(false);
 
@@ -43,7 +46,8 @@ export class V2ProjectsTable {
     const locale = this.i18n.locale();
     const now = this.now();
     const t = (key: Parameters<I18nService['t']>[0]) => this.i18n.t(key);
-    return this.projects().map((project) => toV2ProjectRow(project, now, locale, t));
+    const sort = this.sort();
+    return this.projects().map((project) => toV2ProjectRow(project, now, locale, t, sort));
   });
 
   /**
