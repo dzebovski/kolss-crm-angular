@@ -80,7 +80,7 @@ export class V2ProjectPaymentDialog {
 
   private readonly project = this.data.project;
   protected readonly editing = !!this.data.payment;
-  protected readonly subtitle = `${this.project.code} · ${this.project.clientName}`;
+  protected readonly subtitle = `${this.project.code} · ${this.project.title}`;
 
   protected readonly currencies = V2_PROJECT_CURRENCIES.map((code) => ({
     value: code,

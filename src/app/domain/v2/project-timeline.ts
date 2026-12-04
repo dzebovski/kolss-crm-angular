@@ -245,11 +245,13 @@ function toItem(entry: V2ProjectTimelineEntry, projectCode: string): V2ProjectTi
     case 'details_updated': {
       const manager = text(entry.newValue?.['managerId']);
       const designer = text(entry.newValue?.['designerId']);
+      const name = text(entry.newValue?.['name']);
       return {
         ...base,
         tone: 'faint',
         change: null,
         rows: compact([
+          name && { labelKey: 'v2.projectCard.row.name', value: { kind: 'text', text: name } },
           manager && {
             labelKey: 'v2.projectCard.row.manager',
             value: { kind: 'person', personId: manager },

@@ -128,7 +128,7 @@ export class V2ProjectCancelDialog {
   private readonly data = inject<V2ProjectCancelData>(DIALOG_DATA);
 
   private readonly project = this.data.project;
-  protected readonly subtitle = `${this.project.code} · ${this.project.clientName}`;
+  protected readonly subtitle = `${this.project.code} · ${this.project.title}`;
   protected readonly reasonOptions = REASONS.map((id) => ({
     id,
     label: this.i18n.t(V2_CANCEL_REASON_LABEL[id]),

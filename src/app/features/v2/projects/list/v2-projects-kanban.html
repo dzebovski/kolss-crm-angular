@@ -79,8 +79,11 @@
                   </div>
                   <!-- The name link covers the whole card (::after), so the card opens on click. -->
                   <a class="v2-kanban__name" [routerLink]="['/v2/projects', card.project.id]">{{
-                    card.project.clientName
+                    card.project.title
                   }}</a>
+                  @if (card.project.name && card.project.clientName) {
+                    <span class="v2-kanban__muted">{{ card.project.clientName }}</span>
+                  }
                   @if (card.estimate) {
                     <span class="v2-kanban__estimate">
                       <span class="v2-kanban__muted">{{

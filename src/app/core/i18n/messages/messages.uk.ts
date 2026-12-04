@@ -1925,6 +1925,16 @@ export const messagesUk = {
   'v2.projectCard.commentTooLong': 'Не більше {max} символів',
   'v2.projectCard.commentHint': 'Бачать усі, хто відкриває цей проєкт',
   'v2.projectCard.commentPlaceholder': 'Напр. клієнт попросив перенести презентацію на п’ятницю',
+  'v2.project.name.label': 'Назва проєкту',
+  'v2.project.name.hint':
+    'Необов’язково. Без назви проєкт показується за ім’ям клієнта — напр. Кутова кухня',
+  'v2.project.name.tooLong': 'Не більше 200 символів',
+  'v2.project.name.dialogTitle': 'Назва проєкту',
+  'v2.projectCard.nameAdd': 'Додати назву',
+  'v2.projectCard.nameEdit': 'Змінити назву',
+  'v2.projectCard.row.client': 'Клієнт',
+  'v2.projectCard.row.name': 'Назва',
+  'v2.createProject.projectSection': 'НАЗВА ПРОЄКТУ',
   'v2.createProject.title': 'Створити проєкт',
   'v2.createProject.subtitle':
     'Перетворіть цей лід на проєкт. Лід отримає статус «Проєкт» і рахуватиметься як успіх; проєкт починається з етапу «Оцінка».',

@@ -35,6 +35,7 @@ import {
   v2EstimateFormError,
   v2EstimateFormInitial,
 } from '@domain/v2/project-estimate-form';
+import { v2ProjectNameTooLong } from '@domain/v2/project.mapper';
 import type { V2Project } from '@domain/v2/project.types';
 import type { CrmEmployee } from '@services/users.service';
 import {
@@ -72,8 +73,8 @@ export interface V2CreateProjectData {
 export type V2CreateProjectResult =
   { readonly project: V2Project; readonly estimateSaved: boolean } | undefined;
 
-// Create project (board `Create-project`, pipeline 3): the Edit contact and Fill lead info fields
-// in one popup, then the project with its preliminary estimate (one optional total; every
+// Create project (board `Create-project`, pipeline 3): the project's own name (2026-12-04; it
+// never renames the lead), the Edit contact and Fill lead info fields in one popup, then the project with its preliminary estimate (one optional total; every
 // project starts in Preliminary estimate). The lead is saved first
 // (contact, then info, so the optimistic version chains), then `POST /v1/leads/{id}/project`
 // (moves the lead to status Project and links it), then the estimate. If a lead step
@@ -144,6 +145,15 @@ export class V2CreateProjectDialog {
   );
   protected readonly model = signal<V2CreateProjectForm>({ ...this.initial() });
   protected readonly fields = form(this.model);
+  /** The project's own name (2026-12-04): goes to the project only, never to the lead. */
+  protected readonly projectName = signal({ name: '' });
+  protected readonly projectNameFields = form(this.projectName);
+  private readonly projectNameTooLong = computed(() =>
+    v2ProjectNameTooLong(this.projectName().name),
+  );
+  protected readonly projectNameError = computed(() =>
+    this.attempted() && this.projectNameTooLong() ? this.i18n.t('v2.project.name.tooLong') : '',
+  );
   protected readonly products = signal<readonly V2LeadProduct[]>(this.data.columns.products);
   protected readonly documents = signal<readonly V2PendingDocument[]>([]);
   private readonly estimateInitial = v2EstimateFormInitial(
@@ -226,6 +236,7 @@ export class V2CreateProjectDialog {
     if (!this.budgetValid()) count++;
     if (!value.clientInformed) count++;
     if (!value.responsibleManagerId) count++;
+    if (this.projectNameTooLong()) count++;
     count += v2DocumentLocalErrorCount(this.documents());
     if (this.estimateError()) count++;
     return count;
@@ -233,6 +244,7 @@ export class V2CreateProjectDialog {
   protected readonly invalid = computed(() => this.missingCount() > 0);
   protected readonly hasUnsavedInput = computed(
     () =>
+      !!this.projectName().name.trim() ||
       JSON.stringify(this.model()) !== JSON.stringify(this.initial()) ||
       !v2SameProducts(this.products(), this.columns().products) ||
       this.documents().length > 0 ||
@@ -269,7 +281,10 @@ export class V2CreateProjectDialog {
         this.documents.update((items) => v2UpdatePendingDocument(items, id, change)),
       );
       await this.saveLead();
-      const body = { managerId: this.model().responsibleManagerId };
+      const body = {
+        managerId: this.model().responsibleManagerId,
+        name: this.projectName().name.trim() || null,
+      };
       const created = await this.projects.createFromLead(
         this.lead().id,
         body,

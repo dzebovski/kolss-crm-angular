@@ -117,6 +117,7 @@ function toProjectRow(row: ClientProjectRow): V2ClientProjectRow {
   return {
     id: row.id,
     leadCode: row.code.toUpperCase(),
+    name: row.name?.trim() || null,
     products: toProducts(row.title),
     status: row.status,
     createdAt: row.createdAt,

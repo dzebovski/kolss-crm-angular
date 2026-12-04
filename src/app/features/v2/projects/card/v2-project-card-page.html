@@ -9,7 +9,7 @@
       @if (products()) {
         · {{ products() }}
       }
-      — {{ current.clientName || ('v2.card.noName' | translate) }}
+      — {{ current.title || ('v2.card.noName' | translate) }}
     </span>
   }
 </nav>
@@ -88,6 +88,7 @@
     (cancelProject)="act.cancelProject()"
     (finishProject)="act.finishProject()"
     (editEstimate)="act.editEstimate()"
+    (rename)="act.rename()"
     (addPayment)="act.addPayment()"
   />
 

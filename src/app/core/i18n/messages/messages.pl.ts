@@ -1933,6 +1933,16 @@ export const messagesPl: Record<MessageKey, string> = {
   'v2.projectCard.commentTooLong': 'Maksymalnie {max} znaków',
   'v2.projectCard.commentHint': 'Widoczny dla wszystkich, którzy otwierają ten projekt',
   'v2.projectCard.commentPlaceholder': 'Np. klient poprosił o przeniesienie prezentacji na piątek',
+  'v2.project.name.label': 'Nazwa projektu',
+  'v2.project.name.hint':
+    'Opcjonalnie. Bez nazwy projekt jest widoczny pod imieniem klienta — np. Kuchnia narożna',
+  'v2.project.name.tooLong': 'Maksymalnie 200 znaków',
+  'v2.project.name.dialogTitle': 'Nazwa projektu',
+  'v2.projectCard.nameAdd': 'Dodaj nazwę',
+  'v2.projectCard.nameEdit': 'Zmień nazwę',
+  'v2.projectCard.row.client': 'Klient',
+  'v2.projectCard.row.name': 'Nazwa',
+  'v2.createProject.projectSection': 'NAZWA PROJEKTU',
   'v2.createProject.title': 'Utwórz projekt',
   'v2.createProject.subtitle':
     'Zamień tego leada w projekt. Lead dostaje status Projekt i liczy się jako sukces; projekt zaczyna od etapu Wycena.',

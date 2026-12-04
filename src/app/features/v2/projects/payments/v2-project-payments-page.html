@@ -5,7 +5,7 @@
   @if (project(); as current) {
     <span class="v2-payments__crumb-divider" aria-hidden="true">/</span>
     <a class="v2-payments__crumb-link" [routerLink]="['/v2/projects', current.id]">
-      {{ current.code }} — {{ current.clientName || ('v2.card.noName' | translate) }}
+      {{ current.code }} — {{ current.title || ('v2.card.noName' | translate) }}
     </a>
     <span class="v2-payments__crumb-divider" aria-hidden="true">/</span>
     <span class="v2-payments__crumb-current" aria-current="page">

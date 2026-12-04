@@ -11,15 +11,32 @@
     </span>
     <div class="v2-project-header__title">
       <h1 class="v2-project-header__name">
-        {{ current.clientName || ('v2.card.noName' | translate) }}
+        {{ current.title || ('v2.card.noName' | translate) }}
       </h1>
       <app-v2-code-chip [code]="current.code" />
+      @if (allowed.canEditEstimate) {
+        <button type="button" class="v2-project-header__link" (click)="rename.emit()">
+          {{ (current.name ? 'v2.projectCard.nameEdit' : 'v2.projectCard.nameAdd') | translate }}
+        </button>
+      }
     </div>
     <span class="v2-project-header__created">
       {{ 'v2.projectCard.created' | translate: { date: created() } }} ·
       <a class="v2-project-header__lead-link" [routerLink]="['/v2/leads', current.leadId]">
         {{ 'v2.projectCard.fromLead' | translate: { code: current.code } }}
       </a>
+      @if (current.name && current.clientName) {
+        · {{ 'v2.projectCard.row.client' | translate }}:
+        @if (current.clientId) {
+          <a
+            class="v2-project-header__lead-link"
+            [routerLink]="['/v2/clients', current.clientId]"
+            >{{ current.clientName }}</a
+          >
+        } @else {
+          {{ current.clientName }}
+        }
+      }
     </span>
   </div>
 

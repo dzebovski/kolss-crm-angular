@@ -53,7 +53,7 @@ export class V2ProjectEstimateDialog {
   private readonly data = inject<V2ProjectEstimateData>(DIALOG_DATA);
 
   private readonly project = this.data.project;
-  protected readonly subtitle = `${this.project.code} · ${this.project.clientName}`;
+  protected readonly subtitle = `${this.project.code} · ${this.project.title}`;
   private readonly initial = v2EstimateFormInitial(
     this.project.estimate,
     this.project.paidTotals[0]?.currency ?? 'PLN',

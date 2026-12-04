@@ -31,6 +31,7 @@ import {
   V2ProjectEstimateDialog,
   type V2ProjectEstimateData,
 } from '../dialogs/v2-project-estimate-dialog';
+import { V2ProjectNameDialog, type V2ProjectNameData } from '../dialogs/v2-project-name-dialog';
 import {
   V2ProjectMeetingDialog,
   type V2ProjectMeetingData,
@@ -106,7 +107,7 @@ export class V2ProjectCardActions {
     if (!project || !this.actions()?.canComment) return;
     const ref = this.dialogs.open<V2Project | null, V2ProjectCommentData>(V2ProjectCommentDialog, {
       projectId: project.id,
-      subtitle: `${project.code} · ${project.clientName}`,
+      subtitle: `${project.code} · ${project.title}`,
     });
     const updated = await firstValueFrom(ref.closed);
     if (updated) this.apply(updated);
@@ -121,6 +122,14 @@ export class V2ProjectCardActions {
   editEstimate(): Promise<void> {
     if (!this.actions()?.canEditEstimate) return Promise.resolve();
     return this.openProjectDialog<V2ProjectEstimateData>(V2ProjectEstimateDialog, (project) => ({
+      project,
+    }));
+  }
+
+  /** Project name: same rule as the estimate (project manager or admin, open project). */
+  rename(): Promise<void> {
+    if (!this.actions()?.canEditEstimate) return Promise.resolve();
+    return this.openProjectDialog<V2ProjectNameData>(V2ProjectNameDialog, (project) => ({
       project,
     }));
   }
@@ -285,7 +294,7 @@ export class V2ProjectCardActions {
       project: {
         id: project.id,
         officeId: project.officeId,
-        label: `${project.code} · ${project.clientName}`,
+        label: `${project.code} · ${project.title}`,
       },
     });
     if (await firstValueFrom(ref.closed)) this.activitiesChanged();

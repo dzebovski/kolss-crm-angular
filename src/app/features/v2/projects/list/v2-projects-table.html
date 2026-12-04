@@ -29,8 +29,11 @@
           <div class="v2-ptable__line">
             <app-v2-code-chip [code]="row.project.code" size="sm" />
             <a class="v2-ptable__name" [routerLink]="['/v2/projects', row.project.id]">{{
-              row.project.clientName
+              row.project.title
             }}</a>
+            @if (row.project.name && row.project.clientName) {
+              <span class="v2-ptable__title">· {{ row.project.clientName }}</span>
+            }
             @if (row.title) {
               <span class="v2-ptable__title">· {{ row.title }}</span>
             }

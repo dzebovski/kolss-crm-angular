@@ -89,6 +89,10 @@ export interface V2Project {
   readonly officeId: string;
   /** Client code, e.g. `W0231`. */
   readonly code: string;
+  /** The project's own name (API 2.47.0); `null` when not set. */
+  readonly name: string | null;
+  /** What screens call the project: its name, else the client's name. */
+  readonly title: string;
   readonly clientName: string;
   /** Contacts of the linked client (falling back to the lead). */
   readonly client: {
@@ -125,6 +129,10 @@ export interface V2ProjectListItem {
   readonly leadId: string;
   readonly clientId: string | null;
   readonly code: string;
+  /** The project's own name (API 2.47.0); `null` when not set. */
+  readonly name: string | null;
+  /** What screens call the project: its name, else the client's name. */
+  readonly title: string;
   readonly clientName: string;
   /** Product tags of the lead, e.g. `kitchen`. */
   readonly products: readonly string[];

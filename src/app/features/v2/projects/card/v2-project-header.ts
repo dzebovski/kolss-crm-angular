@@ -11,8 +11,8 @@ import { V2Button } from '../../ui/v2-button';
 import { V2CodeChip } from '../../ui/v2-code-chip';
 import { V2ProjectStageBar } from './v2-project-stage-bar';
 
-// Header of Project card v4 (owner decisions 2026-11-14; no board, design-system style): client
-// name + code, description (the lead's "About the client"), Add comment / Edit client info /
+// Header of Project card v4 (owner decisions 2026-11-14; no board, design-system style): project
+// name (else the client name, 2026-12-04) + code, description (the lead's "About the client"), Add comment / Edit client info /
 // Close project / Project finished, the contact grid with the preliminary estimate and paid
 // totals, and the 6-step tracker. Presentational: the page opens the popups.
 @Component({
@@ -42,6 +42,7 @@ export class V2ProjectHeader {
   readonly cancelProject = output<void>();
   readonly finishProject = output<void>();
   readonly editEstimate = output<void>();
+  readonly rename = output<void>();
   readonly addPayment = output<void>();
 
   protected readonly final = computed(() => v2IsProjectClosed(this.project().status));

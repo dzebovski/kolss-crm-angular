@@ -18,6 +18,17 @@
   }
 
   <section class="v2-create-project__section">
+    <h3>{{ 'v2.createProject.projectSection' | translate }}</h3>
+    <app-v2-form-field
+      [label]="'v2.projectCard.row.name' | translate"
+      [hint]="'v2.project.name.hint' | translate"
+      [error]="projectNameError()"
+    >
+      <input cdkFocusInitial autocomplete="off" [formField]="projectNameFields.name" />
+    </app-v2-form-field>
+  </section>
+
+  <section class="v2-create-project__section">
     <h3>{{ 'v2.editContact.contactSection' | translate }}</h3>
     <app-v2-form-field
       [label]="'v2.editContact.fullName' | translate"
@@ -25,7 +36,7 @@
       [hint]="'v2.editContact.fullNameHint' | translate"
       [error]="nameError()"
     >
-      <input cdkFocusInitial autocomplete="name" [formField]="fields.name" />
+      <input autocomplete="name" [formField]="fields.name" />
     </app-v2-form-field>
     <div class="v2-create-project__pair">
       <app-v2-form-field

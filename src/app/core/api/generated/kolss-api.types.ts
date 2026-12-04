@@ -7,7 +7,7 @@ import type {
   ShowroomVisitRow,
 } from '@services/leads.mapper';
 
-export const API_CONTRACT_VERSION = '2.46.0' as const;
+export const API_CONTRACT_VERSION = '2.47.0' as const;
 
 /** CRM v2 lead rating (`leads.rating`, OpenAPI `LeadRating`, 2.20.0). */
 export type LeadRating = 'cold' | 'medium' | 'hot';
@@ -770,6 +770,8 @@ export interface Project {
   readonly officeId: string;
   /** The lead's reference id (client code). */
   readonly code: string;
+  /** The project's own name (2.47.0); `null` = not set, show the client's name. */
+  readonly name: string | null;
   readonly status: ProjectStatus;
   readonly projectType: ProjectType | null;
   /** Next event of the current status, office-local date. */
@@ -814,6 +816,8 @@ export interface ProjectListItem {
   /** Added in 2.35.0. */
   readonly clientId: string | null;
   readonly code: string;
+  /** The project's own name (2.47.0); `null` = not set, show the client's name. */
+  readonly name: string | null;
   readonly clientName: string;
   /** Product tags of the lead. */
   readonly products: readonly string[];
@@ -912,6 +916,8 @@ export interface ProjectEvent {
 
 /** `POST /v1/leads/{leadId}/project`: send `{}` to take everything from the lead. */
 export interface CreateProjectRequest {
+  /** (2.47.0) The project's own name; blank or `null` = none. The lead's name is not changed. */
+  readonly name?: string | null;
   readonly projectType?: ProjectType | null;
   /** Must be an active member of the lead's office. */
   readonly managerId?: string | null;
@@ -965,6 +971,8 @@ export interface FinishProjectRequest {
 
 /** `PATCH /v1/projects/{projectId}`: send at least one. */
 export interface UpdateProjectDetailsRequest {
+  /** (2.47.0) The project's own name; `null` or blank clears it. */
+  readonly name?: string | null;
   /** Cannot be cleared. */
   readonly managerId?: string;
   /** `null` clears the designer. */
@@ -1138,6 +1146,8 @@ export interface ClientProjectRow {
   readonly leadId: string;
   /** The lead's code. */
   readonly code: string;
+  /** The project's own name (2.47.0); `null` = not set, show the client's name. */
+  readonly name: string | null;
   /** Product tags of the lead. */
   readonly title: readonly string[];
   readonly status: ProjectStatus;

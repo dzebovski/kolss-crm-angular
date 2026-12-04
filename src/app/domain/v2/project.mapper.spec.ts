@@ -11,6 +11,7 @@ import {
   toV2ProjectBoard,
   toV2ProjectFacets,
   toV2ProjectListItem,
+  v2ProjectNameTooLong,
 } from './project.mapper';
 
 const project = (patch: Partial<Project> = {}): Project => ({
@@ -19,6 +20,7 @@ const project = (patch: Partial<Project> = {}): Project => ({
   clientId: 'cl1',
   officeId: 'o1',
   code: 'W0231',
+  name: null,
   status: 'contract_signing',
   projectType: 'measure',
   eventDate: '2026-10-05',
@@ -99,6 +101,19 @@ describe('toV2Project', () => {
     expect(mapped.designer).toEqual({ id: 'd1', name: 'Ola Lis' });
   });
 
+  it('titles the project by its own name, else by the client', () => {
+    expect(toV2Project(project()).title).toBe('Marta Zielińska');
+    const named = toV2Project(project({ name: '  Szafa w sypialni ' }));
+    expect(named.name).toBe('Szafa w sypialni');
+    expect(named.title).toBe('Szafa w sypialni');
+    expect(toV2Project(project({ name: '   ' })).name).toBeNull();
+  });
+
+  it('limits the name to 200 characters after trimming', () => {
+    expect(v2ProjectNameTooLong(` ${'ż'.repeat(200)} `)).toBe(false);
+    expect(v2ProjectNameTooLong('a'.repeat(201))).toBe(true);
+  });
+
   it('reads the previous status of a cancellation and the permission', () => {
     const mapped = toV2Project(
       project({
@@ -145,6 +160,7 @@ describe('toV2ProjectListItem', () => {
       leadId: 'l1',
       clientId: null,
       code: 'W0231',
+      name: 'Kuchnia narożna',
       clientName: 'Marta Zielińska',
       products: ['kitchen'],
       status: 'measurement_design',
@@ -160,6 +176,8 @@ describe('toV2ProjectListItem', () => {
       lastComment: null,
     };
     expect(toV2ProjectListItem(item)).toMatchObject({
+      title: 'Kuchnia narożna',
+      clientName: 'Marta Zielińska',
       schedule: { date: '2026-09-29', time: '10:00' },
       manager: null,
       estimate: { amount: 90000, currency: 'PLN' },

@@ -1925,6 +1925,16 @@ export const messagesEn: Record<MessageKey, string> = {
   'v2.projectCard.commentTooLong': 'At most {max} characters',
   'v2.projectCard.commentHint': 'Visible to everyone who opens this project',
   'v2.projectCard.commentPlaceholder': 'e.g. The client asked to move the presentation to Friday',
+  'v2.project.name.label': 'Project name',
+  'v2.project.name.hint':
+    'Optional. Without a name the project is shown under the client’s name — e.g. Corner kitchen',
+  'v2.project.name.tooLong': 'At most 200 characters',
+  'v2.project.name.dialogTitle': 'Project name',
+  'v2.projectCard.nameAdd': 'Add name',
+  'v2.projectCard.nameEdit': 'Rename',
+  'v2.projectCard.row.client': 'Client',
+  'v2.projectCard.row.name': 'Name',
+  'v2.createProject.projectSection': 'PROJECT NAME',
   'v2.createProject.title': 'Create project',
   'v2.createProject.subtitle':
     'Turn this lead into a project. The lead moves to status Project and counts as a success; the project starts at the Estimate stage.',

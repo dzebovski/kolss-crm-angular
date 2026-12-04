@@ -167,7 +167,7 @@ export class V2ProjectMeetingDialog {
   private readonly project = this.data.project;
   private readonly meeting = this.data.meeting;
   protected readonly editing = !!this.meeting;
-  protected readonly subtitle = `${this.project.code} · ${this.project.clientName}`;
+  protected readonly subtitle = `${this.project.code} · ${this.project.title}`;
 
   protected readonly kinds: readonly V2ChipOption[] = V2_PROJECT_MEETING_KINDS.map((kind) => ({
     id: kind,

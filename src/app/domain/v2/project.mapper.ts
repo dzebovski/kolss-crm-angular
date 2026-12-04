@@ -70,6 +70,19 @@ function toDocument(document: ProjectDocument): V2ProjectDocument {
   };
 }
 
+/** Matches the API (`projects_name_check`, 2.47.0). */
+export const V2_PROJECT_NAME_MAX_LENGTH = 200;
+
+/** Counts characters as the API does (code points), after trimming. */
+export function v2ProjectNameTooLong(name: string): boolean {
+  return [...name.trim()].length > V2_PROJECT_NAME_MAX_LENGTH;
+}
+
+/** The project's own name when it has one, else the client's name (may be empty). */
+export function v2ProjectTitle(name: string | null | undefined, clientName: string): string {
+  return name?.trim() || clientName;
+}
+
 export function toV2Project(project: Project): V2Project {
   return {
     id: project.id,
@@ -77,6 +90,8 @@ export function toV2Project(project: Project): V2Project {
     clientId: project.clientId,
     officeId: project.officeId,
     code: project.code,
+    name: project.name?.trim() || null,
+    title: v2ProjectTitle(project.name, project.client.name),
     clientName: project.client.name,
     client: {
       phone: project.client.phone,
@@ -116,6 +131,8 @@ export function toV2ProjectListItem(item: ProjectListItem): V2ProjectListItem {
     leadId: item.leadId,
     clientId: item.clientId,
     code: item.code,
+    name: item.name?.trim() || null,
+    title: v2ProjectTitle(item.name, item.clientName),
     clientName: item.clientName,
     products: item.products,
     status: item.status,

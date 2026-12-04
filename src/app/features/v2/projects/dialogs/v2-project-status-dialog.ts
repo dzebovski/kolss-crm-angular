@@ -82,7 +82,7 @@ export class V2ProjectStatusDialog {
   protected readonly error = signal('');
   protected readonly touched = signal(false);
 
-  protected readonly subtitle = `${this.project.code} · ${this.project.clientName}`;
+  protected readonly subtitle = `${this.project.code} · ${this.project.title}`;
 
   protected readonly options = computed<readonly V2CardSelectOption[]>(() =>
     V2_PROJECT_STAGES.filter(v2IsChangeableProjectStatus).map((status) => ({

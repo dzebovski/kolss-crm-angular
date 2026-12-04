@@ -65,6 +65,8 @@ export interface V2ClientProjectRow {
   readonly id: string;
   /** The code of the lead the project came from. */
   readonly leadCode: string;
+  /** The project's own name (API 2.47.0); `null` when not set. */
+  readonly name: string | null;
   readonly products: readonly V2LeadProduct[];
   readonly status: V2ProjectStatus;
   readonly createdAt: string;

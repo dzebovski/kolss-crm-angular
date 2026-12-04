@@ -110,7 +110,7 @@ export class V2ClientProjectsTable {
     const locale = this.i18n.locale();
     return this.projects().map((project) => ({
       project,
-      title: productsLabel(project.products, this.i18n) || project.leadCode,
+      title: project.name || productsLabel(project.products, this.i18n) || project.leadCode,
       subtitle: this.i18n.t('v2.client.projects.created', {
         date: formatV2CardDate(project.createdAt, this.now(), locale),
         code: project.leadCode,
