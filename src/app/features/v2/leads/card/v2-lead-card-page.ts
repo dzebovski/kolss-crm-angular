@@ -422,6 +422,7 @@ export class V2LeadCardPage {
       lead: loaded.lead,
       card,
       columns: loaded.columns,
+      employees: this.employees(),
     });
     if (await firstValueFrom(ref.closed)) this.leadResource.reload();
   }

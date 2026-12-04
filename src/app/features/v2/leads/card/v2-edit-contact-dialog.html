@@ -82,6 +82,22 @@
       </div>
     </app-v2-field-group>
 
+    <app-v2-form-field
+      [label]="'v2.card.manager' | translate"
+      [hint]="
+        'v2.leadInfo.managerTeam'
+          | translate
+            : { showroom: (officeConfig[data.lead.officeCode].showroomCardLabelKey | translate) }
+      "
+    >
+      <select [formField]="contact.managerId">
+        <option value="">{{ 'common.unassigned' | translate }}</option>
+        @for (manager of managers(); track manager.id) {
+          <option [value]="manager.id">{{ manager.name }}</option>
+        }
+      </select>
+    </app-v2-form-field>
+
     <app-v2-field-group [label]="'v2.editContact.source' | translate">
       <div class="v2-edit-contact__channels">
         @for (channel of channels; track channel) {

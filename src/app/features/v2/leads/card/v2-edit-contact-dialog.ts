@@ -5,6 +5,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { OFFICE_CONFIG, OFFICE_IDS } from '@core/office/office.config';
+import { isSuperAdminRole } from '@core/roles/roles';
 import type { ContractCurrency, Lead } from '@domain/lead.types';
 import { isV2BudgetText } from '@domain/v2/lead-action';
 import {
@@ -22,6 +23,7 @@ import {
   type V2ContactField,
   type V2ContactUpdate,
 } from '@services/v2/v2-lead-card.service';
+import type { CrmEmployee } from '@services/users.service';
 import { V2LeadDocumentsService } from '@services/v2/v2-lead-documents.service';
 import { V2DialogShell } from '../../ui/dialog/v2-dialog-shell';
 import { V2FieldGroup } from '../../ui/dialog/v2-field-group';
@@ -41,6 +43,7 @@ export interface V2EditContactData {
   readonly lead: Lead;
   readonly card: V2LeadCard;
   readonly columns: V2LeadColumns;
+  readonly employees: readonly CrmEmployee[];
 }
 
 interface ContactModel {
@@ -48,6 +51,8 @@ interface ContactModel {
   phone: string;
   email: string;
   channel: V2LeadChannel;
+  /** Lead assignee (`assigned_to`); empty = unassigned. */
+  managerId: string;
   referredBy: string;
   budget: string;
   currency: ContractCurrency;
@@ -91,12 +96,30 @@ export class V2EditContactDialog {
     phone: this.data.card.phone,
     email: this.data.card.email ?? '',
     channel: this.data.card.channel,
+    managerId: this.data.lead.assignedToId ?? '',
     referredBy: this.data.columns.referredBy ?? '',
     budget: this.data.columns.estimatedBudgetText ?? budgetFromV1(this.data.lead),
     currency: this.data.lead.estimatedBudgetCurrency,
     location: this.data.lead.cityRegion,
     aboutClient: this.data.columns.aboutClient ?? '',
   };
+  /**
+   * Active non-super-admin members of the lead office (the API rule for a new assignee). The
+   * current assignee stays listed even when no longer eligible, so the select shows them.
+   */
+  protected readonly managers = computed(() => {
+    const current = this.data.lead.assignedToId;
+    return this.data.employees
+      .filter(
+        (employee) =>
+          employee.id === current ||
+          (employee.status === 'active' &&
+            !isSuperAdminRole(employee.role) &&
+            employee.officeIds.includes(this.data.lead.officeCode)),
+      )
+      .map((employee) => ({ id: employee.id, name: employee.displayName }));
+  });
+
   protected readonly model = signal<ContactModel>({ ...this.initial });
   protected readonly contact = form(this.model);
   protected readonly products = signal<readonly V2LeadProduct[]>(this.data.columns.products);
@@ -227,7 +250,7 @@ export class V2EditContactDialog {
       name: value.name.trim(),
       phone: v2StoredPhone(value.phone, this.data.lead.officeCode) ?? value.phone.trim(),
       email: value.email.trim() || null,
-      managerId: this.data.lead.assignedToId,
+      managerId: value.managerId || null,
       channel: value.channel,
     };
   }
@@ -277,6 +300,7 @@ export class V2EditContactDialog {
       count++;
     if ((value.email.trim() || null) !== (this.initial.email.trim() || null)) count++;
     if (value.channel !== this.initial.channel) count++;
+    if (value.managerId !== this.initial.managerId) count++;
     if (this.persistedReferrer(value) !== this.persistedReferrer(this.initial)) count++;
     if (!sameProducts(this.products(), this.data.columns.products)) count++;
     if (value.budget.trim() !== this.initial.budget.trim()) count++;
@@ -293,6 +317,7 @@ function changedContactFields(before: V2ContactUpdate, after: V2ContactUpdate): 
   if (before.phone !== after.phone) fields.push('phone');
   if (before.email !== after.email) fields.push('email');
   if (before.channel !== after.channel) fields.push('channel');
+  if (before.managerId !== after.managerId) fields.push('manager');
   return fields;
 }
 
