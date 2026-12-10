@@ -134,10 +134,26 @@
     } @else {
       @for (row of commentRows(); track row.id) {
         <article class="v2-tabs__comment">
-          <div class="v2-tabs__row-meta">
-            <span class="v2-tabs__comment-author">{{ row.author }}</span> · {{ row.at }}
+          <div class="v2-tabs__comment-head">
+            <div class="v2-tabs__row-meta">
+              <span class="v2-tabs__comment-author">{{ row.author }}</span> · {{ row.at }}
+              @if (row.edited) {
+                ·
+                <span class="v2-tabs__comment-edited">{{ 'v2.timeline.edited' | translate }}</span>
+              }
+            </div>
+            @if (row.editable) {
+              <button
+                type="button"
+                class="v2-tabs__comment-edit"
+                [attr.aria-label]="'v2.projectCard.editComment' | translate"
+                (click)="editComment.emit({ id: row.id, text: row.text })"
+              >
+                {{ 'common.edit' | translate }}
+              </button>
+            }
           </div>
-          <p class="v2-tabs__comment-text">{{ row.text }}</p>
+          <p class="v2-tabs__comment-text"><app-linkified-text [text]="row.text" /></p>
         </article>
       } @empty {
         <p class="v2-tabs__empty">{{ 'v2.projectCard.comments.empty' | translate }}</p>

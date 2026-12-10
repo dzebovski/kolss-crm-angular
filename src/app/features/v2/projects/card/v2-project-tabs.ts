@@ -3,6 +3,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { I18nService } from '@core/i18n/i18n.service';
 import type { MessageKey } from '@core/i18n/messages';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { LinkifiedText } from '@ui/text/linkified-text';
 import { formatV2CardDate, formatV2Time } from '@domain/v2/date-format';
 import { v2FormatFileSize } from '@domain/v2/lead-documents';
 import type { V2ProjectTimelineItem } from '@domain/v2/project-timeline';
@@ -27,7 +28,7 @@ const GENERATED = [
 // tasks and meetings — P12). Comments are read here, the timeline only notes them.
 @Component({
   selector: 'app-v2-project-tabs',
-  imports: [TranslatePipe, V2Button, V2ProjectActivities],
+  imports: [LinkifiedText, TranslatePipe, V2Button, V2ProjectActivities],
   templateUrl: './v2-project-tabs.html',
   styleUrl: './v2-project-tabs.scss',
 })
@@ -70,6 +71,9 @@ export class V2ProjectTabs {
   readonly upload = output<readonly File[]>();
   readonly deleteDocument = output<V2ProjectDocument>();
   readonly addComment = output<void>();
+  /** Whether the current user may edit this comment (its author, super admin). */
+  readonly canEditComment = input<(comment: V2ProjectTimelineItem) => boolean>(() => false);
+  readonly editComment = output<{ readonly id: string; readonly text: string }>();
 
   protected readonly tab = signal<V2ProjectTab>('statuses');
   protected readonly tabs: readonly { id: V2ProjectTab; labelKey: MessageKey }[] = [
@@ -98,8 +102,11 @@ export class V2ProjectTabs {
 
   protected readonly commentRows = computed(() => {
     const locale = this.i18n.locale();
+    const canEdit = this.canEditComment();
     return this.comments().map((comment) => ({
       id: comment.id,
+      editable: canEdit(comment),
+      edited: comment.edited,
       author: comment.actorName ?? this.i18n.t('v2.card.system'),
       at: `${formatV2CardDate(comment.at, this.now(), locale)}, ${formatV2Time(comment.at)}`,
       text: comment.text ?? '',

@@ -45,7 +45,10 @@ export interface V2ProjectTimelineItem {
   readonly type: V2ProjectEventType;
   readonly at: string;
   /** Null when the API has no author (system). */
+  readonly actorId: string | null;
   readonly actorName: string | null;
+  /** A comment whose text was changed after it was added (API 2.48.0). */
+  readonly edited: boolean;
   readonly titleKey: MessageKey;
   readonly tone: V2ProjectTimelineTone;
   /** From → to status pills; null for events without a status move. */
@@ -117,7 +120,9 @@ function toItem(entry: V2ProjectTimelineEntry, projectCode: string): V2ProjectTi
     id: entry.id,
     type: entry.type,
     at: entry.createdAt,
+    actorId: entry.actor?.id ?? null,
     actorName: entry.actor?.name ?? null,
+    edited: entry.type === 'comment' && typeof entry.newValue?.['editedAt'] === 'string',
     titleKey: TITLE_KEY[entry.type],
     text: entry.comment?.trim() || null,
     leadCode: null,

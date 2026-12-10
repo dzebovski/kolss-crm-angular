@@ -119,6 +119,8 @@
     (meetingOutcome)="act.meetingOutcome($event.meeting, $event.status)"
     (deleteDocument)="act.deleteDocument($event)"
     (addComment)="act.addComment()"
+    [canEditComment]="canEditComment()"
+    (editComment)="act.editComment($event)"
   />
 
   <app-v2-project-timeline

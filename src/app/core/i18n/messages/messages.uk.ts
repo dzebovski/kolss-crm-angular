@@ -1870,6 +1870,7 @@ export const messagesUk = {
   'v2.projectCard.created': 'Створено {date}',
   'v2.projectCard.fromLead': 'З ліда {code}',
   'v2.projectCard.addComment': 'Додати коментар',
+  'v2.projectCard.editComment': 'Редагувати коментар',
   'v2.projectCard.cancel': 'Закрити проєкт',
   'v2.projectCard.clientReadOnly': 'Ви не можете редагувати цього клієнта',
   'v2.projectCard.row.address': 'Локація клієнта',

@@ -113,6 +113,19 @@ export class V2ProjectCardActions {
     if (updated) this.apply(updated);
   }
 
+  /** Edit comment: the same popup with the current text; the API allows only the author. */
+  async editComment(comment: { readonly id: string; readonly text: string }): Promise<void> {
+    const project = this.project();
+    if (!project || !this.actions()?.canComment) return;
+    const ref = this.dialogs.open<V2Project | null, V2ProjectCommentData>(V2ProjectCommentDialog, {
+      projectId: project.id,
+      subtitle: `${project.code} · ${project.title}`,
+      edit: comment,
+    });
+    const updated = await firstValueFrom(ref.closed);
+    if (updated) this.apply(updated);
+  }
+
   changeStatus(): Promise<void> {
     return this.openProjectDialog<V2ProjectStatusData>(V2ProjectStatusDialog, (project) => ({
       project,

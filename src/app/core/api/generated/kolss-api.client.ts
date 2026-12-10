@@ -1,4 +1,4 @@
-// Generated contract adapter for api/openapi.yaml v2.47.0. Keep API_CONTRACT_VERSION in sync.
+// Generated contract adapter for api/openapi.yaml v2.48.0. Keep API_CONTRACT_VERSION in sync.
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -531,6 +531,18 @@ export class KolssApiClient {
     idempotencyKey?: string,
   ): Promise<Project> {
     return this.post(`/v1/projects/${encodeURIComponent(id)}/comments`, body, idempotencyKey);
+  }
+
+  /** The comment's author or super admin (2.48.0). */
+  updateProjectComment(
+    id: string,
+    eventId: string,
+    body: AddProjectCommentRequest,
+  ): Promise<Project> {
+    return this.patch(
+      `/v1/projects/${encodeURIComponent(id)}/comments/${encodeURIComponent(eventId)}`,
+      body,
+    );
   }
 
   /** Newest first, up to 200 entries. */

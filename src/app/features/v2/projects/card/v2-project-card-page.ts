@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 
 import { KolssApiError } from '@core/api/generated/kolss-api.client';
 import { AuthService } from '@core/auth/auth.service';
+import { canEditProjectComment } from '@core/policy/project.policy';
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { toV2LeadCard } from '@domain/v2/lead-card.mapper';
 import { v2CanDeleteProjectDocument } from '@domain/v2/project-files';
 import { v2ProjectActions } from '@domain/v2/project-status';
-import { v2ProjectTimeline } from '@domain/v2/project-timeline';
+import { v2ProjectTimeline, type V2ProjectTimelineItem } from '@domain/v2/project-timeline';
 import type { V2ProjectDocument } from '@domain/v2/project.types';
 import { UsersService } from '@services/users.service';
 import { V2LeadCardService } from '@services/v2/v2-lead-card.service';
@@ -168,6 +169,13 @@ export class V2ProjectCardPage {
     };
     const userId = this.auth.profile()?.id ?? null;
     return (document: V2ProjectDocument) => v2CanDeleteProjectDocument(document, access, userId);
+  });
+  /** Edit comment: its author (super admin any), on a project that still takes comments. */
+  protected readonly canEditComment = computed(() => {
+    const canComment = this.actions()?.canComment ?? false;
+    const profile = this.auth.profile();
+    return (comment: V2ProjectTimelineItem) =>
+      canComment && canEditProjectComment(profile, comment);
   });
   /** Read-only hint under the status bar; the same text is the tooltip of the locked buttons. */
   protected readonly lockHint = computed(() => {

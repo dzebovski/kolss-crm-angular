@@ -168,6 +168,40 @@ svg {
   border-bottom: 1px solid var(--v2-line-soft);
 }
 
+.v2-tabs__comment-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--v2-space-2);
+}
+
+.v2-tabs__comment-edited {
+  font-style: italic;
+}
+
+.v2-tabs__comment-edit {
+  flex-shrink: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--v2-radius-sm);
+  background: none;
+  color: var(--v2-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.v2-tabs__comment-edit:hover {
+  color: var(--v2-ink);
+  text-decoration: underline;
+}
+
+.v2-tabs__comment-edit:focus-visible {
+  outline: 2px solid var(--v2-ink);
+  outline-offset: 1px;
+}
+
 .v2-tabs__comment-author {
   color: var(--v2-ink);
   font-weight: 500;
@@ -179,6 +213,8 @@ svg {
   line-height: 1.5;
   white-space: pre-line;
   overflow-wrap: anywhere;
+  /* Links in the text (LinkifiedText) take the ink colour, underlined, like other v2 links. */
+  --ui-action: var(--v2-ink);
 }
 
 .v2-tabs__file-input {

@@ -1,6 +1,6 @@
 {
-  "version": "2.47.0",
-  "sha256": "28c0ab452bf948315a4faa4aff960a5ccbb45501622bc08c0bc9a1e1471813c7",
+  "version": "2.48.0",
+  "sha256": "cf45054dd6b9d89321539dc71e8894d61adce13e2101c52b5d880587f4f81b5a",
   "operationIds": [
     "healthLive",
     "healthReady",
@@ -66,6 +66,7 @@
     "updateProjectLeadInfo",
     "updateProjectEstimate",
     "addProjectComment",
+    "updateProjectComment",
     "listProjectTimeline",
     "listProjectActivities",
     "changeProjectStatus",

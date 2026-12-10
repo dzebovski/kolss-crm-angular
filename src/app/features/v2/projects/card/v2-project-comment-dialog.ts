@@ -13,28 +13,31 @@ export interface V2ProjectCommentData {
   readonly projectId: string;
   /** "W0231 · Kowalski" under the title. */
   readonly subtitle: string;
+  /** Edit mode: the comment to rewrite (its timeline event id and current text). */
+  readonly edit?: { readonly id: string; readonly text: string };
 }
 
 /** `AddProjectCommentRequest.text`: 1–1000 characters. */
 const MAX_LENGTH = 1000;
 
 // Add comment on the Project card: the lead's Add-comment popup without the reminder part (the
-// project API has no reminder or task on a comment). Closes with the updated project after a save.
+// project API has no reminder or task on a comment). With `edit` the same popup rewrites an existing
+// comment (its author only, API 2.48.0). Closes with the updated project after a save.
 @Component({
   selector: 'app-v2-project-comment-dialog',
   imports: [FormField, TranslatePipe, V2DialogShell, V2FormField],
   template: `
     <app-v2-dialog
-      [title]="'v2.comment.title' | translate"
+      [title]="(data.edit ? 'v2.projectCard.editComment' : 'v2.comment.title') | translate"
       [subtitle]="data.subtitle"
       width="form"
       [hint]="'v2.comment.footerNote' | translate"
       [cancelLabel]="'v2.comment.cancel' | translate"
-      [saveLabel]="'v2.comment.save' | translate"
+      [saveLabel]="(data.edit ? 'common.save' : 'v2.comment.save') | translate"
       [saveDisabled]="saving()"
       [invalid]="invalid()"
       [errorCount]="invalid() ? 1 : 0"
-      [hasUnsavedInput]="model().text.trim() !== ''"
+      [hasUnsavedInput]="model().text.trim() !== initialText"
       (save)="save()"
       (invalidAttempt)="touched.set(true)"
     >
@@ -74,7 +77,8 @@ export class V2ProjectCommentDialog {
   private readonly i18n = inject(I18nService);
   protected readonly data = inject<V2ProjectCommentData>(DIALOG_DATA);
 
-  protected readonly model = signal({ text: '' });
+  protected readonly initialText = this.data.edit?.text ?? '';
+  protected readonly model = signal({ text: this.initialText });
   protected readonly comment = form(this.model, (path) => {
     required(path.text);
     maxLength(path.text, MAX_LENGTH);
@@ -101,11 +105,11 @@ export class V2ProjectCommentDialog {
     this.saving.set(true);
     this.error.set('');
     try {
-      const project = await this.projects.addComment(
-        this.data.projectId,
-        { text: this.model().text.trim() },
-        this.idempotencyKey,
-      );
+      const body = { text: this.model().text.trim() };
+      const edit = this.data.edit;
+      const project = edit
+        ? await this.projects.updateComment(this.data.projectId, edit.id, body)
+        : await this.projects.addComment(this.data.projectId, body, this.idempotencyKey);
       this.dialogRef.close(project);
     } catch (error) {
       this.error.set(

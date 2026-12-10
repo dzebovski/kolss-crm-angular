@@ -1878,6 +1878,7 @@ export const messagesPl: Record<MessageKey, string> = {
   'v2.projectCard.created': 'Utworzono {date}',
   'v2.projectCard.fromLead': 'Z leada {code}',
   'v2.projectCard.addComment': 'Dodaj komentarz',
+  'v2.projectCard.editComment': 'Edytuj komentarz',
   'v2.projectCard.cancel': 'Zamknij projekt',
   'v2.projectCard.clientReadOnly': 'Nie możesz edytować tego klienta',
   'v2.projectCard.row.address': 'Lokalizacja klienta',

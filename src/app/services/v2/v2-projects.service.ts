@@ -136,6 +136,15 @@ export class V2ProjectsService {
     return toV2Project(await this.api.addProjectComment(id, body, idempotencyKey));
   }
 
+  /** Rewrites a comment's text; only its author and super admin (403 otherwise). */
+  async updateComment(
+    id: string,
+    commentId: string,
+    body: AddProjectCommentRequest,
+  ): Promise<V2Project> {
+    return toV2Project(await this.api.updateProjectComment(id, commentId, body));
+  }
+
   /** A standalone payment; payments never move the stage. */
   async addPayment(
     id: string,
