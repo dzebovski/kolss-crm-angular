@@ -1,0 +1,101 @@
+<div class="head">
+  <h1>{{ 'fin.entries.title' | translate }}</h1>
+  <button type="button" class="chip" (click)="openPicker(picker)">
+    <app-fin-icon name="calendar" [size]="15" />
+    {{ month() ? text.month(month()) : '' }}
+  </button>
+  <input
+    #picker
+    class="picker"
+    type="month"
+    tabindex="-1"
+    [attr.aria-label]="'fin.mobile.pickMonth' | translate"
+    [value]="month()"
+    (change)="pickMonth(picker.value)"
+  />
+</div>
+
+<div class="chips" role="group" [attr.aria-label]="'fin.entries.quick' | translate">
+  @for (filter of quickFilters; track filter.id) {
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="quick() === filter.id"
+      (click)="quick.set(filter.id)"
+    >
+      @if (filter.id === 'to_verify') {
+        <span class="dot is-verify"></span>
+      } @else if (filter.id === 'needs_category') {
+        <span class="dot is-category"></span>
+      }
+      {{ filter.key | translate }}
+      @if (count(filter.id); as n) {
+        <span class="count">{{ n }}</span>
+      }
+    </button>
+  }
+</div>
+
+@if (first.error() && !loaded()) {
+  <app-v2-state-panel
+    class="pad"
+    tone="error"
+    icon="alert"
+    [title]="'fin.error.loadTitle' | translate"
+    [hint]="'fin.error.loadHint' | translate"
+  >
+    <button type="button" class="secondary" (click)="retry()">
+      {{ 'fin.common.retry' | translate }}
+    </button>
+  </app-v2-state-panel>
+} @else if (!loaded()) {
+  <section class="card" aria-busy="true">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="row-skeleton">
+        <span class="skeleton is-circle"></span>
+        <span class="skeleton is-line"></span>
+      </div>
+    }
+  </section>
+} @else {
+  @for (group of groups(); track group.day) {
+    <section class="card">
+      <div class="day">
+        <h2>{{ dayLabel(group.day) }}</h2>
+        @if (group.transferOnly) {
+          <span class="day-note">{{ 'fin.mobile.transferOnly' | translate }}</span>
+        } @else {
+          <span class="day-total">{{ text.money(group.totalPln, 'always') }}</span>
+        }
+      </div>
+      @for (entry of group.items; track entry.id) {
+        <app-fin-mobile-row [entry]="entry" />
+      }
+    </section>
+  } @empty {
+    <app-v2-state-panel
+      class="pad"
+      tone="empty"
+      icon="search"
+      [title]="'fin.entries.emptyTitle' | translate"
+      [hint]="'fin.entries.emptyHint' | translate"
+    />
+  }
+  @if (nextCursor()) {
+    <div class="pad more">
+      @if (moreError()) {
+        <p class="more-error" role="alert">{{ 'fin.error.loadTitle' | translate }}</p>
+      }
+      <button type="button" class="secondary" [disabled]="loadingMore()" (click)="showMore()">
+        {{ (moreError() ? 'fin.common.retry' : 'fin.entries.showMore') | translate }}
+      </button>
+    </div>
+  }
+}
+
+<div class="fab">
+  <button type="button" class="add" (click)="add()">
+    <app-fin-icon name="plus" [size]="20" />
+    {{ 'fin.common.addEntry' | translate }}
+  </button>
+</div>

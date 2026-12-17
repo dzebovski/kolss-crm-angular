@@ -1,0 +1,73 @@
+@use '../../../../styles/v2/interactive';
+
+// Shared look of the phone boards (Mobile page): big ink button, outlined button, eyebrow,
+// horizontally scrolling chip row.
+
+@mixin primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--v2-ink);
+  border-radius: 12px;
+  background: var(--v2-ink);
+  color: var(--v2-on-ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  @include interactive.states(ink);
+
+  &:disabled {
+    @include interactive.disabled;
+  }
+}
+
+@mixin secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--v2-line-strong);
+  border-radius: 12px;
+  background: var(--v2-surface);
+  color: var(--v2-ink);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  @include interactive.states(surface);
+
+  &:disabled {
+    @include interactive.disabled;
+  }
+}
+
+@mixin eyebrow {
+  color: var(--v2-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@mixin chip-row {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 16px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

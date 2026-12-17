@@ -1,0 +1,396 @@
+<header class="bar">
+  @if (view() === 'more') {
+    <button
+      type="button"
+      class="icon-btn"
+      [attr.aria-label]="'fin.mobile.backToAmount' | translate"
+      (click)="view.set('main')"
+    >
+      <app-fin-icon name="back" [size]="20" />
+    </button>
+  }
+  <h2 id="fin-add-entry-sheet-title">{{ 'fin.mobile.newEntry' | translate }}</h2>
+  <button
+    type="button"
+    class="icon-btn"
+    [attr.aria-label]="'fin.common.close' | translate"
+    (click)="close()"
+  >
+    <app-fin-icon name="close" [size]="20" />
+  </button>
+</header>
+
+@if (view() === 'main') {
+  <div class="body is-main">
+    <div class="seg" role="group" [attr.aria-label]="'fin.entry.typeLabel' | translate">
+      @for (type of types; track type) {
+        <button type="button" [attr.aria-pressed]="form.type() === type" (click)="setType(type)">
+          {{ text.type(type) }}
+        </button>
+      }
+    </div>
+
+    @if (templates().length) {
+      <div class="chips" role="group" [attr.aria-label]="'fin.mobile.repeatLabel' | translate">
+        @for (template of templates(); track $index) {
+          <button type="button" class="chip is-repeat" (click)="repeat(template)">
+            <app-fin-icon [name]="labels.templateIcon(template)" [size]="15" />
+            {{ labels.templateLabel(template) }}
+            <span class="chip-amount">{{ text.money(template.amount) }}</span>
+          </button>
+        }
+      </div>
+    }
+
+    <div class="amount-block">
+      <span class="label" id="fin-sheet-amount-label">{{ 'fin.mobile.amount' | translate }}</span>
+      <div class="amount" aria-labelledby="fin-sheet-amount-label" aria-live="polite">
+        <span class="amount-value" [class.is-empty]="!form.amountText()">{{
+          form.amountText() || '0'
+        }}</span>
+        <span class="caret" aria-hidden="true"></span>
+        <span class="amount-cur">{{ form.currency() === 'EUR' ? '€' : 'zł' }}</span>
+        <span class="grow"></span>
+        <button
+          type="button"
+          class="chip is-cur"
+          [attr.aria-label]="'fin.mobile.currency' | translate: { currency: form.currency() }"
+          (click)="form.toggleCurrency()"
+        >
+          {{ form.currency() }}
+          <app-fin-icon name="chevron" [size]="14" />
+        </button>
+      </div>
+      @if (form.currency() === 'EUR') {
+        <div class="rate">
+          <label for="fin-sheet-rate">{{ 'fin.mobile.rate' | translate }}</label>
+          <input
+            id="fin-sheet-rate"
+            class="rate-input"
+            inputmode="decimal"
+            [placeholder]="ratePlaceholder()"
+            [value]="form.rateText()"
+            [attr.aria-invalid]="!!error('rate')"
+            (input)="form.rateText.set($any($event.target).value)"
+          />
+          <span class="mono">{{
+            'fin.mobile.inPln' | translate: { amount: text.money(amountPln()) }
+          }}</span>
+        </div>
+      }
+      @if (error('amount') ?? error('rate'); as message) {
+        <span class="err" role="alert">{{ message }}</span>
+      } @else if (after(); as afterText) {
+        <span class="hint">{{ afterText }}</span>
+      }
+    </div>
+
+    @if (form.needsFrom()) {
+      <div class="group">
+        <span class="label pad">{{ 'fin.mobile.from' | translate }}</span>
+        <div class="chips" role="group" [attr.aria-label]="'fin.mobile.from' | translate">
+          @for (account of form.fromOptions(); track account.id) {
+            <button
+              type="button"
+              class="chip is-big"
+              [attr.aria-pressed]="form.fromId() === account.id"
+              (click)="form.pickFrom(account.id)"
+            >
+              <app-fin-icon
+                [name]="chipIcon(account).icon"
+                [size]="15"
+                [style.color]="form.fromId() === account.id ? null : chipIcon(account).color"
+              />
+              {{ chipName(account) }}
+            </button>
+          }
+        </div>
+        @if (error('from'); as message) {
+          <span class="err pad" role="alert">{{ message }}</span>
+        }
+      </div>
+    }
+
+    @if (form.needsPaidBy()) {
+      <div class="group">
+        <span class="label pad">{{ 'fin.mobile.paidBy' | translate }}</span>
+        <div class="chips" role="group" [attr.aria-label]="'fin.mobile.paidBy' | translate">
+          @for (person of form.paidByOptions(); track person.id) {
+            <button
+              type="button"
+              class="chip is-big"
+              [attr.aria-pressed]="form.personId() === person.id"
+              (click)="form.pickPerson(person)"
+            >
+              {{ person.name }}
+            </button>
+          }
+        </div>
+        @if (error('paidBy'); as message) {
+          <span class="err pad" role="alert">{{ message }}</span>
+        }
+      </div>
+    }
+
+    @if (form.needsTo()) {
+      <div class="group">
+        <span class="label pad">{{ 'fin.mobile.to' | translate }}</span>
+        <div class="chips" role="group" [attr.aria-label]="'fin.mobile.to' | translate">
+          @for (account of form.toOptions(); track account.id) {
+            <button
+              type="button"
+              class="chip is-big"
+              [attr.aria-pressed]="form.toId() === account.id"
+              [disabled]="form.type() === 'transfer' && form.fromId() === account.id"
+              (click)="form.toId.set(account.id)"
+            >
+              <app-fin-icon
+                [name]="chipIcon(account).icon"
+                [size]="15"
+                [style.color]="form.toId() === account.id ? null : chipIcon(account).color"
+              />
+              {{ chipName(account) }}
+            </button>
+          }
+        </div>
+        @if (error('to'); as message) {
+          <span class="err pad" role="alert">{{ message }}</span>
+        }
+      </div>
+    }
+
+    @if (form.showsCategory()) {
+      <div class="group">
+        <span class="label pad">{{ 'fin.mobile.for' | translate }}</span>
+        <div class="grid" role="group" [attr.aria-label]="'fin.mobile.for' | translate">
+          @for (category of form.categoryOptions(); track category.id) {
+            <button
+              type="button"
+              class="cell"
+              [attr.aria-pressed]="form.categoryId() === category.id"
+              (click)="form.pickCategory(category.id)"
+            >
+              <app-fin-icon [name]="categoryIcon(category.code, category.icon)" [size]="20" />
+              <span class="cell-name">{{ text.categoryName(category) }}</span>
+            </button>
+          }
+          @if (form.hasMoreCategories()) {
+            <button
+              type="button"
+              class="cell"
+              [attr.aria-expanded]="form.allCategories()"
+              (click)="form.allCategories.set(!form.allCategories())"
+            >
+              <app-fin-icon name="more" [size]="20" />
+              <span class="cell-name">{{
+                (form.allCategories() ? 'fin.mobile.fewerCategories' : 'fin.mobile.moreCategories')
+                  | translate
+              }}</span>
+            </button>
+          }
+        </div>
+        @if (error('category'); as message) {
+          <span class="err pad" role="alert">{{ message }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (saveError(); as message) {
+    <p class="save-error" role="alert">{{ message }}</p>
+  }
+  <div class="foot">
+    <button type="button" class="secondary" (click)="view.set('more')">
+      {{ 'fin.mobile.personMore' | translate }}
+      <app-fin-icon name="arrow" [size]="16" />
+    </button>
+    <button type="button" class="primary" [disabled]="saving() || preparing()" (click)="save()">
+      {{ (saving() ? 'fin.entry.saving' : 'fin.mobile.save') | translate }}
+      <span class="mono">{{ text.money(amountPln()) }}</span>
+    </button>
+  </div>
+  <app-fin-keypad (press)="press($event)" />
+} @else {
+  <div class="body is-more">
+    <button type="button" class="summary" (click)="view.set('main')">
+      <span class="summary-amount">{{ text.money(amountPln()) }}</span>
+      <span class="grow"></span>
+      <span class="summary-flow">
+        @if (form.needsFrom()) {
+          <app-fin-source-chip [account]="from()" />
+        }
+        @if (form.showsCategory()) {
+          <app-fin-icon name="arrow" [size]="14" />
+          <app-fin-category-tag [category]="category()" />
+        }
+      </span>
+    </button>
+
+    @if (form.showsPerson() && !form.needsPaidBy()) {
+      <div class="field">
+        <label class="label" for="fin-sheet-person">{{ 'fin.mobile.person' | translate }}</label>
+        <input
+          id="fin-sheet-person"
+          class="input"
+          autocomplete="off"
+          [placeholder]="'fin.entry.personPlaceholder' | translate"
+          [value]="form.personQuery()"
+          (input)="form.typePerson($any($event.target).value)"
+        />
+        @if (form.personSuggestions().length) {
+          <div class="tags">
+            @for (person of form.personSuggestions(); track person.id) {
+              <button type="button" class="tag" (click)="form.pickPerson(person)">
+                {{ person.name }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (form.type() === 'expense' || form.type() === 'income') {
+      <div class="field">
+        <label class="label" for="fin-sheet-project">{{
+          (form.type() === 'income' ? 'fin.entry.projectRequired' : 'fin.field.project') | translate
+        }}</label>
+        <select
+          id="fin-sheet-project"
+          class="select"
+          [attr.aria-invalid]="!!error('project')"
+          (change)="form.pickProject($any($event.target).value)"
+        >
+          <option value="" [selected]="!form.projectId()">
+            {{ 'fin.entry.noProject' | translate }}
+          </option>
+          @for (project of session.projects(); track project.id) {
+            <option [value]="project.id" [selected]="form.projectId() === project.id">
+              {{ project.crmCode ? project.crmCode + ' · ' : '' }}{{ project.name }}
+            </option>
+          }
+        </select>
+        @if (error('project'); as message) {
+          <span class="err" role="alert">{{ message }}</span>
+        }
+      </div>
+      @if (form.projectLines().length) {
+        <div class="field">
+          <label class="label" for="fin-sheet-line">{{
+            'fin.field.projectLine' | translate
+          }}</label>
+          <select
+            id="fin-sheet-line"
+            class="select"
+            (change)="form.projectLineId.set($any($event.target).value || null)"
+          >
+            <option value="" [selected]="!form.projectLineId()">
+              {{ 'fin.entry.noLine' | translate }}
+            </option>
+            @for (line of form.projectLines(); track line.id) {
+              <option [value]="line.id" [selected]="form.projectLineId() === line.id">
+                {{ line.name }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+    }
+
+    @if (form.needsPeriod()) {
+      <div class="field">
+        <label class="label" for="fin-sheet-period">{{ 'fin.entry.forPeriod' | translate }}</label>
+        <input
+          id="fin-sheet-period"
+          class="input"
+          type="month"
+          [value]="form.forPeriod() ?? ''"
+          [attr.aria-invalid]="!!error('forPeriod')"
+          (change)="form.forPeriod.set($any($event.target).value || null)"
+        />
+        @if (error('forPeriod'); as message) {
+          <span class="err" role="alert">{{ message }}</span>
+        }
+      </div>
+    }
+
+    <div class="pair">
+      <div class="field">
+        <label class="label" for="fin-sheet-date">{{ 'fin.field.date' | translate }}</label>
+        <input
+          id="fin-sheet-date"
+          class="input"
+          type="date"
+          [value]="form.occurredOn()"
+          [attr.aria-invalid]="!!error('date')"
+          (change)="form.occurredOn.set($any($event.target).value)"
+        />
+      </div>
+      <div class="field">
+        <span class="label">{{ 'fin.field.status' | translate }}</span>
+        <span class="status"><app-fin-status-badge status="to_verify" /></span>
+      </div>
+    </div>
+    @if (error('date'); as message) {
+      <span class="err" role="alert">{{ message }}</span>
+    }
+
+    <div class="field">
+      <label class="label" for="fin-sheet-comment">{{ 'fin.field.comment' | translate }}</label>
+      <input
+        id="fin-sheet-comment"
+        class="input"
+        maxlength="1000"
+        [placeholder]="'fin.entry.commentPlaceholder' | translate"
+        [value]="form.comment()"
+        [attr.aria-invalid]="!!error('comment')"
+        (input)="form.comment.set($any($event.target).value)"
+      />
+      @if (error('comment'); as message) {
+        <span class="err" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <input
+      #camera
+      class="file"
+      type="file"
+      accept="image/*"
+      capture="environment"
+      tabindex="-1"
+      aria-hidden="true"
+      (change)="pickReceipt(camera)"
+    />
+    @if (receipt(); as file) {
+      <div class="receipt">
+        <app-fin-icon name="receipt" [size]="18" />
+        <span class="receipt-name">{{ file.name }}</span>
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="'fin.mobile.removePhoto' | translate: { name: file.name }"
+          (click)="receipt.set(null)"
+        >
+          <app-fin-icon name="close" [size]="18" />
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="photo" [disabled]="preparing()" (click)="camera.click()">
+        <app-fin-icon name="camera" [size]="20" />
+        {{ (preparing() ? 'fin.entry.compressing' : 'fin.mobile.photo') | translate }}
+      </button>
+    }
+    @if (receiptError(); as message) {
+      <span class="err" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  @if (saveError(); as message) {
+    <p class="save-error" role="alert">{{ message }}</p>
+  }
+  <div class="foot is-more">
+    <button type="button" class="primary" [disabled]="saving() || preparing()" (click)="save()">
+      {{ (saving() ? 'fin.entry.saving' : 'fin.mobile.save') | translate }}
+      <span class="mono">{{ text.money(amountPln()) }}</span>
+    </button>
+  </div>
+}

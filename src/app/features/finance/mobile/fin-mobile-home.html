@@ -1,0 +1,91 @@
+@if (overview.error() && !data()) {
+  <app-v2-state-panel
+    class="pad"
+    tone="error"
+    icon="alert"
+    [title]="'fin.overview.errorTitle' | translate"
+    [hint]="'fin.error.loadHint' | translate"
+  >
+    <button type="button" class="link-btn" (click)="retry()">
+      {{ 'fin.common.retry' | translate }}
+    </button>
+  </app-v2-state-panel>
+} @else {
+  <div class="tiles">
+    @for (tile of [bank(), cash()]; track $index) {
+      <div class="tile">
+        <span class="tile-label">
+          <app-fin-icon
+            [name]="$index === 0 ? 'bank' : 'cash'"
+            [size]="15"
+            [class.is-bank]="$index === 0"
+            [class.is-cash]="$index === 1"
+          />
+          {{ ($index === 0 ? 'fin.account.bank' : 'fin.account.cashBox') | translate }}
+        </span>
+        @if (data()) {
+          <span class="tile-value">{{ text.money(tile?.balancePln ?? 0) }}</span>
+          <span class="tile-note">{{ $index === 0 ? bankNote() : cashNote() }}</span>
+        } @else {
+          <span class="skeleton is-value"></span>
+          <span class="skeleton is-note"></span>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="totals">
+    <span class="credit">
+      <app-fin-icon name="credit" [size]="15" />
+      {{ 'fin.mobile.credit' | translate }}
+      <span class="mono">{{ data() ? text.money(credit()?.balancePln ?? 0) : '—' }}</span>
+    </span>
+    <span>
+      {{ 'fin.mobile.total' | translate }}
+      <strong class="mono">{{ data() ? text.money(data()!.totalAvailablePln) : '—' }}</strong>
+    </span>
+  </div>
+
+  <div class="pad">
+    <button type="button" class="add" (click)="add()">
+      <app-fin-icon name="plus" [size]="20" />
+      {{ 'fin.common.addEntry' | translate }}
+    </button>
+  </div>
+
+  @if (templates().length) {
+    <div class="repeat">
+      <span class="eyebrow">{{ 'fin.mobile.repeat' | translate }}</span>
+      <div class="chips" role="group" [attr.aria-label]="'fin.mobile.repeatLabel' | translate">
+        @for (template of templates(); track $index) {
+          <button type="button" class="chip" (click)="add(template)">
+            <app-fin-icon [name]="labels.templateIcon(template)" [size]="15" />
+            {{ labels.templateLabel(template) }}
+            <span class="chip-amount">{{ text.money(template.amount) }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <section class="card">
+    <div class="card-head">
+      <h2>{{ 'fin.mobile.lastEntries' | translate }}</h2>
+      <a routerLink="/finance/entries">{{ 'fin.mobile.all' | translate }}</a>
+    </div>
+    @if (!data()) {
+      @for (i of [1, 2, 3]; track i) {
+        <div class="row-skeleton">
+          <span class="skeleton is-circle"></span>
+          <span class="skeleton is-line"></span>
+        </div>
+      }
+    } @else {
+      @for (entry of recent(); track entry.id) {
+        <app-fin-mobile-row [entry]="entry" />
+      } @empty {
+        <p class="empty">{{ 'fin.mobile.noEntries' | translate }}</p>
+      }
+    }
+  </section>
+}
