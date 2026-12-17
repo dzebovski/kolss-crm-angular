@@ -1,0 +1,128 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/type';
+@use '../../../../styles/v2/interactive';
+
+// FIN-project-new board: sections with 12px rhythm, 1fr / 1fr and 1fr / 112px grids, line rows
+// 1fr / 180px / 40px with 8px gaps, divider + 20px above Budget lines.
+.pd-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pd-section--lines {
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--v2-line-soft);
+}
+
+.pd-section__title {
+  @include type.text('eyebrow');
+
+  margin: 0;
+  color: var(--v2-muted);
+}
+
+.pd-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pd-grid--money {
+  grid-template-columns: minmax(0, 1fr) 112px;
+}
+
+.pd-mono {
+  @include fin.mono;
+}
+
+.pd-label {
+  @include fin.label;
+}
+
+.pd-lines-head,
+.pd-lines-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pd-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px 40px;
+  gap: 8px;
+}
+
+.pd-input {
+  @include fin.input;
+}
+
+.pd-input--amount {
+  text-align: right;
+}
+
+.pd-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--v2-radius-sm);
+  background: transparent;
+  color: var(--v2-muted);
+  cursor: pointer;
+
+  @include interactive.states(ghost);
+}
+
+.pd-line-err {
+  margin: -2px 0 2px;
+  color: var(--v2-danger);
+  font-size: 12px;
+}
+
+.pd-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--v2-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  @include interactive.states(link);
+}
+
+.pd-summary {
+  font-size: 13px;
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.pd-error {
+  @include fin.note(error);
+
+  align-items: center;
+  margin: 0 0 12px;
+}
+
+@media (max-width: 600px) {
+  .pd-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-line {
+    grid-template-columns: minmax(0, 1fr) 120px 40px;
+  }
+}

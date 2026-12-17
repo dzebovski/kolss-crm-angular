@@ -1,0 +1,140 @@
+<div class="pp-head">
+  <h1 class="pp-title">{{ 'fin.projects.title' | translate }}</h1>
+  @if (session.isManager()) {
+    <button type="button" appV2Button variant="primary" (click)="create()">
+      <app-fin-icon name="plus" [size]="16" />{{ 'fin.projects.new' | translate }}
+    </button>
+  }
+</div>
+
+<div class="pp-chips" role="group" [attr.aria-label]="'fin.projects.statusFilter' | translate">
+  @for (s of statuses; track s) {
+    <button
+      type="button"
+      class="pp-chip"
+      [attr.aria-pressed]="status() === s"
+      (click)="status.set(s)"
+    >
+      {{ statusKey(s) | translate }}
+      <span class="pp-count">{{ loaded() ? counts()[s] : '·' }}</span>
+    </button>
+  }
+</div>
+
+@if (failed()) {
+  <app-v2-state-panel
+    tone="error"
+    icon="alert"
+    [title]="'fin.error.loadTitle' | translate"
+    [hint]="'fin.error.loadHint' | translate"
+  >
+    <button type="button" appV2Button (click)="reload()">
+      {{ 'fin.common.retry' | translate }}
+    </button>
+  </app-v2-state-panel>
+} @else if (loaded() && rows().length === 0) {
+  <app-v2-state-panel
+    tone="empty"
+    icon="folder"
+    [title]="'fin.projects.emptyTitle' | translate"
+    [hint]="
+      (session.isManager() ? 'fin.projects.emptyHintManager' : 'fin.projects.emptyHint') | translate
+    "
+  >
+    @if (session.isManager()) {
+      <button type="button" appV2Button variant="primary" (click)="create()">
+        {{ 'fin.projects.new' | translate }}
+      </button>
+    }
+  </app-v2-state-panel>
+} @else {
+  <section class="pp-card" [attr.aria-busy]="!loaded()">
+    <table class="pp-table">
+      <thead>
+        <tr>
+          <th scope="col" class="w-project">{{ 'fin.projects.col.project' | translate }}</th>
+          <th scope="col" class="w-code">{{ 'fin.projects.col.crmCode' | translate }}</th>
+          <th scope="col" class="w-status">{{ 'fin.projects.col.status' | translate }}</th>
+          <th scope="col" class="num w-money">{{ 'fin.projects.col.contract' | translate }}</th>
+          <th scope="col" class="num w-money">{{ 'fin.projects.col.received' | translate }}</th>
+          <th scope="col" class="num w-money">{{ 'fin.projects.col.spent' | translate }}</th>
+          <th scope="col" class="num w-margin">{{ 'fin.projects.col.margin' | translate }}</th>
+          <th scope="col" class="w-last">{{ 'fin.projects.col.lastEntry' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (!loaded()) {
+          @for (r of skeletonRows; track r) {
+            <tr>
+              @for (c of [0, 1, 2, 3, 4, 5, 6, 7]; track c) {
+                <td><span class="pp-skeleton"></span></td>
+              }
+            </tr>
+          }
+        } @else {
+          @for (p of rows(); track p.id) {
+            <tr>
+              <th scope="row" class="pp-name">
+                <a [routerLink]="['/finance/projects', p.id]">{{ p.name }}</a>
+                @if (p.overBudget) {
+                  <span class="pp-over">{{ 'fin.projects.overBudget' | translate }}</span>
+                }
+              </th>
+              <td>
+                @if (p.crmCode) {
+                  <span class="mono">{{ p.crmCode }}</span>
+                } @else {
+                  <span class="muted">{{ 'fin.projects.notLinked' | translate }}</span>
+                }
+              </td>
+              <td><app-fin-project-status [status]="p.status" /></td>
+              <td class="num">
+                <span class="mono">{{ num(p.contractValuePln) }}</span>
+                @if (p.currency === 'EUR') {
+                  <span class="pp-sub mono">{{ eur(p.contractValue) }}</span>
+                }
+              </td>
+              <!-- TODO(finance): link Received / Spent to Entries filtered by project once its query params exist. -->
+              <td class="num">
+                <span class="mono" [class.muted]="!p.receivedPln">{{ num(p.receivedPln) }}</span>
+              </td>
+              <td class="num">
+                <span class="mono" [class.muted]="!p.spentPln">{{ num(p.spentPln) }}</span>
+              </td>
+              <td class="num">
+                <span class="mono strong" [class.neg]="valueMinusSpent(p) < 0">
+                  {{ num(valueMinusSpent(p)) }}
+                </span>
+              </td>
+              <td>{{ p.lastEntryOn ? text.day(p.lastEntryOn) : '—' }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+      @if (loaded()) {
+        <tfoot>
+          <tr>
+            <td>{{ 'fin.projects.total' | translate }}</td>
+            <td></td>
+            <td></td>
+            <td class="num">
+              <span class="mono">{{ num(totals().contractPln) }}</span>
+            </td>
+            <td class="num">
+              <span class="mono">{{ num(totals().receivedPln) }}</span>
+            </td>
+            <td class="num">
+              <span class="mono">{{ num(totals().spentPln) }}</span>
+            </td>
+            <td class="num">
+              <span class="mono" [class.neg]="totals().valueMinusSpentPln < 0">
+                {{ num(totals().valueMinusSpentPln) }}
+              </span>
+            </td>
+            <td></td>
+          </tr>
+        </tfoot>
+      }
+    </table>
+  </section>
+}

@@ -1,0 +1,299 @@
+<nav class="pj-crumbs" [attr.aria-label]="'fin.projects.breadcrumb' | translate">
+  <a routerLink="/finance/projects">{{ 'fin.projects.title' | translate }}</a>
+  <span class="pj-crumbs__sep" aria-hidden="true">/</span>
+  <span aria-current="page">{{ project()?.name ?? '…' }}</span>
+</nav>
+
+@if (notFound()) {
+  <app-v2-state-panel
+    tone="neutral"
+    icon="folder"
+    [title]="'fin.projects.notFoundTitle' | translate"
+    [hint]="'fin.projects.notFoundHint' | translate"
+  >
+    <a appV2Button routerLink="/finance/projects">{{ 'fin.projects.back' | translate }}</a>
+  </app-v2-state-panel>
+} @else if (failed()) {
+  <app-v2-state-panel
+    tone="error"
+    icon="alert"
+    [title]="'fin.error.loadTitle' | translate"
+    [hint]="'fin.error.loadHint' | translate"
+  >
+    <button type="button" appV2Button (click)="reload()">
+      {{ 'fin.common.retry' | translate }}
+    </button>
+  </app-v2-state-panel>
+} @else if (project(); as p) {
+  <div class="pj-head">
+    <h1 class="pj-title">
+      {{ p.name }}
+      <app-fin-project-status class="pj-title__status" [status]="p.status" />
+    </h1>
+    <div class="pj-actions">
+      @if (session.isManager()) {
+        <button type="button" appV2Button (click)="editProject()">
+          <app-fin-icon name="pencil" [size]="16" />{{ 'fin.projects.edit' | translate }}
+        </button>
+        <button type="button" appV2Button (click)="openLine(null)">
+          <app-fin-icon name="plus" [size]="16" />{{ 'fin.projects.addLine' | translate }}
+        </button>
+      }
+      <button type="button" appV2Button (click)="addEntry('income')">
+        <app-fin-icon name="client" [size]="16" />{{ 'fin.projects.addIncome' | translate }}
+      </button>
+      <button type="button" appV2Button variant="primary" (click)="addEntry('expense')">
+        <app-fin-icon name="plus" [size]="16" />{{ 'fin.projects.addExpense' | translate }}
+      </button>
+    </div>
+  </div>
+  <p class="pj-meta">{{ meta() }}</p>
+
+  <div class="pj-kpis">
+    <section class="pj-kpi">
+      <span class="pj-kpi__label">{{ 'fin.projects.kpi.contract' | translate }}</span>
+      <span class="pj-kpi__value">{{ money(p.contractValuePln) }}</span>
+      <span class="pj-kpi__hint">{{ contractSub() }}</span>
+    </section>
+    <section class="pj-kpi">
+      <span class="pj-kpi__label">{{ 'fin.projects.kpi.received' | translate }}</span>
+      <span class="pj-kpi__value">{{ money(p.receivedPln) }}</span>
+      <span class="pj-kpi__hint">
+        {{
+          receivedPct() === null
+            ? '—'
+            : ('fin.projects.kpi.receivedPct' | translate: { pct: receivedPct() ?? 0 })
+        }}
+      </span>
+    </section>
+    <section class="pj-kpi">
+      <span class="pj-kpi__label">{{ 'fin.projects.kpi.spent' | translate }}</span>
+      <span class="pj-kpi__value">{{ money(p.spentPln) }}</span>
+      <span class="pj-kpi__hint">{{ spentEntries() }}</span>
+    </section>
+    <section class="pj-kpi">
+      <span class="pj-kpi__label">{{ 'fin.projects.kpi.expected' | translate }}</span>
+      <span class="pj-kpi__value" [class.neg]="p.expectedMarginPln < 0">
+        {{ money(p.expectedMarginPln) }}
+      </span>
+      <span class="pj-kpi__hint">{{ 'fin.projects.kpi.expectedHint' | translate }}</span>
+    </section>
+    <section class="pj-kpi">
+      <span class="pj-kpi__label">{{ 'fin.projects.kpi.marginPct' | translate }}</span>
+      <span class="pj-kpi__value">{{ marginPct() }}</span>
+      <span class="pj-kpi__hint">{{ 'fin.projects.kpi.marginPctHint' | translate }}</span>
+    </section>
+  </div>
+
+  <div class="pj-tabs" role="tablist" [attr.aria-label]="'fin.projects.tabs' | translate">
+    <button
+      type="button"
+      role="tab"
+      id="pj-tab-lines"
+      aria-controls="pj-panel"
+      [attr.aria-selected]="tab() === 'lines'"
+      (click)="tab.set('lines')"
+    >
+      {{ 'fin.projects.tab.lines' | translate }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="pj-tab-entries"
+      aria-controls="pj-panel"
+      [attr.aria-selected]="tab() === 'entries'"
+      (click)="tab.set('entries')"
+    >
+      {{ 'fin.projects.tab.entries' | translate: { n: p.entriesCount } }}
+    </button>
+  </div>
+
+  <div
+    id="pj-panel"
+    role="tabpanel"
+    [attr.aria-labelledby]="tab() === 'lines' ? 'pj-tab-lines' : 'pj-tab-entries'"
+  >
+    @if (tab() === 'lines') {
+      @if (lines().length === 0 && !unassigned()) {
+        <app-v2-state-panel
+          tone="empty"
+          icon="folder"
+          [title]="'fin.projects.linesEmptyTitle' | translate"
+          [hint]="'fin.projects.linesEmptyHint' | translate"
+        >
+          @if (session.isManager()) {
+            <button type="button" appV2Button variant="primary" (click)="openLine(null)">
+              {{ 'fin.projects.addLine' | translate }}
+            </button>
+          }
+        </app-v2-state-panel>
+      } @else {
+        <section class="pj-card">
+          <table class="pj-table">
+            <thead>
+              <tr>
+                <th scope="col" class="w-line">{{ 'fin.projects.line.col.line' | translate }}</th>
+                <th scope="col" class="num w-planned">
+                  {{ 'fin.projects.line.col.planned' | translate }}
+                </th>
+                <th scope="col" class="num w-actual">
+                  {{ 'fin.projects.line.col.actual' | translate }}
+                </th>
+                <th scope="col" class="num w-left">
+                  {{ 'fin.projects.line.col.left' | translate }}
+                </th>
+                <th scope="col" class="w-used">{{ 'fin.projects.line.col.used' | translate }}</th>
+                @if (session.isManager()) {
+                  <th scope="col" class="w-act">
+                    <span class="sr-only">{{ 'fin.projects.line.col.actions' | translate }}</span>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of lines(); track line.id) {
+                <tr>
+                  <th scope="row">{{ line.name }}</th>
+                  <td class="num">
+                    <span class="mono">{{ num(line.planned) }}</span>
+                  </td>
+                  <td class="num">
+                    <span class="mono" [class.muted]="!line.actualPln">{{
+                      num(line.actualPln)
+                    }}</span>
+                  </td>
+                  <td class="num">
+                    @if (line.overBudget) {
+                      <span class="mono strong neg">{{ money(line.remainingPln) }}</span>
+                    } @else {
+                      <span class="mono">{{ num(line.remainingPln) }}</span>
+                    }
+                  </td>
+                  <td>
+                    @if (line.overBudget) {
+                      <span class="pj-over">
+                        <app-fin-icon name="alert" [size]="14" />
+                        {{
+                          'fin.projects.line.over'
+                            | translate: { amount: money(-line.remainingPln) }
+                        }}
+                      </span>
+                    } @else {
+                      <span class="pj-bar" aria-hidden="true">
+                        <span class="pj-bar__fill" [style.width.%]="used(line)"></span>
+                      </span>
+                      <span class="sr-only">{{ used(line) }}%</span>
+                    }
+                  </td>
+                  @if (session.isManager()) {
+                    <td class="pj-row-actions">
+                      <button
+                        type="button"
+                        class="pj-icon-btn"
+                        [attr.aria-label]="
+                          'fin.projects.line.edit' | translate: { name: line.name }
+                        "
+                        (click)="openLine(line)"
+                      >
+                        <app-fin-icon name="pencil" [size]="16" />
+                      </button>
+                      <button
+                        type="button"
+                        class="pj-icon-btn"
+                        [attr.aria-label]="
+                          'fin.projects.line.delete' | translate: { name: line.name }
+                        "
+                        [attr.aria-expanded]="confirmLineId() === line.id"
+                        (click)="confirmLineId.set(confirmLineId() === line.id ? null : line.id)"
+                      >
+                        <app-fin-icon name="trash" [size]="16" />
+                      </button>
+                    </td>
+                  }
+                </tr>
+                @if (confirmLineId() === line.id) {
+                  <tr class="pj-confirm">
+                    <td colspan="6">
+                      <span>{{
+                        'fin.projects.line.deleteConfirm' | translate: { name: line.name }
+                      }}</span>
+                      <span class="pj-confirm__actions">
+                        <button
+                          type="button"
+                          appV2Button
+                          size="sm"
+                          (click)="confirmLineId.set(null)"
+                        >
+                          {{ 'v2.dialog.cancel' | translate }}
+                        </button>
+                        <button
+                          type="button"
+                          appV2Button
+                          size="sm"
+                          variant="danger"
+                          [disabled]="deleting()"
+                          (click)="deleteLine(line)"
+                        >
+                          {{ 'fin.common.delete' | translate }}
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
+                }
+              }
+              @if (unassigned()) {
+                <tr>
+                  <th scope="row" class="muted">
+                    {{ 'fin.projects.line.unassigned' | translate }}
+                  </th>
+                  <td class="num"><span class="muted">—</span></td>
+                  <td class="num">
+                    <span class="mono">{{ num(unassigned()) }}</span>
+                  </td>
+                  <td class="num"><span class="muted">—</span></td>
+                  <td></td>
+                  @if (session.isManager()) {
+                    <td></td>
+                  }
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>{{ 'fin.projects.total' | translate }}</td>
+                <td class="num">
+                  <span class="mono">{{ num(linesTotals().plannedPln) }}</span>
+                </td>
+                <td class="num">
+                  <span class="mono">{{ num(linesTotals().actualPln) }}</span>
+                </td>
+                <td class="num">
+                  <span class="mono" [class.neg]="linesTotals().remainingPln < 0">
+                    {{ num(linesTotals().remainingPln) }}
+                  </span>
+                </td>
+                <td></td>
+                @if (session.isManager()) {
+                  <td></td>
+                }
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+      }
+    } @else {
+      <app-fin-project-entries [entries]="entries()" />
+    }
+  </div>
+} @else {
+  <div class="pj-loading" aria-busy="true">
+    <span class="pj-skeleton pj-skeleton--title"></span>
+    <div class="pj-kpis">
+      @for (i of [0, 1, 2, 3, 4]; track i) {
+        <section class="pj-kpi">
+          <span class="pj-skeleton"></span><span class="pj-skeleton"></span>
+        </section>
+      }
+    </div>
+  </div>
+}

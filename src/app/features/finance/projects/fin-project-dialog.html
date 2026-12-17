@@ -1,0 +1,170 @@
+<app-v2-dialog
+  [title]="(isNew ? 'fin.projects.dialog.newTitle' : 'fin.projects.dialog.editTitle') | translate"
+  [subtitle]="
+    (isNew ? 'fin.projects.dialog.newSubtitle' : 'fin.projects.dialog.editSubtitle') | translate
+  "
+  [cancelLabel]="isNew ? ('fin.projects.dialog.cancel' | translate) : ''"
+  [saveLabel]="(isNew ? 'fin.projects.dialog.create' : 'fin.projects.dialog.save') | translate"
+  [hint]="isNew ? ('fin.projects.dialog.hint' | translate) : ''"
+  [saveDisabled]="saving()"
+  [invalid]="errorCount() > 0"
+  [errorCount]="errorCount()"
+  [hasUnsavedInput]="dirty()"
+  (save)="save()"
+  (invalidAttempt)="attempted.set(true)"
+>
+  @if (saveError()) {
+    <p class="pd-error" role="alert"><app-fin-icon name="alert" [size]="16" />{{ saveError() }}</p>
+  }
+
+  <section class="pd-section">
+    <h3 class="pd-section__title">{{ 'fin.projects.dialog.section.project' | translate }}</h3>
+    <app-v2-form-field
+      [label]="'fin.projects.dialog.name' | translate"
+      [required]="true"
+      [error]="err(errors().name)"
+      hint=" "
+    >
+      <input
+        required
+        cdkFocusInitial
+        [attr.maxlength]="nameMax"
+        [attr.aria-invalid]="!!err(errors().name)"
+        [value]="draft().name"
+        (input)="set('name', $any($event.target).value)"
+      />
+    </app-v2-form-field>
+    <div class="pd-grid">
+      <app-v2-form-field
+        [label]="'fin.projects.dialog.crmCode' | translate"
+        [hint]="'fin.projects.dialog.crmCodeHint' | translate"
+        [error]="err(errors().crmCode)"
+      >
+        <input
+          class="pd-mono"
+          placeholder="W0xxx"
+          autocomplete="off"
+          [attr.maxlength]="crmMax"
+          [value]="draft().crmCode"
+          (input)="set('crmCode', $any($event.target).value)"
+        />
+      </app-v2-form-field>
+      <app-v2-form-field
+        [label]="'fin.projects.dialog.startedOn' | translate"
+        [error]="err(errors().startedOn, 'date')"
+        hint=" "
+      >
+        <input
+          type="date"
+          [value]="draft().startedOn"
+          (input)="set('startedOn', $any($event.target).value)"
+        />
+      </app-v2-form-field>
+    </div>
+    <div class="pd-grid pd-grid--money">
+      <app-v2-form-field
+        [label]="'fin.projects.dialog.contractValue' | translate"
+        [required]="true"
+        [error]="err(errors().contractValue, 'amount')"
+        [hint]="eurHint() || ' '"
+      >
+        <input
+          class="pd-mono"
+          inputmode="decimal"
+          required
+          autocomplete="off"
+          placeholder="0,00"
+          [attr.aria-invalid]="!!err(errors().contractValue, 'amount')"
+          [value]="draft().contractValue"
+          (input)="setAmount($event)"
+        />
+      </app-v2-form-field>
+      <app-v2-form-field [label]="'fin.projects.dialog.currency' | translate" hint=" ">
+        <select (change)="setCurrency($any($event.target).value)">
+          @for (c of currencies; track c) {
+            <option [value]="c" [selected]="c === draft().currency">{{ c }}</option>
+          }
+        </select>
+      </app-v2-form-field>
+    </div>
+    @if (!isNew) {
+      <app-v2-form-field [label]="'fin.projects.dialog.status' | translate" hint=" ">
+        <select (change)="setStatus($any($event.target).value)">
+          @for (s of statuses; track s) {
+            <option [value]="s" [selected]="s === draft().status">
+              {{ statusKey(s) | translate }}
+            </option>
+          }
+        </select>
+      </app-v2-form-field>
+    }
+  </section>
+
+  @if (isNew) {
+    <section class="pd-section pd-section--lines">
+      <div class="pd-lines-head">
+        <h3 class="pd-section__title">{{ 'fin.projects.dialog.section.lines' | translate }}</h3>
+        <span class="pd-label">{{ 'fin.projects.dialog.planned' | translate }}</span>
+      </div>
+      @for (line of draft().lines; track line.key) {
+        @let lineErr = errors().lines[line.key];
+        <div class="pd-line" [attr.data-v2-invalid]="attempted() && lineErr ? '' : null">
+          <input
+            class="pd-input"
+            [attr.aria-label]="'fin.projects.dialog.lineName' | translate"
+            [attr.aria-invalid]="attempted() && !!lineErr?.name"
+            maxlength="120"
+            [value]="line.name"
+            (input)="setLine(line.key, { name: $any($event.target).value })"
+          />
+          <input
+            class="pd-input pd-mono pd-input--amount"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0,00"
+            [attr.aria-label]="'fin.projects.dialog.plannedAmount' | translate"
+            [attr.aria-invalid]="attempted() && !!lineErr?.planned"
+            [value]="line.planned"
+            (input)="setLinePlanned(line.key, $event)"
+          />
+          <button
+            type="button"
+            class="pd-remove"
+            [attr.aria-label]="'fin.projects.dialog.removeLine' | translate"
+            (click)="removeLine(line.key)"
+          >
+            <app-fin-icon name="close" [size]="16" />
+          </button>
+        </div>
+        @if (attempted() && lineErr) {
+          <p class="pd-line-err">
+            {{ err(lineErr.name) || err(lineErr.planned, 'amount') }}
+          </p>
+        }
+      }
+      <div class="pd-lines-foot">
+        <button type="button" class="pd-link" (click)="addLine()">
+          {{ 'fin.projects.dialog.addLine' | translate }}
+        </button>
+        <span class="pd-summary">
+          {{ 'fin.projects.dialog.summaryPlanned' | translate }}
+          <b class="pd-mono">{{ summary().planned }}</b>
+          · {{ 'fin.projects.dialog.summaryMargin' | translate }}
+          <b class="pd-mono">{{ summary().margin }}</b>
+        </span>
+      </div>
+    </section>
+  }
+
+  <app-v2-form-field
+    [label]="'fin.projects.dialog.notes' | translate"
+    [error]="err(errors().note)"
+    hint=" "
+  >
+    <input
+      [attr.maxlength]="noteMax"
+      [value]="draft().note"
+      (input)="set('note', $any($event.target).value)"
+    />
+  </app-v2-form-field>
+</app-v2-dialog>

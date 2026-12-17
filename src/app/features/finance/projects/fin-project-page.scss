@@ -1,0 +1,270 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/type';
+@use '../../../../styles/v2/interactive';
+
+// FIN-project board: breadcrumb 13px, title + status pill, actions, meta line (−6px), KPI grid
+// (auto-fit minmax 190px, 12px gap, tiles 16/18px, value 22px mono), tabs (16px, 24px gap),
+// lines table 28 / 18 / 20 / 16 / 18 %, 120×6 px usage bar.
+:host {
+  @include fin.page;
+}
+
+@include fin.skeleton-keyframes;
+
+.pj-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--v2-muted);
+  font-size: 13px;
+
+  a {
+    color: var(--v2-muted);
+    text-decoration: none;
+
+    @include interactive.states(link);
+  }
+}
+
+.pj-crumbs__sep {
+  color: var(--v2-faint);
+}
+
+.pj-head {
+  @include fin.page-head;
+}
+
+.pj-title {
+  @include fin.page-title;
+}
+
+.pj-title__status {
+  margin-left: 8px;
+}
+
+.pj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pj-meta {
+  margin: -6px 0 0;
+  color: var(--v2-muted);
+  font-size: 13px;
+}
+
+.pj-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.pj-kpi {
+  @include fin.card;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+}
+
+.pj-kpi__label {
+  @include fin.label;
+}
+
+.pj-kpi__value {
+  @include fin.mono;
+
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.pj-kpi__hint {
+  color: var(--v2-muted);
+  font-size: 12px;
+}
+
+.pj-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--v2-line);
+
+  button {
+    margin-bottom: -1px;
+    padding: 0 0 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--v2-muted);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+
+    @include interactive.states(none);
+
+    &:hover {
+      color: var(--v2-ink);
+    }
+
+    &[aria-selected='true'] {
+      border-bottom-color: var(--v2-ink);
+      color: var(--v2-ink);
+      font-weight: 600;
+    }
+  }
+}
+
+.pj-card {
+  @include fin.card;
+
+  overflow-x: auto;
+}
+
+.pj-table {
+  @include fin.table;
+
+  min-width: 720px;
+
+  tbody th {
+    height: auto;
+    padding: 12px 12px 12px 20px;
+    border-bottom: 1px solid var(--v2-line-soft);
+    color: var(--v2-ink);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: normal;
+  }
+
+  tbody tr:last-child th {
+    border-bottom: 0;
+  }
+}
+
+.w-line {
+  width: 28%;
+}
+
+.w-planned,
+.w-used {
+  width: 18%;
+}
+
+.w-actual {
+  width: 20%;
+}
+
+.w-left {
+  width: 16%;
+}
+
+.w-act {
+  width: 88px;
+}
+
+.num {
+  text-align: right !important;
+}
+
+.mono {
+  @include fin.mono;
+
+  font-weight: 500;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--v2-subtle) !important;
+}
+
+.neg {
+  color: var(--v2-danger);
+}
+
+.pj-bar {
+  display: block;
+  width: 120px;
+  height: 6px;
+  border-radius: var(--v2-radius-pill);
+  background: #f0efeb;
+}
+
+.pj-bar__fill {
+  display: block;
+  height: 6px;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-ink);
+}
+
+.pj-over {
+  @include fin.tag(task);
+
+  background: var(--v2-danger-bg);
+  color: var(--v2-danger);
+}
+
+.pj-row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.pj-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--v2-radius-sm);
+  background: transparent;
+  color: var(--v2-muted);
+  cursor: pointer;
+
+  @include interactive.states(ghost);
+}
+
+.pj-confirm td {
+  background: var(--v2-danger-bg);
+
+  > span:first-child {
+    color: var(--v2-ink);
+    font-size: 13px;
+  }
+}
+
+.pj-confirm__actions {
+  display: inline-flex;
+  gap: 8px;
+  margin-left: 12px;
+}
+
+.pj-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pj-skeleton {
+  @include fin.skeleton;
+
+  width: 60%;
+}
+
+.pj-skeleton--title {
+  width: 280px;
+  height: 28px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,52 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/interactive';
+
+.pe-card {
+  @include fin.card;
+
+  overflow-x: auto;
+}
+
+.pe-table {
+  @include fin.table;
+  @include fin.table-compact;
+
+  min-width: 880px;
+}
+
+.num {
+  text-align: right !important;
+}
+
+.mono {
+  @include fin.mono;
+
+  font-weight: 500;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.pos {
+  color: var(--v2-success-ink);
+}
+
+.pe-entry {
+  cursor: pointer;
+
+  &:hover td {
+    background: var(--v2-surface-sunk);
+  }
+}
+
+.pe-entry__open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--v2-ink);
+  font-size: 13px;
+  cursor: pointer;
+
+  @include interactive.states(link);
+}

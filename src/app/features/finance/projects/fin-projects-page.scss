@@ -1,0 +1,133 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/interactive';
+
+// FIN-projects board: title row + New project, status chips, one card with the table
+// (24 / 10 / 10 / 12 / 11 / 11 / 13 / 9 % columns), totals in the footer.
+:host {
+  @include fin.page;
+}
+
+@include fin.skeleton-keyframes;
+
+.pp-head {
+  @include fin.page-head;
+}
+
+.pp-title {
+  @include fin.page-title;
+}
+
+.pp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pp-chip {
+  @include fin.chip;
+
+  &[aria-pressed='true'] .pp-count {
+    background: rgb(255 255 255 / 0.18);
+    color: var(--v2-on-ink);
+  }
+}
+
+.pp-count {
+  @include fin.count;
+}
+
+.pp-card {
+  @include fin.card;
+
+  overflow-x: auto;
+}
+
+.pp-table {
+  @include fin.table;
+
+  min-width: 860px;
+
+  tbody th {
+    height: auto;
+    padding: 12px 12px 12px 20px;
+    border-bottom: 1px solid var(--v2-line-soft);
+    color: var(--v2-ink);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: normal;
+  }
+
+  tbody tr:last-child th {
+    border-bottom: 0;
+  }
+}
+
+.w-project {
+  width: 24%;
+}
+
+.w-code,
+.w-status {
+  width: 10%;
+}
+
+.w-money {
+  width: 11%;
+}
+
+.w-margin {
+  width: 13%;
+}
+
+.w-last {
+  width: 9%;
+}
+
+.num {
+  text-align: right !important;
+}
+
+.mono {
+  @include fin.mono;
+
+  font-weight: 500;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--v2-subtle);
+}
+
+.neg {
+  color: var(--v2-danger);
+}
+
+.pp-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--v2-muted);
+  font-size: 12px;
+}
+
+.pp-name a {
+  color: var(--v2-ink);
+  font-weight: 600;
+  text-decoration: none;
+
+  @include interactive.states(link);
+}
+
+.pp-over {
+  @include fin.tag(task);
+
+  margin-left: 6px;
+}
+
+.pp-skeleton {
+  @include fin.skeleton;
+
+  width: 70%;
+}

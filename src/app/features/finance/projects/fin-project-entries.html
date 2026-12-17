@@ -1,0 +1,52 @@
+@if (entries().length === 0) {
+  <app-v2-state-panel
+    tone="empty"
+    icon="folder"
+    [title]="'fin.projects.entriesEmptyTitle' | translate"
+    [hint]="'fin.projects.entriesEmptyHint' | translate"
+  />
+} @else {
+  <section class="pe-card">
+    <table class="pe-table pe-table--compact">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'fin.col.date' | translate }}</th>
+          <th scope="col">{{ 'fin.col.type' | translate }}</th>
+          <th scope="col">{{ 'fin.col.flow' | translate }}</th>
+          <th scope="col">{{ 'fin.col.category' | translate }}</th>
+          <th scope="col">{{ 'fin.projects.entries.col.line' | translate }}</th>
+          <th scope="col" class="num">{{ 'fin.col.amount' | translate }}</th>
+          <th scope="col">{{ 'fin.col.status' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of entries(); track e.id) {
+          <tr class="pe-entry" (click)="openEntry(e)">
+            <td>
+              <button
+                type="button"
+                class="pe-entry__open mono"
+                [attr.aria-label]="
+                  'fin.projects.entries.open' | translate: { date: text.date(e.occurredOn) }
+                "
+                (click)="$event.stopPropagation(); openEntry(e)"
+              >
+                {{ text.day(e.occurredOn) }}
+              </button>
+            </td>
+            <td><app-fin-type-tag [type]="e.type" /></td>
+            <td><app-fin-flow-line [entry]="e" /></td>
+            <td>{{ categoryLabel(e) }}</td>
+            <td>{{ e.projectLine?.name ?? '' }}</td>
+            <td class="num">
+              <span class="mono strong" [class.pos]="e.direction === 'in'">
+                {{ text.entryAmount(e) }}
+              </span>
+            </td>
+            <td><app-fin-status-badge [status]="e.deletedAt ? 'deleted' : e.status" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
