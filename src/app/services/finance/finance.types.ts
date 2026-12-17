@@ -37,6 +37,8 @@ export type FinErrorCode = (typeof FIN_ERROR_CODES)[number];
 
 export interface FinAccount {
   readonly id: string;
+  /** Seed code (`bank`, `cash`, `credit`, `owner_nick`, `owner_banaszek`, `legacy`). */
+  readonly code: string;
   readonly kind: FinAccountKind;
   readonly name: string;
   readonly currency: FinCurrency;
@@ -60,22 +62,22 @@ export interface FinPerson {
   readonly id: string;
   readonly kind: FinPersonKind;
   readonly name: string;
-  readonly profileId: string | null;
+  /** Role / position text (CategoriesPeople board). */
+  readonly jobTitle: string | null;
   /** Owner people (Paulina, Norbert → Owner Banaszek). */
   readonly ownerAccountId: string | null;
+  readonly monthlyRate: number | null;
+  readonly taxAmount: number | null;
+  readonly taxPercent: number | null;
+  readonly paysAs: string | null;
   readonly isActive: boolean;
-  /** Role / position text (CategoriesPeople board); optional in the contract. */
-  readonly role?: string | null;
-  readonly note?: string | null;
 }
 
-export interface FinProjectLine {
+/** Budget line as `/lookups` lists it under an active project. */
+export interface FinProjectLineRef {
   readonly id: string;
-  readonly projectId: string;
   readonly name: string;
   readonly categoryId: string | null;
-  readonly planned: number;
-  readonly sort: number;
 }
 
 /** Active project as `/lookups` returns it (with its budget lines). */
@@ -84,18 +86,20 @@ export interface FinProjectRef {
   readonly name: string;
   readonly crmCode: string | null;
   readonly status: FinProjectStatus;
-  readonly lines: readonly FinProjectLine[];
+  readonly lines: readonly FinProjectLineRef[];
 }
 
-/** One of the last 5 distinct entries, offered as "Repeat" (type/from/category/person/amount). */
+/** One of the viewer's last 5 distinct entries, offered as "Repeat". */
 export interface FinTemplate {
   readonly type: FinEntryType;
   readonly fromAccountId: string | null;
   readonly toAccountId: string | null;
   readonly categoryId: string | null;
   readonly personId: string | null;
+  readonly projectId: string | null;
   readonly amount: number;
   readonly currency: FinCurrency;
+  readonly lastUsedOn: string;
 }
 
 export interface FinLookups {
@@ -108,9 +112,33 @@ export interface FinLookups {
   readonly role: FinRole;
   /** Closed months, `YYYY-MM`. */
   readonly closedMonths: readonly string[];
+  /** Office calendar day (`YYYY-MM-DD`, Warsaw). */
+  readonly today: string;
+  readonly officeId: string;
 }
 
 // ---- Entries ---------------------------------------------------------------------------------
+
+export interface FinAccountRef {
+  readonly id: string;
+  readonly code: string;
+  readonly kind: FinAccountKind;
+  readonly name: string;
+}
+
+export interface FinCategoryRef {
+  readonly id: string;
+  readonly code: string;
+  readonly icon: string | null;
+  readonly nameUk: string;
+  readonly namePl: string;
+  readonly nameEn: string;
+}
+
+export interface FinNamedRef {
+  readonly id: string;
+  readonly name: string | null;
+}
 
 export interface FinEntryListItem {
   readonly id: string;
@@ -120,28 +148,32 @@ export interface FinEntryListItem {
   readonly currency: FinCurrency;
   readonly rate: number;
   readonly amountPln: number;
-  readonly fromAccountId: string | null;
-  readonly toAccountId: string | null;
-  readonly categoryId: string | null;
-  readonly personId: string | null;
-  readonly projectId: string | null;
-  readonly projectLineId: string | null;
-  /** First day of the salary month (`YYYY-MM-01`). */
-  readonly forPeriod: string | null;
+  readonly direction: 'in' | 'out' | 'move';
+  /** Signed PLN value: expense −, income / contribution +, adjustment by sign, transfer +. */
+  readonly signedPln: number;
   /** +1 / −1 for adjustments. */
   readonly adjSign: 1 | -1 | null;
+  readonly from: FinAccountRef | null;
+  readonly to: FinAccountRef | null;
+  readonly category: FinCategoryRef | null;
+  readonly person: (FinNamedRef & { readonly kind: FinPersonKind }) | null;
+  readonly project: FinNamedRef | null;
+  readonly projectLine: FinNamedRef | null;
+  /** Salary month `YYYY-MM`. */
+  readonly forPeriod: string | null;
   readonly comment: string | null;
   readonly status: FinEntryStatus;
   readonly source: FinEntrySource;
   readonly sourceRef: string | null;
-  /** Counterparty text of an imported bank line (shown when no person is linked). */
-  readonly counterparty?: string | null;
-  readonly fileCount: number;
+  /** Counterparty text of an imported bank line. */
+  readonly counterparty: string | null;
+  readonly filesCount: number;
+  readonly createdBy: FinNamedRef | null;
   readonly createdAt: string;
-  readonly createdByName: string | null;
   readonly updatedAt: string | null;
-  readonly deletedAt: string | null;
   readonly version: number;
+  readonly deletedAt: string | null;
+  readonly monthClosed: boolean;
 }
 
 export interface FinEntriesQuery {
@@ -171,24 +203,25 @@ export interface FinEntriesPage {
   readonly nextCursor: string | null;
 }
 
-export type FinHistoryAction = 'create' | 'update' | 'delete' | 'verify' | 'attach' | 'restore';
-
 export interface FinHistoryItem {
   readonly id: string;
-  readonly action: FinHistoryAction;
-  readonly changedByName: string | null;
-  readonly changedAt: string;
-  readonly before: Readonly<Record<string, unknown>> | null;
-  readonly after: Readonly<Record<string, unknown>> | null;
+  readonly action: string;
+  readonly at: string;
+  readonly by: FinNamedRef | null;
+  /** Field → [old, new]. */
+  readonly changes: Readonly<Record<string, readonly [unknown, unknown]>> | null;
 }
 
 export interface FinFile {
   readonly id: string;
+  readonly entryId: string | null;
+  readonly importId: string | null;
+  readonly purpose: FinFilePurpose;
   readonly fileName: string;
   readonly mimeType: string;
   readonly sizeBytes: number;
   readonly status: FinFileStatus;
-  readonly uploadedByName: string | null;
+  readonly uploadedBy: FinNamedRef | null;
   readonly createdAt: string;
 }
 
@@ -196,9 +229,12 @@ export interface FinEntryPermissions {
   readonly canEdit: boolean;
   readonly canDelete: boolean;
   readonly canVerify: boolean;
+  readonly canAttach: boolean;
 }
 
-export interface FinEntryDetail extends FinEntryListItem {
+/** `GET /v1/finance/entries/{id}`. */
+export interface FinEntryDetail {
+  readonly entry: FinEntryListItem;
   readonly history: readonly FinHistoryItem[];
   readonly files: readonly FinFile[];
   readonly permissions: FinEntryPermissions;
@@ -216,13 +252,33 @@ export interface FinEntryInput {
   readonly personId: string | null;
   readonly projectId: string | null;
   readonly projectLineId: string | null;
+  /** `YYYY-MM`. */
   readonly forPeriod: string | null;
   readonly adjSign: 1 | -1 | null;
   readonly comment: string | null;
+  /** Ready receipts to attach on create. */
+  readonly fileIds?: readonly string[];
 }
 
 export interface FinEntryPatch extends Partial<FinEntryInput> {
   readonly version: number;
+  /** Managers: `verified` marks the entry verified. */
+  readonly status?: FinEntryStatus;
+}
+
+/** Money accounts after a write (bank, cash, credit). */
+export interface FinMoneyBalance {
+  readonly accountId: string;
+  readonly code: string;
+  readonly kind: FinAccountKind;
+  readonly name: string;
+  readonly balancePln: number;
+}
+
+/** Create / update / delete answer. */
+export interface FinMutation {
+  readonly entry: FinEntryListItem;
+  readonly balances: readonly FinMoneyBalance[];
 }
 
 export interface FinBulkRequest {
@@ -234,29 +290,35 @@ export interface FinBulkRequest {
 
 export interface FinBulkResult {
   readonly updated: number;
+  readonly skipped: number;
 }
 
 // ---- Overview --------------------------------------------------------------------------------
 
-export interface FinBalance {
-  readonly accountId: string;
-  readonly kind: FinAccountKind;
-  readonly name: string;
-  readonly balancePln: number;
-  /** Server-built caption ("Statement 16 Dec 2026 · imported …"); shown when present. */
-  readonly subtitle: string | null;
+export interface FinBalance extends FinMoneyBalance {
+  /** Server caption in English; the UI builds its own from the fields below. */
+  readonly subtitle: string;
+  readonly lastEntryAt: string | null;
+  readonly countedAt?: string | null;
+  readonly importedAt?: string | null;
   readonly statementBalance?: number | null;
   readonly statementDate?: string | null;
   readonly mismatchPln?: number | null;
 }
 
 export interface FinOwnerTotals {
+  readonly from?: string;
+  readonly to?: string;
   readonly nick: number;
   readonly banaszek: number;
+  readonly nickEur: number;
+  readonly banaszekEur: number;
   readonly byPerson: readonly {
     readonly personId: string;
     readonly name: string;
-    readonly totalPln: number;
+    readonly owner: string;
+    readonly pln: number;
+    readonly eur: number;
   }[];
 }
 
@@ -265,12 +327,14 @@ export interface FinOverview {
   readonly totalAvailablePln: number;
   readonly lastUpdated: { readonly at: string | null; readonly byName: string | null };
   readonly month: {
+    readonly month: string;
     readonly inPln: number;
     readonly outPln: number;
     readonly netPln: number;
     readonly topCategories: readonly {
-      readonly categoryId: string;
-      readonly name: string;
+      readonly categoryId: string | null;
+      readonly code: string | null;
+      readonly name: string | null;
       readonly outPln: number;
     }[];
   };
@@ -285,6 +349,7 @@ export interface FinOverview {
     readonly mismatch?: number | null;
   };
   readonly recent: readonly FinEntryListItem[];
+  readonly today: string;
 }
 
 // ---- Files -----------------------------------------------------------------------------------
@@ -300,13 +365,15 @@ export interface FinFileUploadRequest {
 export interface FinFileUpload {
   readonly id: string;
   readonly uploadUrl: string;
+  readonly method: string;
   readonly headers: Readonly<Record<string, string>>;
-  /** HTTP method of the presigned upload; PUT when omitted. */
-  readonly method?: string;
+  readonly expiresAt: string;
+  readonly mimeType: string;
 }
 
 export interface FinDownloadUrl {
   readonly url: string;
+  readonly expiresAt: string;
 }
 
 // ---- Admin -----------------------------------------------------------------------------------

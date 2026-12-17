@@ -61,27 +61,25 @@ export class FinFlowLine {
   protected readonly from = computed(() => {
     const e = this.entry();
     // Adjustments sit on one account (from or to); income comes from a client (null).
-    const id = e.fromAccountId ?? (e.type === 'adjustment' ? e.toAccountId : null);
+    const id = e.from?.id ?? (e.type === 'adjustment' ? e.to?.id : null);
     return id ? this.session.accountById().get(id) : null;
   });
   protected readonly to = computed(() => {
-    const id = this.entry().toAccountId;
+    const id = this.entry().to?.id;
     return id ? this.session.accountById().get(id) : null;
   });
   protected readonly showTo = computed(() => this.entry().type !== 'adjustment');
   protected readonly category = computed(() => {
-    const id = this.entry().categoryId;
+    const id = this.entry().category?.id;
     return id ? this.session.categoryById().get(id) : null;
   });
   protected readonly who = computed(() => {
     if (!this.showPerson()) return '';
     const e = this.entry();
-    const person = e.personId ? this.session.personById().get(e.personId)?.name : null;
+    const person = e.person?.name;
     if (person) return person;
     if (e.counterparty) return e.counterparty;
-    if (e.type === 'income' && e.projectId) {
-      return this.session.projectById().get(e.projectId)?.name ?? '';
-    }
+    if (e.type === 'income' && e.project) return e.project.name ?? '';
     return '';
   });
 }

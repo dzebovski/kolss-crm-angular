@@ -17,6 +17,7 @@ import type {
   FinFile,
   FinFilePurpose,
   FinFileUpload,
+  FinMutation,
   FinLookups,
   FinOverview,
   FinSettings,
@@ -51,15 +52,15 @@ export class FinanceService {
   }
 
   /** `idempotencyKey` stays the same across retries of one save (mobile double tap). */
-  createEntry(body: FinEntryInput, idempotencyKey?: string): Promise<FinEntryListItem> {
+  createEntry(body: FinEntryInput, idempotencyKey?: string): Promise<FinMutation> {
     return this.http.send('POST', '/v1/finance/entries', body, idempotencyKey);
   }
 
-  updateEntry(id: string, body: FinEntryPatch): Promise<FinEntryListItem> {
+  updateEntry(id: string, body: FinEntryPatch): Promise<FinMutation> {
     return this.http.send('PATCH', `/v1/finance/entries/${encodeURIComponent(id)}`, body);
   }
 
-  deleteEntry(id: string): Promise<void> {
+  deleteEntry(id: string): Promise<FinMutation> {
     return this.http.send('DELETE', `/v1/finance/entries/${encodeURIComponent(id)}`);
   }
 
@@ -81,7 +82,7 @@ export class FinanceService {
       entryId,
       purpose,
     });
-    await putV2File(signed.method ?? 'PUT', signed.uploadUrl, signed.headers, file, progress);
+    await putV2File(signed.method || 'PUT', signed.uploadUrl, signed.headers, file, progress);
     return this.http.send<FinFile>(
       'POST',
       `/v1/finance/files/${encodeURIComponent(signed.id)}/confirm`,
