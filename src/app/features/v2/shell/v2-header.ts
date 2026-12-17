@@ -3,8 +3,10 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { AuthService } from '@core/auth/auth.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { SessionService } from '@core/session/session.service';
+import { finAccessFrom } from '@domain/finance/fin-access';
 import { V2AccountMenu, type V2AccountAction } from './v2-account-menu';
 import type { V2Workspace } from './v2-nav.config';
 import { V2OfficeSwitcher } from './v2-office-switcher';
@@ -46,7 +48,7 @@ import { V2_SIDE_MENU_ID } from './v2-side-menu';
         </svg>
       </button>
 
-      <a class="v2-header__logo" [routerLink]="workspace() === 'CRM' ? '/v2' : '/hr'">
+      <a class="v2-header__logo" [routerLink]="homeRoute()">
         <img ngSrc="/v2/kolss-logo.png" width="133" height="20" alt="KOLSS" priority />
       </a>
       <div class="v2-header__workspace">
@@ -64,7 +66,7 @@ import { V2_SIDE_MENU_ID } from './v2-side-menu';
           [attr.aria-label]="'v2.header.workspace' | translate"
         >
           <ng-template ngMenuContent>
-            @for (option of workspaces; track option.id) {
+            @for (option of visibleWorkspaces(); track option.id) {
               <a
                 ngMenuItem
                 [value]="option.id"
@@ -101,7 +103,19 @@ export class V2Header {
     { id: 'CRM', label: 'v2.header.workspaceCrm', route: '/v2' },
     { id: 'CRM_OLD', label: 'v2.header.workspaceCrmOld', route: '/leads' },
     { id: 'HR', label: 'v2.header.workspaceHr', route: '/hr' },
+    // Finance (KOLSS Finance canvas, Menu.dc.html): only for viewers with finance access.
+    { id: 'FINANCE', label: 'fin.workspace', route: '/finance' },
   ] as const;
+  private readonly auth = inject(AuthService);
+  private readonly canViewFinance = computed(
+    () => finAccessFrom(this.auth.me()?.permissions).canViewFinance,
+  );
+  protected readonly visibleWorkspaces = computed(() =>
+    this.workspaces.filter((option) => option.id !== 'FINANCE' || this.canViewFinance()),
+  );
+  protected readonly homeRoute = computed(
+    () => this.workspaces.find((option) => option.id === this.workspace())?.route ?? '/v2',
+  );
   protected readonly currentWorkspaceLabel = computed(
     () =>
       this.workspaces.find((option) => option.id === this.workspace())?.label ??

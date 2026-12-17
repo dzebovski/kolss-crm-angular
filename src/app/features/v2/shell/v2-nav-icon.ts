@@ -93,6 +93,44 @@ import type { V2NavIcon as V2NavIconName } from './v2-nav.config';
         @case ('hr-settings') {
           <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
         }
+        @case ('fin-overview') {
+          <rect x="3" y="3" width="7" height="9" rx="1" />
+          <rect x="14" y="3" width="7" height="5" rx="1" />
+          <rect x="14" y="12" width="7" height="9" rx="1" />
+          <rect x="3" y="16" width="7" height="5" rx="1" />
+        }
+        @case ('fin-entries') {
+          <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+        }
+        @case ('fin-projects') {
+          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        }
+        @case ('fin-owners') {
+          <circle cx="9" cy="8" r="3.5" />
+          <path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-4-5.6" />
+        }
+        @case ('fin-spending') {
+          <path d="M21 12a9 9 0 1 1-9-9v9z" />
+          <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
+        }
+        @case ('fin-salaries') {
+          <path d="M3 7a2 2 0 0 1 2-2h13v4" />
+          <path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01" />
+        }
+        @case ('fin-projects-pl') {
+          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+        }
+        @case ('fin-import') {
+          <path d="M12 15V3M7 8l5-5 5 5M5 21h14" />
+        }
+        @case ('fin-catalog') {
+          <path d="M3 12V4h8l10 10-8 8z" />
+          <circle cx="7.5" cy="8.5" r="1.5" />
+        }
+        @case ('fin-month-close') {
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        }
         @case ('logout') {
           <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
           <path d="M10 16l-4-4 4-4" />

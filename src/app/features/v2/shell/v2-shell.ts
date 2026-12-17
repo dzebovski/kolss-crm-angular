@@ -9,7 +9,7 @@ import { V2Header } from './v2-header';
 import { V2ImpersonationDialog } from './v2-impersonation-dialog';
 import { V2ImpersonationBanner } from './v2-impersonation-banner';
 import { readV2MenuOpen, writeV2MenuOpen } from './v2-menu.storage';
-import type { V2NavAction } from './v2-nav.config';
+import type { V2NavAction, V2Workspace } from './v2-nav.config';
 import { V2SideMenu } from './v2-side-menu';
 
 // v2 layout frame from the "KOLSS CRM v2" canvas (Main.dc.html): impersonation banner (v1
@@ -49,8 +49,7 @@ export class V2Shell {
   private readonly router = inject(Router);
   private readonly dialogs = inject(V2DialogService);
 
-  protected readonly workspace =
-    inject(ActivatedRoute).snapshot.data['workspace'] === 'HR' ? 'HR' : 'CRM';
+  protected readonly workspace = workspaceOf(inject(ActivatedRoute).snapshot.data['workspace']);
 
   // Closed by default, as on the Main board; then the viewer's last choice.
   protected readonly menuOpen = signal(readV2MenuOpen());
@@ -97,4 +96,8 @@ export class V2Shell {
     this.impersonation.stop();
     globalThis.location.reload();
   }
+}
+
+function workspaceOf(value: unknown): V2Workspace {
+  return value === 'HR' || value === 'FINANCE' ? value : 'CRM';
 }

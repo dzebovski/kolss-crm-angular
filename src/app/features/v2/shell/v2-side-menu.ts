@@ -15,10 +15,13 @@ import { ImpersonationService } from '@core/auth/impersonation.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { isSuperAdminRole } from '@core/roles/roles';
 import { SessionService } from '@core/session/session.service';
+import { finAccessFrom } from '@domain/finance/fin-access';
 import type { LocaleCode } from '@domain/i18n.types';
 import { V2NavIcon } from './v2-nav-icon';
 import {
   buildV2Nav,
+  FIN_NAV_ITEMS,
+  FIN_NAV_SECTIONS,
   HR_NAV_ITEMS,
   HR_NAV_SECTIONS,
   V2_LANGUAGES,
@@ -66,9 +69,18 @@ export class V2SideMenu {
         canImpersonate: isSuperAdminRole(this.auth.profile()?.role),
         isImpersonating: this.impersonation.isActive(),
         canManageHr: this.auth.me()?.permissions.canManageHr ?? false,
+        canManageFinance: finAccessFrom(this.auth.me()?.permissions).canManageFinance,
       },
-      this.workspace() === 'HR' ? HR_NAV_ITEMS : undefined,
-      this.workspace() === 'HR' ? HR_NAV_SECTIONS : undefined,
+      this.workspace() === 'HR'
+        ? HR_NAV_ITEMS
+        : this.workspace() === 'FINANCE'
+          ? FIN_NAV_ITEMS
+          : undefined,
+      this.workspace() === 'HR'
+        ? HR_NAV_SECTIONS
+        : this.workspace() === 'FINANCE'
+          ? FIN_NAV_SECTIONS
+          : undefined,
     ),
   );
 

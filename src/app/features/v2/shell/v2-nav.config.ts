@@ -4,10 +4,18 @@ import type { LocaleCode } from '@domain/i18n.types';
 // v2 side menu from the "KOLSS CRM v2" canvas (Main.dc.html, SIDE MENU). The menu markup
 // (N2) renders these arrays; it never hardcodes items. Order here is the order on screen.
 
-export type V2Workspace = 'CRM' | 'HR';
+export type V2Workspace = 'CRM' | 'HR' | 'FINANCE';
 
 export type V2NavSectionId =
-  'sales' | 'planning' | 'reports' | 'team-time' | 'hr-admin' | 'settings';
+  | 'sales'
+  | 'planning'
+  | 'reports'
+  | 'team-time'
+  | 'hr-admin'
+  | 'fin-money'
+  | 'fin-reports'
+  | 'fin-admin'
+  | 'settings';
 
 /** Icon names for the 18px stroke icons drawn next to each item in the design. */
 export type V2NavIcon =
@@ -28,7 +36,17 @@ export type V2NavIcon =
   | 'hr-me'
   | 'hr-team'
   | 'hr-reports'
-  | 'hr-settings';
+  | 'hr-settings'
+  | 'fin-overview'
+  | 'fin-entries'
+  | 'fin-projects'
+  | 'fin-owners'
+  | 'fin-spending'
+  | 'fin-salaries'
+  | 'fin-projects-pl'
+  | 'fin-import'
+  | 'fin-catalog'
+  | 'fin-month-close';
 
 /** Menu actions that are not navigation. Their behaviour is N3. */
 export type V2NavAction = 'language' | 'impersonate' | 'stop-impersonation' | 'logout';
@@ -44,6 +62,8 @@ export interface V2NavAccess {
   readonly isImpersonating: boolean;
   /** `/v1/me` `permissions.canManageHr` (HR Admin section). Omitted = false. */
   readonly canManageHr?: boolean;
+  /** `/v1/me` `permissions.canManageFinance` (Finance Admin section). Omitted = false. */
+  readonly canManageFinance?: boolean;
 }
 
 interface V2NavItemBase {
@@ -275,6 +295,80 @@ export const HR_NAV_ITEMS: readonly V2NavItem[] = [
     v1: false,
     visible: canManageHr,
   },
+  ...V2_NAV_ITEMS.filter(
+    (item) => item.section === null || (item.section === 'settings' && item.id !== 'design-system'),
+  ),
+];
+
+/** Finance side menu (KOLSS Finance canvas, Menu.dc.html): Money, Reports, Admin, Settings. */
+export const FIN_NAV_SECTIONS: readonly V2NavSection[] = [
+  { id: 'fin-money', labelKey: 'fin.nav.section.money' },
+  { id: 'fin-reports', labelKey: 'fin.nav.section.reports' },
+  { id: 'fin-admin', labelKey: 'fin.nav.section.admin' },
+  { id: 'settings', labelKey: 'v2.nav.section.settings' },
+];
+
+const canManageFinance = (access: V2NavAccess): boolean => access.canManageFinance ?? false;
+
+const finLink = (
+  id: string,
+  section: V2NavSectionId,
+  labelKey: MessageKey,
+  icon: V2NavIcon,
+  route: string,
+  visible?: (access: V2NavAccess) => boolean,
+): V2NavLinkItem => ({ id, kind: 'link', section, labelKey, icon, route, v1: false, visible });
+
+export const FIN_NAV_ITEMS: readonly V2NavItem[] = [
+  finLink('fin-overview', 'fin-money', 'fin.nav.overview', 'fin-overview', '/finance/overview'),
+  finLink('fin-entries', 'fin-money', 'fin.nav.entries', 'fin-entries', '/finance/entries'),
+  finLink('fin-projects', 'fin-money', 'fin.nav.projects', 'fin-projects', '/finance/projects'),
+  finLink('fin-owners', 'fin-reports', 'fin.nav.owners', 'fin-owners', '/finance/reports/owners'),
+  finLink(
+    'fin-spending',
+    'fin-reports',
+    'fin.nav.spending',
+    'fin-spending',
+    '/finance/reports/spending',
+  ),
+  finLink(
+    'fin-salaries',
+    'fin-reports',
+    'fin.nav.salaries',
+    'fin-salaries',
+    '/finance/reports/salaries',
+  ),
+  finLink(
+    'fin-projects-pl',
+    'fin-reports',
+    'fin.nav.projectsPl',
+    'fin-projects-pl',
+    '/finance/reports/projects',
+  ),
+  finLink(
+    'fin-import',
+    'fin-admin',
+    'fin.nav.bankImport',
+    'fin-import',
+    '/finance/admin/import',
+    canManageFinance,
+  ),
+  finLink(
+    'fin-catalog',
+    'fin-admin',
+    'fin.nav.catalog',
+    'fin-catalog',
+    '/finance/admin/catalog',
+    canManageFinance,
+  ),
+  finLink(
+    'fin-month-close',
+    'fin-admin',
+    'fin.nav.monthClose',
+    'fin-month-close',
+    '/finance/admin/month-close',
+    canManageFinance,
+  ),
   ...V2_NAV_ITEMS.filter(
     (item) => item.section === null || (item.section === 'settings' && item.id !== 'design-system'),
   ),
