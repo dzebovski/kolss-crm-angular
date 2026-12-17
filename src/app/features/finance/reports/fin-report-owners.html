@@ -1,0 +1,225 @@
+@if (data(); as d) {
+  <p class="rep-hint">{{ 'fin.reports.clickHint' | translate }}</p>
+
+  <div class="cards">
+    @for (card of cards(); track card.owner) {
+      <section class="rep-card owner-card">
+        <div class="owner-card__head">
+          <app-fin-icon [name]="card.owner === 'nick' ? 'owner' : 'owners'" [size]="18" />
+          {{ ownerLabel(card.owner) }}
+          <span class="owner-card__spacer"></span>
+          <span class="owner-card__label">{{ 'fin.reports.owners.inPeriod' | translate }}</span>
+        </div>
+        <div class="owner-card__total">
+          <span class="owner-card__main">{{ card.total.main }}</span>
+          @if (card.total.sub) {
+            <span class="owner-card__sub">{{ card.total.sub }}</span>
+          }
+        </div>
+        <div class="owner-card__lines">
+          @for (line of card.lines; track $index) {
+            <div class="owner-card__line">
+              <span>{{ line.label }}</span>
+              <span class="rep-num"
+                >{{ line.value.main }}
+                @if (line.value.sub) {
+                  <span class="owner-card__muted">· {{ line.value.sub }}</span>
+                }
+              </span>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  <section class="rep-card diff">
+    <div class="diff__title">
+      <span class="diff__eyebrow">{{ 'fin.reports.owners.difference' | translate }}</span>
+      @if (d.leader) {
+        <span class="diff__value">
+          {{ 'fin.reports.owners.ahead' | translate: { owner: ownerShort(d.leader) } }}
+          @let diff = figure(d.difference.pln, d.difference.eur);
+          <span class="rep-num">{{ diff.main }}</span>
+          @if (diff.sub) {
+            <span class="rep-num diff__eur">· {{ diff.sub }}</span>
+          }
+        </span>
+      } @else {
+        <span class="diff__value">{{ 'fin.reports.owners.equal' | translate }}</span>
+      }
+    </div>
+    <div class="diff__row">
+      <span class="diff__side">
+        <app-fin-icon name="owner" [size]="16" />{{ 'fin.reports.owners.nickShort' | translate }}
+      </span>
+      <div class="diff__bar" role="img" [attr.aria-label]="barLabel(d)">
+        <span class="diff__mid"></span>
+        @if (d.leader) {
+          <span
+            class="diff__fill"
+            [class.diff__fill--nick]="d.leader === 'nick'"
+            [style.width.%]="barPercent()"
+          ></span>
+        }
+      </div>
+      <span class="diff__side">
+        {{ 'fin.reports.owners.banaszekShort' | translate
+        }}<app-fin-icon name="owners" [size]="16" />
+      </span>
+    </div>
+    <span class="rep-hint diff__hint">{{ 'fin.reports.owners.barHint' | translate }}</span>
+  </section>
+
+  <p class="rep-hint">{{ 'fin.reports.owners.eurNote' | translate: { rate: rateText() } }}</p>
+
+  <div class="rep-section-head">
+    <h2 class="rep-h2">{{ 'fin.reports.owners.byMonth' | translate }}</h2>
+    <span class="rep-hint">{{ 'fin.reports.owners.byMonthHint' | translate }}</span>
+  </div>
+  <section class="rep-card">
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'fin.reports.month' | translate }}</th>
+          <th scope="col" class="num">{{ 'fin.reports.owners.nick' | translate }}</th>
+          <th scope="col" class="num">{{ 'fin.reports.owners.banaszek' | translate }}</th>
+          <th scope="col">{{ 'fin.reports.owners.diffMonth' | translate }}</th>
+          <th scope="col">{{ 'fin.reports.owners.running' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.month) {
+          <tr>
+            <th scope="row">{{ text.month(row.month) }}</th>
+            @for (owner of owners; track owner) {
+              <td class="num">
+                @let pln = owner === 'nick' ? row.nick : row.banaszek;
+                @let eur = owner === 'nick' ? row.nickEur : row.banaszekEur;
+                @if (pln) {
+                  <a
+                    class="rep-link"
+                    routerLink="/finance/entries"
+                    [queryParams]="monthLink(owner, row.month)"
+                  >
+                    <span class="rep-num">{{ figure(pln, eur).main }}</span>
+                  </a>
+                  @if (figure(pln, eur).sub) {
+                    <span class="rep-sub">{{ figure(pln, eur).sub }}</span>
+                  }
+                } @else {
+                  <span class="rep-zero">{{ num(0) }}</span>
+                }
+              </td>
+            }
+            <td [class.muted]="!row.diff">{{ diffText(row.diff) }}</td>
+            <td [class.muted]="!row.running">{{ diffText(row.running) }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>{{ 'fin.reports.total' | translate }}</td>
+          <td class="num">
+            <span class="rep-num rep-num--strong">{{ figure(d.nick.pln, d.nick.eur).main }}</span>
+            <span class="rep-sub">{{ figure(d.nick.pln, d.nick.eur).sub }}</span>
+          </td>
+          <td class="num">
+            <span class="rep-num rep-num--strong">{{
+              figure(d.banaszek.pln, d.banaszek.eur).main
+            }}</span>
+            <span class="rep-sub">{{ figure(d.banaszek.pln, d.banaszek.eur).sub }}</span>
+          </td>
+          <td>{{ diffText(d.banaszek.pln - d.nick.pln) }}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <h2 class="rep-h2 entries-title">{{ 'fin.reports.owners.entries' | translate }}</h2>
+  <div class="chips">
+    <span class="chips__label">{{ 'fin.reports.owners.showEntriesOf' | translate }}</span>
+    @for (chip of chips(); track chip.id) {
+      <button
+        class="chip"
+        type="button"
+        [attr.aria-pressed]="entryFilter() === chip.id"
+        (click)="entryFilter.set(chip.id)"
+      >
+        @if (chip.owner) {
+          <app-fin-icon [name]="chip.owner === 'nick' ? 'owner' : 'owners'" [size]="15" />
+        }
+        {{ chip.label }}<span class="chip__count">{{ chip.count }}</span>
+      </button>
+    }
+  </div>
+  @if (entries.error()) {
+    <app-fin-report-state state="error" (retry)="entries.reload()" />
+  } @else if (!entries.hasValue()) {
+    <app-fin-report-state state="loading" />
+  } @else if (!shownEntries().length) {
+    <p class="rep-hint">{{ 'fin.reports.owners.entriesEmpty' | translate }}</p>
+  } @else {
+    <section class="rep-card">
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'fin.col.date' | translate }}</th>
+            <th scope="col">{{ 'fin.reports.owners.colOwner' | translate }}</th>
+            <th scope="col">{{ 'fin.reports.owners.colHow' | translate }}</th>
+            <th scope="col">{{ 'fin.col.flow' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.col.amount' | translate }}</th>
+            <th scope="col">{{ 'fin.col.status' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of shownEntries(); track entry.id) {
+            <tr>
+              <th scope="row">
+                <button class="date-link" type="button" (click)="openEntry(entry.id)">
+                  {{ text.day(entry.occurredOn) }}
+                </button>
+              </th>
+              <td>{{ entryOwner(entry) }}</td>
+              <td>
+                {{
+                  (entry.type === 'contribution'
+                    ? 'fin.type.contribution'
+                    : 'fin.reports.owners.pocket'
+                  ) | translate
+                }}
+              </td>
+              <td><app-fin-flow-line [entry]="entry" [showPerson]="false" /></td>
+              <td class="num">
+                <span class="rep-num">{{ money(entry.amountPln) }}</span>
+                <span class="rep-sub entry-eur">{{ entryEur(entry) }}</span>
+              </td>
+              <td><app-fin-status-badge [status]="entry.status" /></td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>{{ 'fin.reports.total' | translate }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="num">
+              <span class="rep-num rep-num--strong">{{ entriesTotal().main }}</span>
+              <span class="rep-sub">{{ entriesTotal().sub }}</span>
+            </td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+    @if (hasMore()) {
+      <p class="rep-hint">{{ 'fin.reports.owners.entriesMore' | translate: { n: 200 } }}</p>
+    }
+  }
+} @else if (report.error()) {
+  <app-fin-report-state state="error" (retry)="report.reload()" />
+} @else {
+  <app-fin-report-state state="loading" />
+}

@@ -1,0 +1,123 @@
+@if (data(); as d) {
+  @if (!d.categories.length) {
+    <app-fin-report-state state="empty" />
+  } @else {
+    <p class="rep-hint">{{ 'fin.reports.clickHint' | translate }}</p>
+    <section class="rep-card">
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'fin.reports.spending.category' | translate }}</th>
+            @for (month of d.months; track month) {
+              <th scope="col" class="num">{{ text.monthShort(month) }}</th>
+            }
+            <th scope="col" class="num">{{ 'fin.reports.total' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.share' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cat of d.categories; track cat.categoryId ?? 'none') {
+            <tr>
+              <th scope="row">
+                <span class="rep-name">
+                  <app-fin-icon [name]="icon(cat)" [size]="16" />{{ name(cat) }}
+                </span>
+              </th>
+              @for (month of d.months; track month) {
+                @let value = cat.months[month] ?? 0;
+                <td class="num">
+                  @if (value) {
+                    <a
+                      class="rep-link rep-num"
+                      routerLink="/finance/entries"
+                      [queryParams]="link(d, month, cat)"
+                      >{{ num(value) }}</a
+                    >
+                  } @else {
+                    <span class="rep-zero">{{ num(0) }}</span>
+                  }
+                </td>
+              }
+              <td class="num">
+                <span class="rep-num rep-num--strong">{{ num(cat.totalPln) }}</span>
+              </td>
+              <td class="num">
+                <span class="rep-num">{{ share(cat.totalPln, d.totalPln) }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>{{ 'fin.reports.total' | translate }}</td>
+            @for (month of d.months; track month) {
+              <td class="num">
+                <span class="rep-num">{{ num(monthTotals().get(month) ?? 0) }}</span>
+              </td>
+            }
+            <td class="num">
+              <span class="rep-num">{{ num(d.totalPln) }}</span>
+            </td>
+            <td class="num"><span class="rep-num">100 %</span></td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <h2 class="rep-h2 rep-section-head">{{ 'fin.reports.spending.bySource' | translate }}</h2>
+    <!-- TODO(finance): per-month columns by source — the API returns source totals only. -->
+    <section class="rep-card">
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'fin.reports.spending.source' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.total' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.share' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (src of d.bySource; track src.accountId) {
+            <tr>
+              <th scope="row">
+                <app-fin-source-chip [account]="session.accountById().get(src.accountId)" />
+              </th>
+              <td class="num">
+                @if (src.totalPln) {
+                  <a
+                    class="rep-link rep-num"
+                    routerLink="/finance/entries"
+                    [queryParams]="{
+                      from: d.from,
+                      to: d.to,
+                      accountId: src.accountId,
+                      type: 'expense',
+                    }"
+                    >{{ num(src.totalPln) }}</a
+                  >
+                } @else {
+                  <span class="rep-zero">{{ num(0) }}</span>
+                }
+              </td>
+              <td class="num">
+                <span class="rep-num">{{ share(src.totalPln, d.totalPln) }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>{{ 'fin.reports.total' | translate }}</td>
+            <td class="num">
+              <span class="rep-num">{{ num(d.totalPln) }}</span>
+            </td>
+            <td class="num"><span class="rep-num">100 %</span></td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+  }
+} @else if (report.error()) {
+  <app-fin-report-state state="error" (retry)="report.reload()" />
+} @else {
+  <app-fin-report-state state="loading" />
+}

@@ -1,0 +1,129 @@
+<div class="report">
+  <header class="report__head">
+    <h1 class="report__title">{{ titleKey() | translate }}</h1>
+    @if (reportKind() === 'salaries') {
+      <button appV2Button variant="primary" type="button" (click)="pay()">
+        <app-fin-icon name="plus" [size]="18" />
+        {{ 'fin.reports.salaries.pay' | translate }}
+      </button>
+    }
+  </header>
+
+  <div class="report__bar">
+    @if (reportKind() === 'salaries') {
+      <app-v2-segmented-control
+        [options]="salaryKindOptions()"
+        [value]="salaryKind()"
+        (valueChange)="salaryKind.set($event)"
+        [ariaLabel]="'fin.reports.salaries.kind' | translate"
+      />
+    } @else {
+      <app-v2-segmented-control
+        [options]="presetOptions()"
+        [value]="preset()"
+        (valueChange)="setPreset($event)"
+        [ariaLabel]="'fin.reports.period' | translate"
+      />
+    }
+
+    @if (step()) {
+      <div class="report__nav">
+        <button
+          class="report__arrow"
+          type="button"
+          [attr.aria-label]="'fin.reports.prev' | translate"
+          (click)="shift(-1)"
+        >
+          <app-fin-icon name="back" [size]="16" />
+        </button>
+        <span class="report__range" aria-live="polite">{{ rangeLabel() }}</span>
+        <button
+          class="report__arrow report__arrow--next"
+          type="button"
+          [attr.aria-label]="'fin.reports.next' | translate"
+          [disabled]="isLast()"
+          (click)="shift(1)"
+        >
+          <app-fin-icon name="back" [size]="16" />
+        </button>
+      </div>
+    } @else if (preset() === 'custom') {
+      <div class="report__custom">
+        <label class="report__day">
+          <span>{{ 'fin.reports.from' | translate }}</span>
+          <input
+            type="date"
+            [value]="customFrom()"
+            [max]="customTo() || today"
+            [attr.aria-invalid]="!query()"
+            (change)="customFrom.set(inputValue($event))"
+          />
+        </label>
+        <label class="report__day">
+          <span>{{ 'fin.reports.to' | translate }}</span>
+          <input
+            type="date"
+            [value]="customTo()"
+            [min]="customFrom()"
+            [attr.aria-invalid]="!query()"
+            (change)="customTo.set(inputValue($event))"
+          />
+        </label>
+      </div>
+    }
+
+    @if (reportKind() === 'owners') {
+      <app-v2-segmented-control
+        [options]="currencyOptions()"
+        [value]="currency()"
+        (valueChange)="currency.set($event)"
+        [ariaLabel]="'fin.reports.currency' | translate"
+      />
+    }
+
+    <span class="report__spacer"></span>
+    <!-- TODO(finance): XLSX export — the API answers CSV only and there is no XLSX library. -->
+    <button
+      appV2Button
+      type="button"
+      disabled
+      [title]="'fin.reports.xlsxSoon' | translate"
+      [attr.aria-label]="'fin.common.exportXlsx' | translate"
+    >
+      <app-fin-icon name="download" [size]="16" />
+      {{ 'fin.reports.xlsx' | translate }}
+    </button>
+    <button
+      appV2Button
+      type="button"
+      [disabled]="!query() || exporting()"
+      [attr.aria-label]="'fin.common.exportCsv' | translate"
+      (click)="exportCsv()"
+    >
+      <app-fin-icon name="download" [size]="16" />
+      {{ 'fin.reports.csv' | translate }}
+    </button>
+  </div>
+
+  @if (query(); as q) {
+    @switch (reportKind()) {
+      @case ('owners') {
+        <app-fin-report-owners [query]="q" [currency]="currency()" />
+      }
+      @case ('spending') {
+        <app-fin-report-spending [query]="q" />
+      }
+      @case ('salaries') {
+        <app-fin-report-salaries [query]="q" [kindFilter]="salaryKind()" />
+      }
+      @case ('projects') {
+        <app-fin-report-projects [query]="q" />
+      }
+      @case ('cashflow') {
+        <app-fin-report-cashflow [query]="q" />
+      }
+    }
+  } @else {
+    <p class="report__invalid" role="alert">{{ 'fin.reports.customInvalid' | translate }}</p>
+  }
+</div>

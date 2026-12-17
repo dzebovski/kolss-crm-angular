@@ -1,0 +1,250 @@
+<p class="rep-hint">{{ 'fin.reports.salaries.note' | translate }}</p>
+
+@if (data()) {
+  @for (block of blocks(); track block.period) {
+    @let s = sum(block.people);
+    @if (block.current) {
+      <section class="rep-card current">
+        <div class="current__head">
+          <span class="current__eyebrow">{{ 'fin.reports.salaries.current' | translate }}</span>
+          <h2 class="rep-h2">
+            {{ 'fin.reports.salaries.toPay' | translate: { month: text.month(block.period) } }}
+          </h2>
+          <span class="current__spacer"></span>
+          <span class="current__left">
+            {{ 'fin.reports.salaries.leftToPay' | translate }}
+            <span class="rep-num rep-num--strong">{{ money(s.left) }}</span>
+          </span>
+        </div>
+        <p class="rep-hint current__note">{{ 'fin.reports.salaries.rateNote' | translate }}</p>
+        @if (block.people.length) {
+          <div class="current__table">
+            <table class="rep-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'fin.reports.salaries.person' | translate }}</th>
+                  <th scope="col">{{ 'fin.reports.salaries.kind' | translate }}</th>
+                  <th scope="col" class="num">{{ 'fin.reports.salaries.rate' | translate }}</th>
+                  <th scope="col" class="num">{{ 'fin.reports.salaries.tax' | translate }}</th>
+                  <th scope="col" class="num">{{ 'fin.reports.salaries.paid' | translate }}</th>
+                  <th scope="col" class="num">
+                    {{ 'fin.reports.salaries.leftToPay' | translate }}
+                  </th>
+                  <th scope="col">{{ 'fin.reports.salaries.status' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of block.people; track p.personId ?? $index) {
+                  <tr>
+                    <th scope="row">
+                      {{ p.name ?? ('fin.reports.salaries.noPerson' | translate) }}
+                    </th>
+                    <td>{{ kindLabel(p.kind) }}</td>
+                    <td class="num">
+                      @if (p.monthlyRatePln !== null) {
+                        <span class="rep-num">{{ money(p.monthlyRatePln) }}</span>
+                      } @else {
+                        <span class="muted"
+                          >{{ 'fin.common.notSet' | translate }}
+                          @if (session.isManager()) {
+                            ·
+                            <a class="rep-link" routerLink="/finance/admin/catalog">{{
+                              'fin.reports.salaries.setRate' | translate
+                            }}</a>
+                          }
+                        </span>
+                      }
+                    </td>
+                    <td class="num">
+                      @if (p.taxPln !== null) {
+                        <span class="rep-num">{{ money(p.taxPln) }}</span>
+                      } @else if (p.monthlyRatePln !== null) {
+                        <span class="muted">{{ 'fin.common.notSet' | translate }}</span>
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </td>
+                    <td class="num">
+                      @if (p.paidPln) {
+                        <a
+                          class="rep-link rep-num"
+                          routerLink="/finance/entries"
+                          [queryParams]="entriesLink(p)"
+                          >{{ num(p.paidPln) }}</a
+                        >
+                      } @else {
+                        <span class="rep-zero">{{ num(0) }}</span>
+                      }
+                    </td>
+                    <td class="num">
+                      @if (p.leftPln !== null) {
+                        <span class="rep-num">{{ money(p.leftPln) }}</span>
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="status">
+                        <span class="status__pill">
+                          <span
+                            class="status__dot"
+                            [style.background]="statusColor(p.status)"
+                          ></span>
+                          {{ statusLabel(p.status) }}
+                        </span>
+                        @if (p.status === 'not_paid' || p.status === 'partly_paid') {
+                          <button appV2Button size="sm" type="button" (click)="pay()">
+                            {{ 'fin.reports.salaries.payOne' | translate }}
+                          </button>
+                        }
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>{{ 'fin.reports.salaries.toPayRow' | translate }}</td>
+                  <td></td>
+                  <td class="num">
+                    <span class="rep-num">{{ money(s.rate) }}</span>
+                  </td>
+                  <td class="num">
+                    <span class="rep-num">{{ num(s.tax) }}</span>
+                  </td>
+                  <td class="num">
+                    <span class="rep-num">{{ num(s.paid) }}</span>
+                  </td>
+                  <td class="num">
+                    <span class="rep-num">{{ money(s.left) }}</span>
+                  </td>
+                  <td>
+                    {{
+                      'fin.reports.salaries.paidOf'
+                        | translate: { paid: s.paidCount, total: s.withRate }
+                    }}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        } @else {
+          <p class="empty">
+            <app-fin-icon name="salary" [size]="18" />
+            {{
+              'fin.reports.salaries.noneRecorded' | translate: { month: text.month(block.period) }
+            }}
+          </p>
+        }
+      </section>
+    } @else {
+      <section class="period">
+        <div class="rep-section-head">
+          <h2 class="rep-h2">{{ text.month(block.period) }}</h2>
+          <span class="period__sum">
+            @if (s.paid) {
+              {{
+                'fin.reports.salaries.paidSummary'
+                  | translate: { amount: money(s.paid), people: peopleText(block.people.length) }
+              }}
+            } @else {
+              {{ 'fin.reports.salaries.nothingPaid' | translate }}
+            }
+          </span>
+        </div>
+        <section class="rep-card">
+          @if (block.people.length) {
+            <table class="rep-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'fin.reports.salaries.person' | translate }}</th>
+                  <th scope="col">{{ 'fin.reports.salaries.kind' | translate }}</th>
+                  <th scope="col" class="num">{{ 'fin.reports.salaries.rate' | translate }}</th>
+                  <th scope="col" class="num">{{ 'fin.reports.salaries.paid' | translate }}</th>
+                  <th scope="col" class="num">
+                    {{ 'fin.reports.salaries.leftToPay' | translate }}
+                  </th>
+                  <th scope="col">{{ 'fin.reports.salaries.status' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of block.people; track p.personId ?? $index) {
+                  <tr>
+                    <th scope="row">
+                      {{ p.name ?? ('fin.reports.salaries.noPerson' | translate) }}
+                    </th>
+                    <td>{{ kindLabel(p.kind) }}</td>
+                    <td class="num">
+                      @if (p.monthlyRatePln !== null) {
+                        <span class="rep-num">{{ num(p.monthlyRatePln) }}</span>
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </td>
+                    <td class="num">
+                      @if (p.paidPln) {
+                        <a
+                          class="rep-link rep-num"
+                          routerLink="/finance/entries"
+                          [queryParams]="entriesLink(p)"
+                          >{{ num(p.paidPln) }}</a
+                        >
+                      } @else {
+                        <span class="rep-zero">{{ num(0) }}</span>
+                      }
+                    </td>
+                    <td class="num">
+                      @if (p.leftPln !== null) {
+                        <span class="rep-num">{{ num(p.leftPln) }}</span>
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="status__pill">
+                        <span class="status__dot" [style.background]="statusColor(p.status)"></span>
+                        {{ statusLabel(p.status) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>{{ 'fin.reports.total' | translate }}</td>
+                  <td></td>
+                  <td></td>
+                  <td class="num">
+                    <span class="rep-num">{{ num(s.paid) }}</span>
+                  </td>
+                  <td class="num">
+                    <span class="rep-num">{{ num(s.left) }}</span>
+                  </td>
+                  <td>
+                    {{
+                      'fin.reports.salaries.paidOf'
+                        | translate: { paid: s.paidCount, total: s.withRate }
+                    }}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          } @else {
+            <p class="empty">
+              <app-fin-icon name="salary" [size]="18" />
+              {{
+                'fin.reports.salaries.noneRecorded' | translate: { month: text.month(block.period) }
+              }}
+            </p>
+          }
+        </section>
+      </section>
+    }
+  } @empty {
+    <app-fin-report-state state="empty" />
+  }
+} @else if (report.error()) {
+  <app-fin-report-state state="error" (retry)="report.reload()" />
+} @else {
+  <app-fin-report-state state="loading" />
+}

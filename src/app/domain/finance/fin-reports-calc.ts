@@ -1,7 +1,7 @@
 // Pure calculations of the Finance report screens (F7): owners month rows and difference bar,
 // shares, project margins, cash-flow groups, salary filters and sums. Locale-free.
 
-import { roundMoney } from './fin-money';
+import { finMoney, roundMoney, type FinSignMode } from './fin-money';
 import { finMonthsBetween } from './fin-reports-period';
 import type {
   FinCashflowAccount,
@@ -56,6 +56,11 @@ export function finOwnerBarPercent(nick: number, banaszek: number): number {
 }
 
 // ---- shares, percents ------------------------------------------------------------------------
+
+/** Table figure without the currency: `9 400,00`, `−15 445,40`; `always` adds `+`. */
+export function finNum(value: number, sign: FinSignMode = 'auto'): string {
+  return finMoney(value, sign, '').trimEnd();
+}
 
 /** Share in % (1 dp); `null` when the total is 0. */
 export function finShare(value: number, total: number): number | null {

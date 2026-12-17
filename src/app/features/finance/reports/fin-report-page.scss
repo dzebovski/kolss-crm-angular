@@ -1,0 +1,104 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/interactive';
+
+// Report page frame (Report*.dc.html `main`): title row, toolbar row, the report below.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.report {
+  @include fin.page;
+}
+
+.report__head {
+  @include fin.page-head;
+}
+
+.report__title {
+  @include fin.page-title;
+}
+
+.report__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.report__spacer {
+  flex-grow: 1;
+}
+
+.report__nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--v2-control-md);
+  padding: 0 4px;
+  background: var(--v2-surface);
+  border: 1px solid var(--v2-line-strong);
+  border-radius: var(--v2-radius-sm);
+}
+
+.report__range {
+  @include fin.mono;
+
+  min-width: 120px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.report__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--v2-radius-xs);
+  color: var(--v2-ink-2);
+  cursor: pointer;
+
+  @include interactive.states(ghost);
+
+  &:disabled {
+    color: var(--v2-faint);
+    cursor: default;
+  }
+}
+
+.report__arrow--next app-fin-icon {
+  transform: scaleX(-1);
+}
+
+.report__custom {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report__day {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--v2-muted);
+  font-size: 13px;
+
+  input {
+    @include fin.input;
+
+    width: 150px;
+    height: var(--v2-control-sm);
+  }
+}
+
+.report__invalid {
+  @include fin.note(warn);
+
+  margin: 0;
+}

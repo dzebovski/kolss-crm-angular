@@ -1,0 +1,83 @@
+@use 'fin-report' as rep;
+@use '../ui/fin';
+
+// ReportSalaries.dc.html: current-month card (eyebrow, title, Left to pay), then one block per
+// earlier salary month with its own table; empty months as a one-line card.
+@include rep.common;
+
+.current {
+  overflow: visible;
+}
+
+.current__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  padding: 18px 20px 0;
+}
+
+.current__eyebrow {
+  @include fin.label;
+
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.current__spacer {
+  flex-grow: 1;
+}
+
+.current__left {
+  font-size: 14px;
+}
+
+.current__note {
+  padding: 6px 20px 12px;
+}
+
+.current__table {
+  overflow-x: auto;
+  border-top: 1px solid var(--v2-line);
+}
+
+.period {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.period__sum {
+  color: var(--v2-muted);
+  font-size: 13px;
+}
+
+.muted {
+  color: var(--v2-muted);
+  font-size: 13px;
+}
+
+.status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status__pill {
+  @include fin.status-pill;
+}
+
+.status__dot {
+  @include fin.dot;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 20px;
+  color: var(--v2-muted);
+  font-size: 14px;
+}

@@ -1,0 +1,92 @@
+@if (data()) {
+  @if (!groups().length) {
+    <app-fin-report-state state="empty" />
+  } @else {
+    <p class="rep-hint">{{ 'fin.reports.clickHint' | translate }}</p>
+    <section class="rep-card">
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'fin.reports.cashflow.source' | translate }}</th>
+            <th scope="col">{{ 'fin.reports.month' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.cashflow.opening' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.cashflow.in' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.cashflow.out' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.cashflow.closing' | translate }}</th>
+          </tr>
+        </thead>
+        @for (group of groups(); track group.month) {
+          <tbody>
+            @for (row of group.rows; track row.account.accountId) {
+              <tr>
+                <th scope="row">
+                  @if (session.accountById().get(row.account.accountId); as account) {
+                    <app-fin-source-chip [account]="account" />
+                  } @else {
+                    {{ row.account.name }}
+                  }
+                </th>
+                <td>{{ text.monthShort(group.month) }}</td>
+                <td class="num">
+                  <span [class]="row.openingPln ? 'rep-num' : 'rep-zero'">{{
+                    num(row.openingPln)
+                  }}</span>
+                </td>
+                <td class="num">
+                  @if (row.inPln) {
+                    <a
+                      class="rep-link rep-num"
+                      routerLink="/finance/entries"
+                      [queryParams]="link(row.account.accountId, group.month)"
+                      >{{ signed(row.inPln) }}</a
+                    >
+                  } @else {
+                    <span class="rep-zero">{{ num(0) }}</span>
+                  }
+                </td>
+                <td class="num">
+                  @if (row.outPln) {
+                    <a
+                      class="rep-link rep-num"
+                      routerLink="/finance/entries"
+                      [queryParams]="link(row.account.accountId, group.month)"
+                      >{{ signed(-row.outPln) }}</a
+                    >
+                  } @else {
+                    <span class="rep-zero">{{ num(0) }}</span>
+                  }
+                </td>
+                <td class="num">
+                  <span class="rep-num rep-num--strong" [class.rep-danger]="row.closingPln < 0">{{
+                    num(row.closingPln)
+                  }}</span>
+                </td>
+              </tr>
+            }
+            <tr class="all">
+              <td>{{ 'fin.reports.cashflow.allMoney' | translate }}</td>
+              <td>{{ text.monthShort(group.month) }}</td>
+              <td class="num">
+                <span class="rep-num">{{ num(group.total.openingPln) }}</span>
+              </td>
+              <td class="num">
+                <span class="rep-num">{{ signed(group.total.inPln) }}</span>
+              </td>
+              <td class="num">
+                <span class="rep-num">{{ signed(-group.total.outPln) }}</span>
+              </td>
+              <td class="num">
+                <span class="rep-num">{{ num(group.total.closingPln) }}</span>
+              </td>
+            </tr>
+          </tbody>
+        }
+      </table>
+    </section>
+    <p class="rep-hint">{{ 'fin.reports.cashflow.note' | translate }}</p>
+  }
+} @else if (report.error()) {
+  <app-fin-report-state state="error" (retry)="report.reload()" />
+} @else {
+  <app-fin-report-state state="loading" />
+}

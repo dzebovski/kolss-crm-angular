@@ -1,0 +1,112 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/interactive';
+
+// Shared look of the report boards (ReportOwners / Spending / Salaries / Projects / Cashflow):
+// a card per table, `.t` tables with mono figures, muted zeros, a 16px section title and the
+// 12px muted hint lines. Each report component includes `common` once.
+@mixin common {
+  @include fin.skeleton-keyframes;
+
+  :host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v2-space-4);
+    min-width: 0;
+  }
+
+  .rep-card {
+    @include fin.card;
+
+    overflow-x: auto;
+  }
+
+  .rep-table {
+    @include fin.table;
+
+    th[scope='row'] {
+      height: auto;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--v2-line-soft);
+      color: var(--v2-ink);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: normal;
+    }
+
+    tbody tr:last-child th[scope='row'] {
+      border-bottom: 0;
+    }
+
+    .num {
+      text-align: right;
+    }
+  }
+
+  .rep-num {
+    @include fin.mono;
+
+    font-weight: 500;
+  }
+
+  .rep-num--strong {
+    font-weight: 600;
+  }
+
+  .rep-zero {
+    @include fin.mono;
+
+    color: var(--v2-faint);
+  }
+
+  .rep-sub {
+    @include fin.mono;
+
+    display: block;
+    color: var(--v2-muted);
+    font-size: 12px;
+  }
+
+  .rep-link {
+    color: inherit;
+    border-radius: var(--v2-radius-xs);
+    text-decoration: underline;
+    text-decoration-color: var(--v2-line-strong);
+    text-underline-offset: 3px;
+
+    @include interactive.states(link);
+  }
+
+  .rep-danger {
+    color: var(--v2-danger);
+  }
+
+  .rep-h2 {
+    @include fin.card-title;
+
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .rep-hint {
+    margin: 0;
+    color: var(--v2-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .rep-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .rep-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

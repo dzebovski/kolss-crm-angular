@@ -85,3 +85,9 @@ export function finCustomRange(from: string, to: string): FinDayRange | null {
   if (!finIsDay(from) || !finIsDay(to) || from > to) return null;
   return { from, to };
 }
+
+/** First and last day of a `YYYY-MM` month. */
+export function finMonthRange(month: string): FinDayRange {
+  const { year, month: index } = parts(`${month}-01`);
+  return { from: iso(year, index, 1), to: iso(year, index + 1, 0) };
+}

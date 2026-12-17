@@ -1,0 +1,114 @@
+@if (data(); as d) {
+  @if (!d.items.length) {
+    <app-fin-report-state
+      state="empty"
+      [emptyTitle]="'fin.reports.projects.emptyTitle' | translate"
+      [emptyHint]="'fin.reports.projects.emptyHint' | translate"
+    />
+  } @else {
+    <p class="rep-hint">{{ 'fin.reports.clickHint' | translate }}</p>
+    <section class="rep-card">
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'fin.reports.projects.project' | translate }}</th>
+            <th scope="col">{{ 'fin.reports.projects.status' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.projects.value' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.projects.planned' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.projects.received' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.projects.spent' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.projects.margin' | translate }}</th>
+            <th scope="col" class="num">{{ 'fin.reports.projects.marginPct' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of d.items; track item.id) {
+            @let m = margin(item);
+            <tr>
+              <th scope="row">
+                <a class="rep-link project-link" [routerLink]="['/finance/projects', item.id]">{{
+                  item.name
+                }}</a>
+                @if (item.crmCode) {
+                  <span class="code">{{ item.crmCode }}</span>
+                }
+              </th>
+              <td>{{ statusLabel(item.status) }}</td>
+              <td class="num">
+                <span class="rep-num">{{ num(item.contractValuePln) }}</span>
+              </td>
+              <td class="num">
+                <span [class]="item.plannedPln ? 'rep-num' : 'rep-zero'">{{
+                  num(item.plannedPln)
+                }}</span>
+              </td>
+              <td class="num">
+                @if (item.receivedPln) {
+                  <a
+                    class="rep-link rep-num"
+                    routerLink="/finance/entries"
+                    [queryParams]="link(item, 'income')"
+                    >{{ num(item.receivedPln) }}</a
+                  >
+                } @else {
+                  <span class="rep-zero">{{ num(0) }}</span>
+                }
+              </td>
+              <td class="num">
+                @if (item.spentPln) {
+                  <a
+                    class="rep-link rep-num"
+                    [class.rep-danger]="item.overBudget"
+                    [attr.title]="
+                      item.overBudget ? ('fin.reports.projects.overBudget' | translate) : null
+                    "
+                    routerLink="/finance/entries"
+                    [queryParams]="link(item, 'expense')"
+                    >{{ num(item.spentPln) }}</a
+                  >
+                } @else {
+                  <span class="rep-zero">{{ num(0) }}</span>
+                }
+              </td>
+              <td class="num">
+                <span class="rep-num" [class.rep-danger]="m.margin < 0">{{ num(m.margin) }}</span>
+              </td>
+              <td class="num">
+                <span class="rep-num" [class.rep-danger]="m.margin < 0">{{ pct(m.pct) }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>{{ 'fin.reports.total' | translate }}</td>
+            <td></td>
+            <td class="num">
+              <span class="rep-num">{{ num(totals().value) }}</span>
+            </td>
+            <td class="num">
+              <span class="rep-num">{{ num(totals().planned) }}</span>
+            </td>
+            <td class="num">
+              <span class="rep-num">{{ num(totals().received) }}</span>
+            </td>
+            <td class="num">
+              <span class="rep-num">{{ num(totals().spent) }}</span>
+            </td>
+            <td class="num">
+              <span class="rep-num">{{ num(totals().margin) }}</span>
+            </td>
+            <td class="num">
+              <span class="rep-num">{{ pct(totals().pct) }}</span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+    <p class="rep-hint">{{ 'fin.reports.projects.note' | translate }}</p>
+  }
+} @else if (report.error()) {
+  <app-fin-report-state state="error" (retry)="report.reload()" />
+} @else {
+  <app-fin-report-state state="loading" />
+}
