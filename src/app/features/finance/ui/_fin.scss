@@ -1,0 +1,315 @@
+@use '../../../../styles/v2/type';
+@use '../../../../styles/v2/interactive';
+
+// Shared Finance portal styles (KOLSS Finance canvas, FIN-components board). The boards are
+// built from the DS classes k-card, k-status, k-tag, k-chip, k-input, k-state; these mixins
+// draw them with v2 tokens. Values without a token are board values.
+
+// Page frame: `main` padding 28px 40px 48px, 16px gap (every Finance board).
+@mixin page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-space-4);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 28px 40px 48px;
+
+  @media (max-width: 600px) {
+    padding: 16px 16px 32px;
+  }
+}
+
+@mixin page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--v2-space-4);
+}
+
+@mixin page-title {
+  @include type.text('lead-name');
+
+  margin: 0;
+}
+
+@mixin card {
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--v2-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+}
+
+@mixin card-title {
+  @include type.text('section-title');
+
+  margin: 0;
+}
+
+@mixin mono {
+  font-family: var(--v2-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@mixin label {
+  @include type.text('label');
+
+  color: var(--v2-muted);
+  font-weight: 500;
+}
+
+// `.t` table of the boards: 44px head, 12px cells, soft row dividers, `compact` = 8px / 13px.
+@mixin table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th {
+    height: 44px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--v2-line);
+    color: var(--v2-muted);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--v2-line-soft);
+    font-size: 14px;
+    vertical-align: middle;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 20px;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 20px;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tfoot td {
+    border-top: 1px solid var(--v2-line);
+    border-bottom: 0;
+    background: #fafaf8;
+    font-weight: 600;
+  }
+}
+
+@mixin table-compact {
+  td {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+// k-tag: tinted tag (type badges, category tags). Tones follow the DS tag variants.
+@mixin tag($tone: neutral) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--v2-radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+
+  @if $tone == visit {
+    background: var(--v2-calendar-bg);
+    color: var(--v2-calendar-ink);
+  } @else if $tone == done {
+    background: var(--v2-success-bg);
+    color: var(--v2-success-ink);
+  } @else if $tone == progress {
+    background: var(--v2-info-bg);
+    color: var(--v2-info-ink);
+  } @else if $tone == task {
+    background: var(--v2-event-task-bg);
+    color: var(--v2-event-task-ink);
+  } @else {
+    background: var(--v2-surface-sunk);
+    color: var(--v2-ink-2);
+  }
+}
+
+// k-status: dot / icon + word in an outlined pill (statuses, source chips).
+@mixin status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 9px;
+  background: var(--v2-surface);
+  border: 1px solid var(--v2-line-strong);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@mixin dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--v2-radius-pill);
+}
+
+// k-chip: toggle chip (quick filters, From / To pickers). `aria-pressed=true` = ink fill.
+@mixin chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 12px;
+  background: var(--v2-surface);
+  border: 1px solid var(--v2-line-strong);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  @include interactive.states(surface);
+
+  &[aria-pressed='true'] {
+    background: var(--v2-ink);
+    border-color: var(--v2-ink);
+    color: var(--v2-on-ink);
+
+    @include interactive.states(ink);
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@mixin count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-sunk);
+  color: var(--v2-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@mixin skeleton {
+  display: block;
+  height: 12px;
+  border-radius: var(--v2-radius-xs);
+  background: var(--v2-line-soft);
+  animation: fin-skeleton 1.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@mixin skeleton-keyframes {
+  @keyframes fin-skeleton {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
+@mixin icon-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// Native select in the k-select look (40px, chevron), used in filters.
+@mixin select {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--v2-control-md);
+  padding: 0 32px 0 12px;
+  background: var(--v2-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6b64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  border: 1px solid var(--v2-line-strong);
+  border-radius: var(--v2-radius-sm);
+  color: var(--v2-ink);
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+
+  @include interactive.states(surface);
+}
+
+@mixin input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--v2-control-md);
+  padding: 0 12px;
+  background: var(--v2-surface);
+  border: 1px solid var(--v2-line-strong);
+  border-radius: var(--v2-radius-sm);
+  color: var(--v2-ink);
+  font: inherit;
+  font-size: 14px;
+
+  &::placeholder {
+    color: var(--v2-subtle);
+  }
+
+  &:focus-visible {
+    @include interactive.focus-ring;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--v2-danger);
+  }
+}
+
+// Error banner / note rows.
+@mixin note($tone: neutral) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--v2-space-2);
+  padding: 10px 14px;
+  border-radius: var(--v2-radius-md);
+  font-size: 13px;
+
+  @if $tone == warn {
+    background: var(--v2-warning-bg);
+    color: var(--v2-warning-ink);
+  } @else if $tone == error {
+    background: var(--v2-danger-bg);
+    color: var(--v2-danger);
+  } @else if $tone == info {
+    background: var(--v2-info-bg);
+    color: var(--v2-info-ink);
+  } @else {
+    background: var(--v2-surface-sunk);
+    color: var(--v2-ink-2);
+  }
+}
