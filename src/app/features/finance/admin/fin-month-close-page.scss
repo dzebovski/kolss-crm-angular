@@ -1,0 +1,52 @@
+@use 'fin-admin';
+
+@include fin-admin.common;
+
+.intro {
+  margin: -6px 0 0;
+  color: var(--v2-muted);
+  font-size: 13px;
+}
+
+.month {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.issues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sub {
+  margin: 0;
+}
+
+.lock-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--v2-surface-sunk);
+  border-radius: 12px;
+  color: var(--v2-ink-2);
+  font-size: 13px;
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.w-month {
+  width: 14%;
+}
+
+.w-13 {
+  width: 13%;
+}
+
+.w-issues {
+  width: 20%;
+}

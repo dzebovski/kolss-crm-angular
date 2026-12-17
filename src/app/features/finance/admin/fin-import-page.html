@@ -134,7 +134,7 @@
               [attr.aria-pressed]="filter() === f"
               (click)="filter.set(f)"
             >
-              {{ 'fin.admin.import.filter.' + f | translate }}
+              {{ filterLabel(f) }}
               <span class="count">{{ counts()[f] }}</span>
             </button>
           }

@@ -1,0 +1,205 @@
+<div class="head">
+  <h1 class="title">{{ 'fin.admin.month.title' | translate }}</h1>
+</div>
+<p class="intro">{{ 'fin.admin.month.intro' | translate }}</p>
+
+@if (error()) {
+  <div class="note-error" role="alert">
+    <app-fin-icon name="alert" [size]="16" />
+    <span>{{ error() }}</span>
+  </div>
+}
+@if (capped()) {
+  <p class="muted">{{ 'fin.admin.month.capped' | translate }}</p>
+}
+
+@if (data.error() && !data.hasValue()) {
+  <app-v2-state-panel
+    tone="error"
+    icon="alert"
+    [title]="'fin.error.loadTitle' | translate"
+    [hint]="'fin.error.loadHint' | translate"
+  >
+    <button type="button" appV2Button (click)="data.reload()">
+      {{ 'fin.common.retry' | translate }}
+    </button>
+  </app-v2-state-panel>
+} @else {
+  <section class="card scroll">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col" class="w-month">{{ 'fin.admin.month.col.month' | translate }}</th>
+          <th scope="col" class="num w-13">{{ 'fin.admin.month.col.in' | translate }}</th>
+          <th scope="col" class="num w-13">{{ 'fin.admin.month.col.out' | translate }}</th>
+          <th scope="col" class="num w-13">{{ 'fin.admin.month.col.bank' | translate }}</th>
+          <th scope="col" class="num w-13">{{ 'fin.admin.month.col.cash' | translate }}</th>
+          <th scope="col" class="w-issues">{{ 'fin.admin.month.col.issues' | translate }}</th>
+          <th scope="col" class="num w-month">
+            <span class="sr-only">{{ 'fin.admin.month.close' | translate }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (!data.hasValue()) {
+          @for (i of [1, 2, 3]; track i) {
+            <tr>
+              <td colspan="7"><span class="skeleton"></span></td>
+            </tr>
+          }
+        }
+        @for (row of rows(); track row.month) {
+          <tr>
+            <th scope="row">
+              <span class="month">
+                @if (row.closed) {
+                  <app-fin-icon name="lock" [size]="14" />
+                  <span class="sr-only">{{ 'fin.admin.month.lockedIcon' | translate }}</span>
+                }
+                {{ monthName(row.month) }}
+              </span>
+            </th>
+            <td class="num">
+              @if (row.inPln) {
+                <span class="money">{{ figure(row.inPln, 'always') }}</span>
+              } @else {
+                <span class="zero">0,00</span>
+              }
+            </td>
+            <td class="num">
+              @if (row.outPln) {
+                <span class="money">{{ figure(-row.outPln, 'auto') }}</span>
+              } @else {
+                <span class="zero">0,00</span>
+              }
+            </td>
+            <td class="num">
+              @if (row.bank) {
+                <span class="money">{{ figure(row.bank, 'auto') }}</span>
+              } @else {
+                <span class="zero">0,00</span>
+              }
+            </td>
+            <td class="num">
+              @if (row.cash) {
+                <span class="money">{{ figure(row.cash, 'auto') }}</span>
+              } @else {
+                <span class="zero">0,00</span>
+              }
+            </td>
+            <td>
+              @if (row.closed) {
+                <span class="sub">
+                  @if (row.closure?.closedAt) {
+                    {{
+                      'fin.admin.month.closedBy'
+                        | translate
+                          : {
+                              date: text.day(row.closure!.closedAt!),
+                              name: row.closure!.closedByName || '—',
+                            }
+                    }}
+                  } @else {
+                    {{ 'fin.admin.month.closedOn' | translate }}
+                  }
+                </span>
+              } @else if (row.issues) {
+                <span class="issues">
+                  @if (row.toVerify) {
+                    <span class="tag tag--task">
+                      {{ 'fin.admin.month.toVerify' | translate: { n: row.toVerify } }}
+                    </span>
+                  }
+                  @if (row.needsCategory) {
+                    <span class="tag tag--progress">
+                      {{ 'fin.admin.month.needsCategory' | translate: { n: row.needsCategory } }}
+                    </span>
+                  }
+                  @if (row.mismatch) {
+                    <span class="tag tag--overdue">{{
+                      'fin.admin.month.mismatch' | translate
+                    }}</span>
+                  }
+                </span>
+              } @else {
+                <span class="tag tag--done">
+                  <app-fin-icon name="check" [size]="12" />
+                  {{ 'fin.admin.month.noIssues' | translate }}
+                </span>
+              }
+            </td>
+            <td class="num">
+              @if (row.closed) {
+                <button
+                  type="button"
+                  appV2Button
+                  size="sm"
+                  [disabled]="busyMonth() !== null"
+                  (click)="reopen(row)"
+                >
+                  {{ 'fin.admin.month.reopen' | translate }}
+                </button>
+              } @else if (!row.issues) {
+                <button
+                  type="button"
+                  appV2Button
+                  size="sm"
+                  variant="primary"
+                  [disabled]="busyMonth() !== null"
+                  (click)="close(row)"
+                >
+                  <app-fin-icon name="lock" [size]="14" />
+                  {{
+                    'fin.admin.month.closeMonth' | translate: { month: text.monthShort(row.month) }
+                  }}
+                </button>
+              } @else if (session.isOwner()) {
+                <button
+                  type="button"
+                  appV2Button
+                  size="sm"
+                  [title]="'fin.admin.month.ownerOverride' | translate"
+                  [disabled]="busyMonth() !== null"
+                  (click)="close(row)"
+                >
+                  <app-fin-icon name="lock" [size]="14" />
+                  {{ 'fin.admin.month.closeAnyway' | translate }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  appV2Button
+                  size="sm"
+                  disabled
+                  [title]="'fin.admin.month.resolveFirst' | translate"
+                  [attr.aria-describedby]="'issues-' + row.month"
+                >
+                  <app-fin-icon name="lock" [size]="14" />
+                  {{ 'fin.admin.month.close' | translate }}
+                </button>
+                <span class="sr-only" [id]="'issues-' + row.month">
+                  {{ 'fin.admin.month.resolveFirst' | translate }}
+                </span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+  @if (data.hasValue()) {
+    <div>
+      <button type="button" appV2Button size="sm" (click)="showEarlier()">
+        {{ 'fin.admin.month.showEarlier' | translate }}
+      </button>
+    </div>
+  }
+}
+
+<div class="lock-note">
+  <app-fin-icon name="lock" [size]="16" />
+  <span>
+    {{ 'fin.admin.month.lockNote' | translate }}
+    <b>{{ 'fin.common.monthLocked' | translate }}</b>
+  </span>
+</div>

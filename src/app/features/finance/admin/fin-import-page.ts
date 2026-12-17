@@ -1,6 +1,7 @@
 import { Component, computed, inject, linkedSignal, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import type { MessageKey } from '@core/i18n/messages';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
   finDefaultImportSelection,
@@ -90,6 +91,10 @@ export class FinImportPage {
   protected readonly accountName = computed(
     () => this.session.accountById().get(this.accountId())?.name ?? '',
   );
+
+  protected filterLabel(filter: FinImportFilter): string {
+    return this.text.t(`fin.admin.import.filter.${filter}` as MessageKey);
+  }
 
   protected stateOf(line: FinImportLine): ReturnType<typeof finImportLineState> {
     return finImportLineState(line);
