@@ -1,0 +1,115 @@
+@use '../ui/fin';
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  @include fin.label;
+}
+
+.msg {
+  color: var(--v2-muted);
+  font-size: 12px;
+}
+
+.pay {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--v2-line-soft);
+}
+
+.pay__title {
+  @include fin.label;
+
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.money-input {
+  display: flex;
+  position: relative;
+  align-items: center;
+
+  input {
+    padding-right: 40px;
+    font-family: var(--v2-font-mono);
+  }
+}
+
+.suffix {
+  position: absolute;
+  right: 12px;
+  color: var(--v2-muted);
+  font-family: var(--v2-font-mono);
+}
+
+.mono {
+  font-family: var(--v2-font-mono);
+}
+
+.tax {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+
+  app-v2-form-field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.tax__unit {
+  flex-shrink: 0;
+  margin-top: 22px;
+}
+
+.cost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--v2-surface-sunk);
+  border-radius: var(--v2-radius-md);
+  font-size: 13px;
+}
+
+.cost__value {
+  @include fin.mono;
+
+  font-weight: 600;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+
+  input {
+    width: 18px;
+    height: 18px;
+  }
+}

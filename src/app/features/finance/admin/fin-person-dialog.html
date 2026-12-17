@@ -1,0 +1,134 @@
+<app-v2-dialog
+  width="status"
+  [title]="
+    (editing ? 'fin.admin.catalog.personEditTitle' : 'fin.admin.catalog.personAddTitle') | translate
+  "
+  [subtitle]="'fin.admin.catalog.personSubtitle' | translate"
+  [saveLabel]="(editing ? 'fin.entry.saveEdit' : 'fin.admin.catalog.personAddTitle') | translate"
+  [cancelLabel]="editing ? '' : ('fin.admin.catalog.cancelAdd' | translate)"
+  [hint]="error() || ('fin.admin.catalog.personFoot' | translate)"
+  [saveDisabled]="saving()"
+  [invalid]="errorCount() > 0"
+  [errorCount]="errorCount()"
+  [hasUnsavedInput]="dirty()"
+  (invalidAttempt)="attempted.set(true)"
+  (save)="save()"
+>
+  <div class="fields">
+    <app-v2-form-field
+      [label]="'fin.admin.catalog.fullName' | translate"
+      [required]="true"
+      [error]="shown('name')"
+    >
+      <input
+        cdkFocusInitial
+        maxlength="120"
+        autocomplete="off"
+        [value]="name()"
+        (input)="name.set($any($event.target).value)"
+      />
+    </app-v2-form-field>
+
+    <div class="group">
+      <span class="label">{{ 'fin.admin.catalog.role' | translate }} *</span>
+      <app-v2-segmented-control
+        [options]="kindOptions()"
+        [value]="kind()"
+        (valueChange)="setKind($event)"
+        [ariaLabel]="'fin.admin.catalog.role' | translate"
+        [fill]="true"
+      />
+    </div>
+
+    @if (kind() === 'owner_person') {
+      <app-v2-form-field
+        [label]="'fin.admin.catalog.ownerAccount' | translate"
+        [required]="true"
+        [error]="shown('owner')"
+      >
+        <select [value]="ownerAccountId()" (change)="ownerAccountId.set($any($event.target).value)">
+          @for (a of ownerAccounts(); track a.id) {
+            <option [value]="a.id">{{ a.name }}</option>
+          }
+        </select>
+      </app-v2-form-field>
+    }
+
+    <app-v2-form-field
+      [label]="'fin.admin.catalog.jobTitle' | translate"
+      [hint]="'fin.admin.catalog.jobHint' | translate"
+    >
+      <input
+        maxlength="120"
+        [value]="jobTitle()"
+        (input)="jobTitle.set($any($event.target).value)"
+      />
+    </app-v2-form-field>
+
+    @if (hasPay()) {
+      <section class="pay">
+        <h3 class="pay__title">{{ 'fin.admin.catalog.pay' | translate }}</h3>
+        <div class="grid">
+          <app-v2-form-field
+            [label]="'fin.admin.catalog.rate' | translate"
+            [hint]="'fin.admin.catalog.rateHint' | translate"
+            [error]="shown('rate')"
+          >
+            <span class="money-input">
+              <input
+                inputmode="decimal"
+                [value]="rate()"
+                (input)="maskRate($any($event.target).value)"
+              />
+              <span class="suffix" aria-hidden="true">zł</span>
+            </span>
+          </app-v2-form-field>
+          <div class="tax">
+            <app-v2-form-field
+              [label]="'fin.admin.catalog.tax' | translate"
+              [hint]="'fin.admin.catalog.taxHint' | translate"
+              [error]="shown('tax')"
+            >
+              <input
+                class="mono"
+                inputmode="decimal"
+                [value]="tax()"
+                (input)="maskTax($any($event.target).value)"
+              />
+            </app-v2-form-field>
+            <app-v2-segmented-control
+              class="tax__unit"
+              [options]="unitOptions"
+              [value]="taxUnit()"
+              (valueChange)="setUnit($event)"
+              [ariaLabel]="'fin.admin.catalog.taxUnit' | translate"
+            />
+          </div>
+        </div>
+        <div class="group">
+          <span class="label">{{ 'fin.admin.catalog.paysAs' | translate }}</span>
+          <app-v2-segmented-control
+            [options]="paysAsOptions()"
+            [(value)]="paysAs"
+            [ariaLabel]="'fin.admin.catalog.paysAs' | translate"
+            [fill]="true"
+          />
+          <span class="msg">{{ 'fin.admin.catalog.paysAsHint' | translate }}</span>
+        </div>
+        <div class="cost">
+          <span>{{ 'fin.admin.catalog.cost' | translate }}</span>
+          <span class="cost__value">{{ cost() === null ? '—' : text.money(cost()!) }}</span>
+        </div>
+      </section>
+    }
+
+    <label class="check">
+      <input
+        type="checkbox"
+        [checked]="active()"
+        (change)="active.set($any($event.target).checked)"
+      />
+      {{ 'fin.admin.catalog.personActive' | translate }}
+    </label>
+  </div>
+</app-v2-dialog>

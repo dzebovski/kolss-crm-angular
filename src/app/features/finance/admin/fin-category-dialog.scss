@@ -1,0 +1,65 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/interactive';
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  @include fin.label;
+}
+
+.msg {
+  color: var(--v2-muted);
+  font-size: 12px;
+}
+
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--v2-surface);
+  border: 1px solid var(--v2-line-strong);
+  border-radius: var(--v2-radius-sm);
+  color: var(--v2-ink-2);
+  cursor: pointer;
+
+  @include interactive.states(surface);
+
+  &[aria-pressed='true'] {
+    background: var(--v2-ink);
+    border-color: var(--v2-ink);
+    color: var(--v2-on-ink);
+
+    @include interactive.states(ink);
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+
+  input {
+    width: 18px;
+    height: 18px;
+  }
+}

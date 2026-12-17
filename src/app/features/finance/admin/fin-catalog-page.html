@@ -1,0 +1,196 @@
+<div class="head">
+  <h1 class="title">{{ 'fin.admin.catalog.title' | translate }}</h1>
+</div>
+
+<div class="columns">
+  <div class="col col--categories">
+    <div class="col__head">
+      <h2 class="col__title">
+        {{ 'fin.admin.catalog.categories' | translate: { n: categories().length } }}
+      </h2>
+      <button type="button" appV2Button size="sm" (click)="openCategory(null)">
+        <app-fin-icon name="plus" [size]="14" />
+        {{ 'fin.admin.catalog.addCategory' | translate }}
+      </button>
+    </div>
+    @if (categoriesRes.error() && !categoriesRes.hasValue()) {
+      <app-v2-state-panel
+        tone="error"
+        icon="alert"
+        [title]="'fin.error.loadTitle' | translate"
+        [hint]="'fin.error.loadHint' | translate"
+      >
+        <button type="button" appV2Button (click)="categoriesRes.reload()">
+          {{ 'fin.common.retry' | translate }}
+        </button>
+      </app-v2-state-panel>
+    } @else {
+      <section class="card scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col" class="w-60">{{ 'fin.admin.catalog.col.name' | translate }}</th>
+              <th scope="col" class="w-25">{{ 'fin.admin.catalog.col.state' | translate }}</th>
+              <th scope="col" class="num w-15">
+                <span class="sr-only">{{ 'fin.common.edit' | translate }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (!categoriesRes.hasValue()) {
+              @for (i of [1, 2, 3, 4]; track i) {
+                <tr>
+                  <td colspan="3"><span class="skeleton"></span></td>
+                </tr>
+              }
+            }
+            @for (c of categories(); track c.id) {
+              <tr [class.dim]="!c.isActive">
+                <th scope="row">
+                  <span class="name">
+                    <app-fin-icon [name]="icon(c)" [size]="16" />
+                    {{ text.categoryName(c) }}
+                    @if (c.kind === 'income') {
+                      <span class="tag tag--progress">{{
+                        'fin.admin.catalog.income' | translate
+                      }}</span>
+                    }
+                  </span>
+                </th>
+                <td>
+                  @if (c.isActive) {
+                    <span class="tag tag--done">{{ 'fin.admin.catalog.active' | translate }}</span>
+                  } @else {
+                    <span class="tag">{{ 'fin.admin.catalog.inactive' | translate }}</span>
+                  }
+                </td>
+                <td class="num">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [attr.aria-label]="
+                      'fin.admin.catalog.edit' | translate: { name: text.categoryName(c) }
+                    "
+                    (click)="openCategory(c)"
+                  >
+                    <app-fin-icon name="pencil" [size]="16" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  </div>
+
+  <div class="col col--people">
+    <div class="col__head">
+      <h2 class="col__title">
+        {{ 'fin.admin.catalog.people' | translate: { n: people().length } }}
+      </h2>
+      <button type="button" appV2Button size="sm" (click)="openPerson(null)">
+        <app-fin-icon name="plus" [size]="14" />
+        {{ 'fin.admin.catalog.addPerson' | translate }}
+      </button>
+    </div>
+    @if (peopleRes.error() && !peopleRes.hasValue()) {
+      <app-v2-state-panel
+        tone="error"
+        icon="alert"
+        [title]="'fin.error.loadTitle' | translate"
+        [hint]="'fin.error.loadHint' | translate"
+      >
+        <button type="button" appV2Button (click)="peopleRes.reload()">
+          {{ 'fin.common.retry' | translate }}
+        </button>
+      </app-v2-state-panel>
+    } @else {
+      <section class="card scroll">
+        <table class="table table--people">
+          <thead>
+            <tr>
+              <th scope="col" class="w-16">{{ 'fin.admin.catalog.col.name' | translate }}</th>
+              <th scope="col" class="w-24">{{ 'fin.admin.catalog.col.role' | translate }}</th>
+              <th scope="col" class="num w-15">{{ 'fin.admin.catalog.col.rate' | translate }}</th>
+              <th scope="col" class="num w-14">{{ 'fin.admin.catalog.col.tax' | translate }}</th>
+              <th scope="col" class="num w-15">{{ 'fin.admin.catalog.col.cost' | translate }}</th>
+              <th scope="col" class="w-9">{{ 'fin.admin.catalog.col.state' | translate }}</th>
+              <th scope="col" class="num w-7">
+                <span class="sr-only">{{ 'fin.common.edit' | translate }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (!peopleRes.hasValue()) {
+              @for (i of [1, 2, 3]; track i) {
+                <tr>
+                  <td colspan="7"><span class="skeleton"></span></td>
+                </tr>
+              }
+            }
+            @for (p of people(); track p.id) {
+              <tr [class.dim]="!p.isActive">
+                <th scope="row">{{ p.name }}</th>
+                <td class="role">{{ role(p) }}</td>
+                @if (hasPay(p)) {
+                  @let t = tax(p);
+                  @let c = cost(p);
+                  <td class="num">
+                    @if (p.monthlyRate !== null) {
+                      <span class="money">{{ text.money(p.monthlyRate) }}</span>
+                    } @else {
+                      <span class="not-set">{{ 'fin.common.notSet' | translate }}</span>
+                    }
+                  </td>
+                  <td class="num">
+                    @if (t !== null) {
+                      <span class="money">{{ text.money(t) }}</span>
+                      @if (p.taxPercent !== null) {
+                        <span class="sub">{{ p.taxPercent }}%</span>
+                      }
+                    } @else {
+                      <span class="not-set">{{ 'fin.common.notSet' | translate }}</span>
+                    }
+                  </td>
+                  <td class="num">
+                    @if (c !== null) {
+                      <span class="money">{{ text.money(c) }}</span>
+                      @if (t === null) {
+                        <span class="sub">{{ 'fin.admin.catalog.taxNotSet' | translate }}</span>
+                      }
+                    } @else {
+                      <span class="dash">—</span>
+                    }
+                  </td>
+                } @else {
+                  <td class="num"><span class="dash">—</span></td>
+                  <td class="num"><span class="dash">—</span></td>
+                  <td class="num"><span class="dash">—</span></td>
+                }
+                <td>
+                  @if (p.isActive) {
+                    <span class="tag tag--done">{{ 'fin.admin.catalog.active' | translate }}</span>
+                  } @else {
+                    <span class="tag">{{ 'fin.admin.catalog.inactive' | translate }}</span>
+                  }
+                </td>
+                <td class="num">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [attr.aria-label]="'fin.admin.catalog.edit' | translate: { name: p.name }"
+                    (click)="openPerson(p)"
+                  >
+                    <app-fin-icon name="pencil" [size]="16" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+    <p class="muted note">{{ 'fin.admin.catalog.note' | translate }}</p>
+  </div>
+</div>
