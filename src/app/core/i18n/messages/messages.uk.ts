@@ -1,4 +1,5 @@
 import { hrMessagesUk } from './messages.hr.uk';
+import { finMessagesUk } from './messages.fin.uk';
 
 export const messagesUk = {
   'common.save': 'Зберегти',
@@ -2107,6 +2108,7 @@ export const messagesUk = {
   'v2.projectPopup.payment.basisMissing': 'Оберіть підставу оплати',
   'v2.projectPopup.estimate.hint': 'Одна сума; порожнє поле прибирає оцінку.',
   ...hrMessagesUk,
+  ...finMessagesUk,
 } as const;
 
 export type MessageKey = keyof typeof messagesUk;
