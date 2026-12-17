@@ -4,6 +4,7 @@ import { authGuard } from './core/auth/auth.guard';
 import { guestGuard } from './core/auth/auth.guard';
 import { legacyCrmMatcher, legacyCrmRedirectGuard } from './core/navigation/legacy-crm-redirect';
 import { superAdminGuard } from './core/auth/role.guard';
+import { financeGuard } from './features/finance/finance.guards';
 
 export const routes: Routes = [
   {
@@ -40,6 +41,12 @@ export const routes: Routes = [
     title: 'HR | KOLSS',
     canActivate: [authGuard],
     loadChildren: () => import('./features/hr/hr.routes'),
+  },
+  {
+    path: 'finance',
+    title: 'Finance | KOLSS',
+    canActivate: [authGuard, financeGuard],
+    loadChildren: () => import('./features/finance/finance.routes'),
   },
   {
     path: 'v2',
