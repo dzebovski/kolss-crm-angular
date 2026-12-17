@@ -1,0 +1,319 @@
+<div class="head">
+  <h1 class="title">{{ 'fin.admin.import.title' | translate }}</h1>
+</div>
+
+@if (lastImport(); as last) {
+  <div class="banner" role="status">
+    <app-fin-icon name="check" [size]="16" />
+    <span class="banner__text">
+      <b>{{ 'fin.admin.import.lastImport' | translate }}</b>
+      {{
+        'fin.admin.import.lastImportText'
+          | translate
+            : {
+                imported: last.linesImported + last.linesMatched,
+                duplicates: last.linesDuplicate,
+              }
+      }}
+      @if (last.statementBalance !== null && last.statementDate) {
+        ·
+        {{
+          'fin.admin.import.lastImportBalance'
+            | translate
+              : { amount: text.money(last.statementBalance), date: text.day(last.statementDate) }
+        }}
+      }
+    </span>
+    <a class="banner__link" routerLink="/finance/admin/categorise">
+      {{ 'fin.admin.import.categoriseLink' | translate }}
+    </a>
+  </div>
+}
+
+@if (error()) {
+  <div class="note-error" role="alert">
+    <app-fin-icon name="alert" [size]="16" />
+    <span>{{ error() }}</span>
+  </div>
+}
+
+<section class="card step">
+  <div class="step__head">
+    <span class="step__num" aria-hidden="true">1</span>
+    <h2 class="step__title">{{ 'fin.admin.import.step1' | translate }}</h2>
+    @if (bankAccounts().length > 1) {
+      <label class="account">
+        <span class="sr-only">{{ 'fin.admin.import.account' | translate }}</span>
+        <select
+          [value]="accountId()"
+          [disabled]="busy()"
+          (change)="accountId.set($any($event.target).value)"
+        >
+          @for (account of bankAccounts(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+
+  @if (!bankAccounts().length && session.lookups.hasValue()) {
+    <p class="muted">{{ 'fin.admin.import.noBankAccount' | translate }}</p>
+  } @else {
+    <div class="drop">
+      <span class="drop__icon"
+        ><app-fin-icon [name]="preview() ? 'doc' : 'upload'" [size]="18"
+      /></span>
+      <span class="drop__text">
+        @switch (phase()) {
+          @case ('uploading') {
+            <span class="drop__name">{{ fileName() }}</span>
+            <span class="drop__meta">{{
+              'fin.admin.import.uploading' | translate: { n: progress() }
+            }}</span>
+          }
+          @case ('reading') {
+            <span class="drop__name">{{ fileName() }}</span>
+            <span class="drop__meta">{{ 'fin.admin.import.reading' | translate }}</span>
+          }
+          @default {
+            @if (preview(); as p) {
+              <span class="drop__name">{{ p.fileName || fileName() }}</span>
+              <span class="drop__meta">
+                {{
+                  'fin.admin.import.fileMeta'
+                    | translate
+                      : {
+                          account: accountName(),
+                          period: period(p.periodFrom, p.periodTo),
+                          lines: p.lines.length,
+                        }
+                }}
+                @if (p.columns?.length) {
+                  · {{ 'fin.admin.import.columns' | translate: { list: p.columns!.join(', ') } }}
+                }
+              </span>
+            } @else {
+              <span class="drop__name">{{ 'fin.admin.import.dropTitle' | translate }}</span>
+              <span class="drop__meta">{{ 'fin.admin.import.dropHint' | translate }}</span>
+            }
+          }
+        }
+      </span>
+      <label class="file-btn" [class.file-btn--disabled]="busy()">
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          class="sr-only"
+          [disabled]="busy()"
+          (change)="pick($event)"
+        />
+        {{
+          (preview() ? 'fin.admin.import.chooseAnother' : 'fin.admin.import.chooseFile') | translate
+        }}
+      </label>
+    </div>
+  }
+</section>
+
+@if (preview(); as p) {
+  @if (p.lines.length) {
+    <section class="card preview">
+      <div class="step__head step__head--pad">
+        <span class="step__num" aria-hidden="true">2</span>
+        <h2 class="step__title">{{ 'fin.admin.import.step2' | translate }}</h2>
+        <div
+          class="chips"
+          role="group"
+          [attr.aria-label]="'fin.admin.import.filterLabel' | translate"
+        >
+          @for (f of filters; track f) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="filter() === f"
+              (click)="filter.set(f)"
+            >
+              {{ 'fin.admin.import.filter.' + f | translate }}
+              <span class="count">{{ counts()[f] }}</span>
+            </button>
+          }
+        </div>
+      </div>
+      <div class="scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col" class="w-date">{{ 'fin.col.date' | translate }}</th>
+              <th scope="col" class="num">{{ 'fin.col.amount' | translate }}</th>
+              <th scope="col">{{ 'fin.admin.import.col.counterparty' | translate }}</th>
+              <th scope="col">{{ 'fin.admin.import.col.description' | translate }}</th>
+              <th scope="col" class="num">{{ 'fin.admin.import.col.balanceAfter' | translate }}</th>
+              <th scope="col" class="w-what">{{ 'fin.admin.import.col.what' | translate }}</th>
+              <th scope="col">{{ 'fin.admin.import.col.import' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of visibleLines(); track line.id) {
+              @let state = stateOf(line);
+              <tr [class.dim]="state === 'duplicate'">
+                <th scope="row" class="mono-cell">{{ text.day(line.bookedOn) }}</th>
+                <td class="num">
+                  <span class="money">{{ text.money(line.amount, 'always') }}</span>
+                </td>
+                <td>{{ line.counterparty }}</td>
+                <td class="desc">{{ line.description }}</td>
+                <td class="num">
+                  @if (line.balanceAfter !== null) {
+                    <span class="money money--muted">{{ text.money(line.balanceAfter) }}</span>
+                  }
+                </td>
+                <td>
+                  @switch (state) {
+                    @case ('new') {
+                      <span class="tag tag--progress">{{
+                        'fin.admin.import.state.new' | translate
+                      }}</span>
+                    }
+                    @case ('match') {
+                      <span class="tag tag--done">
+                        <app-fin-icon name="check" [size]="12" />
+                        {{ 'fin.admin.import.state.match' | translate }}
+                      </span>
+                      <span class="sub">{{ matchText(line) }}</span>
+                    }
+                    @default {
+                      <span class="tag">{{ 'fin.admin.import.state.duplicate' | translate }}</span>
+                      <span class="sub">{{ duplicateText(line) }}</span>
+                    }
+                  }
+                </td>
+                <td>
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="
+                      'fin.admin.import.importLine' | translate: { n: line.lineNo }
+                    "
+                    [checked]="!line.duplicate && selected().has(line.id)"
+                    [disabled]="line.duplicate || busy()"
+                    (change)="toggle(line, $any($event.target).checked)"
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="preview__foot">
+        <span class="preview__note">
+          {{
+            'fin.admin.import.footer'
+              | translate: { shown: visibleLines().length, total: p.lines.length }
+          }}
+          <b>{{ 'fin.status.needs_category' | translate }}</b> ·
+          {{ 'fin.admin.import.footerMatch' | translate }}
+        </span>
+        <button type="button" appV2Button [disabled]="phase() === 'importing'" (click)="cancel()">
+          {{ 'fin.admin.import.cancel' | translate }}
+        </button>
+        <button
+          type="button"
+          appV2Button
+          variant="primary"
+          [disabled]="busy() || !selectedCount()"
+          (click)="commit()"
+        >
+          <app-fin-icon name="upload" [size]="16" />
+          {{ phase() === 'importing' ? ('fin.admin.import.importing' | translate) : submitLabel() }}
+        </button>
+      </div>
+    </section>
+  }
+}
+
+<h2 class="section-title">{{ 'fin.admin.import.history' | translate }}</h2>
+@if (history.error() && !history.hasValue()) {
+  <app-v2-state-panel
+    tone="error"
+    icon="alert"
+    [title]="'fin.error.loadTitle' | translate"
+    [hint]="'fin.error.loadHint' | translate"
+  >
+    <button type="button" appV2Button (click)="history.reload()">
+      {{ 'fin.common.retry' | translate }}
+    </button>
+  </app-v2-state-panel>
+} @else if (history.hasValue() && !imports().length) {
+  <p class="muted">{{ 'fin.admin.import.historyEmpty' | translate }}</p>
+} @else {
+  <section class="card scroll">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col" class="w-file">{{ 'fin.admin.import.col.file' | translate }}</th>
+          <th scope="col">{{ 'fin.admin.import.col.period' | translate }}</th>
+          <th scope="col" class="num">{{ 'fin.admin.import.col.lines' | translate }}</th>
+          <th scope="col">{{ 'fin.admin.import.col.by' | translate }}</th>
+          <th scope="col">{{ 'fin.admin.import.col.when' | translate }}</th>
+          <th scope="col" class="num w-action">
+            <span class="sr-only">{{ 'fin.admin.import.undo' | translate }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (!history.hasValue()) {
+          @for (i of [1, 2]; track i) {
+            <tr>
+              <td colspan="6"><span class="skeleton"></span></td>
+            </tr>
+          }
+        }
+        @for (item of imports(); track item.id) {
+          <tr [class.dim]="item.undoneAt">
+            <th scope="row">{{ item.fileName || ('fin.admin.import.fileless' | translate) }}</th>
+            <td>{{ period(item.periodFrom, item.periodTo) }}</td>
+            <td class="num">
+              <span class="money">{{ item.linesImported + item.linesMatched }}</span>
+            </td>
+            <td>{{ item.importedBy?.name || '—' }}</td>
+            <td>{{ text.dateTime(item.importedAt) }}</td>
+            <td class="num">
+              @if (item.undoneAt) {
+                <span class="tag">{{ 'fin.admin.import.undoneTag' | translate }}</span>
+              } @else if (item.id === undoableId()) {
+                @if (confirmUndo()) {
+                  <span class="confirm">
+                    <span class="sub">{{ 'fin.admin.import.undoConfirm' | translate }}</span>
+                    <button type="button" appV2Button size="sm" (click)="confirmUndo.set(false)">
+                      {{ 'fin.admin.import.undoKeep' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      appV2Button
+                      size="sm"
+                      variant="danger"
+                      [disabled]="undoing()"
+                      (click)="undo(item)"
+                    >
+                      {{ 'fin.admin.import.undoYes' | translate }}
+                    </button>
+                  </span>
+                } @else {
+                  <button type="button" appV2Button size="sm" (click)="confirmUndo.set(true)">
+                    <app-fin-icon name="undo" [size]="14" />
+                    {{ 'fin.admin.import.undo' | translate }}
+                  </button>
+                }
+              } @else if (isClosed(item)) {
+                <span class="locked">
+                  <app-fin-icon name="lock" [size]="14" />
+                  {{ 'fin.admin.import.monthClosed' | translate }}
+                </span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

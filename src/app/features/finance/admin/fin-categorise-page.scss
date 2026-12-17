@@ -1,0 +1,105 @@
+@use 'fin-admin';
+@use '../../../../styles/v2/interactive';
+
+@include fin-admin.common;
+
+.head .muted {
+  align-self: center;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--v2-muted);
+  font-size: 12px;
+}
+
+.code {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--v2-surface-sunk);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-xs);
+  color: var(--v2-ink-2);
+  font-family: var(--v2-font-mono);
+  font-size: 11px;
+}
+
+.table {
+  min-width: 1100px;
+
+  tr[data-row]:focus-visible {
+    @include interactive.focus-ring(-2px);
+  }
+
+  td {
+    vertical-align: top;
+  }
+}
+
+.select {
+  height: 36px;
+  font-size: 13px;
+}
+
+.select--todo {
+  border-color: var(--v2-ink);
+}
+
+.hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--v2-muted);
+  font-size: 11px;
+}
+
+.desc {
+  color: var(--v2-ink-2);
+}
+
+.apply {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.w-date {
+  width: 8%;
+}
+
+.w-amount {
+  width: 11%;
+}
+
+.w-cp {
+  width: 14%;
+}
+
+.w-desc {
+  width: 15%;
+}
+
+.w-cat {
+  width: 16%;
+}
+
+.w-sel {
+  width: 13%;
+}
+
+.w-apply {
+  width: 10%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

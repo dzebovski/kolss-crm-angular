@@ -1,0 +1,184 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/interactive';
+
+// Shared classes of the Finance Admin pages (BankImport, Categorise, CategoriesPeople,
+// MonthClose boards). Each page includes `common` once in its own stylesheet.
+@mixin common {
+  @include fin.skeleton-keyframes;
+
+  :host {
+    @include fin.page;
+
+    display: flex;
+  }
+
+  .head {
+    @include fin.page-head;
+  }
+
+  .title {
+    @include fin.page-title;
+  }
+
+  .section-title {
+    @include fin.card-title;
+
+    margin-top: 8px;
+  }
+
+  .card {
+    @include fin.card;
+  }
+
+  .scroll {
+    overflow-x: auto;
+  }
+
+  .table {
+    @include fin.table;
+
+    th[scope='row'] {
+      height: auto;
+      padding: 12px;
+      padding-left: 20px;
+      border-bottom: 1px solid var(--v2-line-soft);
+      color: var(--v2-ink);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: normal;
+    }
+
+    tbody tr:last-child th[scope='row'] {
+      border-bottom: 0;
+    }
+
+    .num {
+      text-align: right;
+    }
+  }
+
+  .money {
+    @include fin.mono;
+
+    font-weight: 500;
+  }
+
+  .money--muted {
+    color: var(--v2-muted);
+    font-weight: 400;
+  }
+
+  .zero {
+    @include fin.mono;
+
+    color: var(--v2-subtle);
+  }
+
+  .muted {
+    margin: 0;
+    color: var(--v2-muted);
+    font-size: 13px;
+  }
+
+  .sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--v2-muted);
+    font-size: 12px;
+  }
+
+  .tag {
+    @include fin.tag;
+  }
+
+  .tag--done {
+    @include fin.tag(done);
+  }
+
+  .tag--progress {
+    @include fin.tag(progress);
+  }
+
+  .tag--task {
+    @include fin.tag(task);
+  }
+
+  .tag--overdue {
+    @include fin.tag;
+
+    background: var(--v2-danger-bg);
+    color: var(--v2-danger);
+  }
+
+  .chip {
+    @include fin.chip;
+  }
+
+  .count {
+    @include fin.count;
+  }
+
+  .chip[aria-pressed='true'] .count {
+    background: rgb(255 255 255 / 18%);
+    color: inherit;
+  }
+
+  .select {
+    @include fin.select;
+  }
+
+  .input {
+    @include fin.input;
+  }
+
+  .note-error {
+    @include fin.note(error);
+  }
+
+  .skeleton {
+    @include fin.skeleton;
+
+    width: 60%;
+  }
+
+  .locked {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--v2-subtle);
+    font-size: 13px;
+  }
+
+  .dim {
+    th,
+    td,
+    .money {
+      color: var(--v2-subtle);
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--v2-radius-sm);
+    color: var(--v2-ink-2);
+    cursor: pointer;
+
+    @include interactive.states(ghost);
+  }
+}

@@ -1,0 +1,194 @@
+<div class="head">
+  <h1 class="title">{{ 'fin.admin.cat.title' | translate }}</h1>
+  @if (queue.hasValue() && rows().length) {
+    <span class="muted">{{ countLabel() }}</span>
+  }
+</div>
+
+@if (queue.error() && !queue.hasValue()) {
+  <app-v2-state-panel
+    tone="error"
+    icon="alert"
+    [title]="'fin.error.loadTitle' | translate"
+    [hint]="'fin.error.loadHint' | translate"
+  >
+    <button type="button" appV2Button (click)="queue.reload()">
+      {{ 'fin.common.retry' | translate }}
+    </button>
+  </app-v2-state-panel>
+} @else if (queue.hasValue() && !rows().length) {
+  <app-v2-state-panel
+    tone="empty"
+    icon="folder"
+    [title]="'fin.admin.cat.emptyTitle' | translate"
+    [hint]="'fin.admin.cat.emptyHint' | translate"
+  >
+    <a appV2Button routerLink="/finance/admin/import">
+      {{ 'fin.common.importStatement' | translate }}
+    </a>
+  </app-v2-state-panel>
+} @else {
+  <p class="keys">
+    {{ 'fin.admin.cat.keys' | translate }}
+    <span class="code">↑ ↓</span> {{ 'fin.admin.cat.keyMove' | translate }} ·
+    <span class="code">C</span> {{ 'fin.admin.cat.keyCategory' | translate }} ·
+    <span class="code">P</span> {{ 'fin.admin.cat.keyPerson' | translate }} ·
+    <span class="code">Enter</span> {{ 'fin.admin.cat.keySave' | translate }}
+  </p>
+
+  @if (error()) {
+    <div class="note-error" role="alert">
+      <app-fin-icon name="alert" [size]="16" />
+      <span>{{ error() }}</span>
+    </div>
+  }
+  @if (capped()) {
+    <p class="muted">{{ 'fin.admin.cat.capped' | translate }}</p>
+  }
+
+  <section class="card scroll">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col" class="w-date">{{ 'fin.col.date' | translate }}</th>
+          <th scope="col" class="num w-amount">{{ 'fin.col.amount' | translate }}</th>
+          <th scope="col" class="w-cp">{{ 'fin.admin.import.col.counterparty' | translate }}</th>
+          <th scope="col" class="w-desc">{{ 'fin.admin.import.col.description' | translate }}</th>
+          <th scope="col" class="w-cat">{{ 'fin.col.category' | translate }}</th>
+          <th scope="col" class="w-sel">{{ 'fin.col.person' | translate }}</th>
+          <th scope="col" class="w-sel">{{ 'fin.col.project' | translate }}</th>
+          <th scope="col" class="w-apply">
+            <span class="sr-only">{{ 'fin.admin.cat.applyAll' | translate: { name: '' } }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (!queue.hasValue()) {
+          @for (i of [1, 2, 3]; track i) {
+            <tr>
+              <td colspan="8"><span class="skeleton"></span></td>
+            </tr>
+          }
+        }
+        @for (entry of rows(); track entry.id; let i = $index) {
+          @let d = drafts().get(entry.id)!;
+          <tr
+            data-row
+            tabindex="0"
+            [attr.aria-label]="
+              'fin.admin.cat.rowLabel'
+                | translate
+                  : {
+                      date: text.day(entry.occurredOn),
+                      amount: text.money(entry.signedPln, 'always'),
+                      counterparty: entry.counterparty || '',
+                    }
+            "
+            (keydown)="onKey($event, entry, i)"
+          >
+            <th scope="row">{{ text.day(entry.occurredOn) }}</th>
+            <td class="num">
+              <span class="money">{{ text.money(entry.signedPln, 'always') }}</span>
+            </td>
+            <td>{{ entry.counterparty || '—' }}</td>
+            <td class="desc">{{ entry.comment }}</td>
+            <td>
+              @if (entry.type === 'expense' || entry.type === 'income') {
+                <select
+                  class="select"
+                  data-k="category"
+                  [class.select--todo]="entry.type === 'expense' && !d.categoryId"
+                  [attr.aria-label]="'fin.col.category' | translate"
+                  [disabled]="saving()"
+                  (change)="set(entry, 'categoryId', $any($event.target).value)"
+                >
+                  <option value="" [selected]="!d.categoryId">
+                    {{ 'fin.admin.cat.pickCategory' | translate }}
+                  </option>
+                  @for (c of categoriesFor(entry); track c.id) {
+                    <option [value]="c.id" [selected]="c.id === d.categoryId">
+                      {{ text.categoryName(c) }}
+                    </option>
+                  }
+                </select>
+                @if (d.suggested && d.categoryId && !d.applyAll) {
+                  <span class="hint">{{ 'fin.admin.cat.suggested' | translate }}</span>
+                }
+              } @else {
+                <span class="muted">{{ text.type(entry.type) }}</span>
+              }
+            </td>
+            <td>
+              <select
+                class="select"
+                data-k="person"
+                [attr.aria-label]="'fin.col.person' | translate"
+                [disabled]="saving()"
+                (change)="set(entry, 'personId', $any($event.target).value)"
+              >
+                <option value="" [selected]="!d.personId">
+                  {{ 'fin.common.notSet' | translate }}
+                </option>
+                @for (p of people(); track p.id) {
+                  <option [value]="p.id" [selected]="p.id === d.personId">{{ p.name }}</option>
+                }
+              </select>
+            </td>
+            <td>
+              <select
+                class="select"
+                data-k="project"
+                [class.select--todo]="entry.type === 'income' && !d.projectId"
+                [attr.aria-label]="'fin.col.project' | translate"
+                [disabled]="saving()"
+                (change)="set(entry, 'projectId', $any($event.target).value)"
+              >
+                <option value="" [selected]="!d.projectId">
+                  {{
+                    (entry.type === 'income' ? 'fin.admin.cat.pickProject' : 'fin.common.notSet')
+                      | translate
+                  }}
+                </option>
+                @for (p of session.projects(); track p.id) {
+                  <option [value]="p.id" [selected]="p.id === d.projectId">{{ p.name }}</option>
+                }
+              </select>
+              @if (entry.type === 'income' && !d.projectId) {
+                <span class="hint">{{ 'fin.admin.cat.projectHint' | translate }}</span>
+              }
+            </td>
+            <td>
+              @if (entry.counterparty) {
+                <label class="apply">
+                  <input
+                    type="checkbox"
+                    [checked]="d.applyAll"
+                    [disabled]="saving()"
+                    (change)="setApplyAll(entry, $any($event.target).checked)"
+                  />
+                  {{ 'fin.admin.cat.applyAll' | translate: { name: short(entry) } }}
+                </label>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <div class="actions">
+    <button type="button" appV2Button (click)="skip()">
+      {{ 'fin.admin.cat.skip' | translate }}
+    </button>
+    <button
+      type="button"
+      appV2Button
+      variant="primary"
+      [disabled]="saving() || !ready().length"
+      (click)="saveAll()"
+    >
+      <app-fin-icon name="check" [size]="16" />
+      {{ saving() ? ('fin.admin.cat.saving' | translate) : saveLabel() }}
+    </button>
+  </div>
+}
