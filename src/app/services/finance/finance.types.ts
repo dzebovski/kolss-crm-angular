@@ -387,7 +387,20 @@ export interface FinDownloadUrl {
 
 export interface FinCashCountRequest {
   readonly countedPln: number;
-  readonly reason: string;
+  /** Required when the count differs from the computed balance. */
+  readonly reason: string | null;
+  /** Cash account; the office's cash box when omitted. */
+  readonly accountId?: string;
+}
+
+export interface FinCashCountResult {
+  readonly accountId: string;
+  readonly computedPln: number;
+  readonly countedPln: number;
+  readonly differencePln: number;
+  /** The adjustment entry, `null` when there was no difference. */
+  readonly entry: FinEntryListItem | null;
+  readonly balances: readonly FinMoneyBalance[];
 }
 
 export interface FinSettings {

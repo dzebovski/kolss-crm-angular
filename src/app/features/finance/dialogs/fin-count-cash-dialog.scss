@@ -1,0 +1,81 @@
+@use '../ui/fin';
+
+:host {
+  display: block;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  @include fin.label;
+}
+
+.input {
+  @include fin.input;
+}
+
+.amount {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input--amount {
+  height: 56px;
+  padding-right: 48px;
+  font-family: var(--v2-font-mono);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.amount__cur {
+  position: absolute;
+  right: 16px;
+  color: var(--v2-muted);
+  font-family: var(--v2-font-mono);
+  font-size: 18px;
+}
+
+.msg {
+  margin: 0;
+  color: var(--v2-muted);
+  font-size: 12px;
+}
+
+.msg--error {
+  color: var(--v2-danger);
+}
+
+.calc {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-sunk);
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.mono {
+  @include fin.mono;
+
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.diff {
+  color: var(--v2-danger);
+}
+
+.static {
+  color: var(--v2-ink-2);
+}

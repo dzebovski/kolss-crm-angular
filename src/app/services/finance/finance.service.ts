@@ -7,12 +7,12 @@ import type {
   FinBulkRequest,
   FinBulkResult,
   FinCashCountRequest,
+  FinCashCountResult,
   FinDownloadUrl,
   FinEntriesPage,
   FinEntriesQuery,
   FinEntryDetail,
   FinEntryInput,
-  FinEntryListItem,
   FinEntryPatch,
   FinFile,
   FinFilePurpose,
@@ -100,7 +100,7 @@ export class FinanceService {
     return this.http.send('DELETE', `/v1/finance/files/${encodeURIComponent(fileId)}`);
   }
 
-  countCash(body: FinCashCountRequest): Promise<FinEntryListItem> {
+  countCash(body: FinCashCountRequest): Promise<FinCashCountResult> {
     return this.http.send('POST', '/v1/finance/cash-count', body);
   }
 
