@@ -23,6 +23,7 @@ import { finAccessFrom } from './fin-access';
 
 const account = (id: string, kind: FinAccount['kind']): FinAccount => ({
   id,
+  code: id,
   kind,
   name: id,
   currency: 'PLN',
@@ -44,8 +45,12 @@ const person = (id: string, ownerAccountId: string | null): FinPerson => ({
   id,
   kind: ownerAccountId ? 'owner_person' : 'employee',
   name: id,
-  profileId: null,
+  jobTitle: null,
   ownerAccountId,
+  monthlyRate: null,
+  taxAmount: null,
+  taxPercent: null,
+  paysAs: null,
   isActive: true,
 });
 

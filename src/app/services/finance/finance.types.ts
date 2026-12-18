@@ -30,6 +30,11 @@ export const FIN_ERROR_CODES = [
   'fin_file_too_large',
   'fin_file_type',
   'fin_import_format',
+  'fin_not_found',
+  'fin_file_already_confirmed',
+  'fin_file_not_uploaded',
+  'fin_import_conflict',
+  'fin_import_not_latest',
 ] as const;
 export type FinErrorCode = (typeof FIN_ERROR_CODES)[number];
 
@@ -195,6 +200,8 @@ export interface FinTotals {
   readonly inPln: number;
   readonly outPln: number;
   readonly netPln: number;
+  /** Matching entries (all pages). */
+  readonly count?: number;
 }
 
 export interface FinEntriesPage {

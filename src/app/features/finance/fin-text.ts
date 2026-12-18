@@ -194,6 +194,12 @@ export class FinText {
         case 'fin_file_too_large':
         case 'fin_file_type':
         case 'fin_import_format':
+        case 'fin_not_found':
+        case 'fin_file_already_confirmed':
+        case 'fin_file_not_uploaded':
+        case 'fin_import_conflict':
+        case 'fin_import_not_latest':
+        case 'idempotency_conflict':
           return this.t(`fin.error.${error.code}` as MessageKey);
       }
       if (error.status === 403) return this.t('fin.error.fin_forbidden');
