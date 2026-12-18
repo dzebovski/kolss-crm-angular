@@ -1,0 +1,284 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/interactive';
+
+// Entries board: header with Add entry, filter card (quick chips + 8 fields), totals strip,
+// bulk bar, 12-column table.
+@include fin.skeleton-keyframes;
+
+:host {
+  @include fin.page;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+:host(.is-mobile) {
+  padding: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  h1 {
+    @include fin.page-title;
+
+    margin-right: 8px;
+  }
+
+  a,
+  button {
+    gap: 6px;
+  }
+}
+
+.grow {
+  flex-grow: 1;
+}
+
+.card {
+  @include fin.card;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  @include fin.label;
+}
+
+.chip {
+  @include fin.chip;
+}
+
+.count {
+  @include fin.count;
+}
+
+.dot {
+  @include fin.dot;
+}
+
+.dot--verify {
+  background: var(--v2-status-thinking);
+}
+
+.dot--cat {
+  background: var(--v2-status-later);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field--search {
+  grid-column: span 2;
+}
+
+.select {
+  @include fin.select;
+}
+
+.select--sm {
+  width: auto;
+  height: 32px;
+}
+
+.search {
+  position: relative;
+
+  app-fin-icon {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    color: var(--v2-muted);
+  }
+
+  .input {
+    @include fin.input;
+
+    padding-left: 38px;
+  }
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 20px;
+  padding: 0 4px;
+  font-size: 13px;
+}
+
+.totals__count {
+  font-weight: 600;
+}
+
+.totals__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--v2-muted);
+
+  b {
+    @include fin.mono;
+
+    color: var(--v2-ink);
+    font-weight: 600;
+  }
+}
+
+.muted {
+  color: var(--v2-muted);
+  font-size: 12px;
+}
+
+.bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-ink);
+  color: var(--v2-on-ink);
+  font-size: 13px;
+
+  b {
+    margin-right: 6px;
+    font-weight: 600;
+  }
+
+  button {
+    gap: 6px;
+  }
+}
+
+.table-card {
+  padding: 0;
+  overflow-x: auto;
+
+  table {
+    @include fin.table;
+
+    width: 100%;
+    min-width: 1180px;
+  }
+}
+
+tr.is-deleted td {
+  color: var(--v2-subtle);
+  text-decoration: line-through;
+}
+
+tr.is-selected td {
+  background: var(--v2-surface-sunk);
+}
+
+.c-check {
+  width: 36px;
+}
+
+.c-date {
+  white-space: nowrap;
+
+  small {
+    display: block;
+    color: var(--v2-muted);
+    font-size: 12px;
+  }
+}
+
+.row-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v2-ink);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--v2-line-strong);
+  cursor: pointer;
+
+  @include interactive.states(link);
+}
+
+.c-amt {
+  text-align: right;
+}
+
+.amt {
+  @include fin.mono;
+
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.amt--move {
+  color: var(--v2-ink-2);
+}
+
+.c-flow {
+  white-space: nowrap;
+}
+
+.c-text {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c-receipt {
+  text-align: center;
+}
+
+.lock {
+  margin-left: 4px;
+  color: var(--v2-muted);
+  vertical-align: middle;
+}
+
+.skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.skel-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.skel {
+  @include fin.skeleton;
+}
+
+.more {
+  align-self: center;
+}

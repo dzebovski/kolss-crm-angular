@@ -1,0 +1,391 @@
+@if (mobile()) {
+  <app-fin-entries-mobile />
+} @else {
+  <div class="head">
+    <h1>{{ 'fin.entries.title' | translate }}</h1>
+    <button type="button" appV2Button variant="primary" (click)="launcher.openAdd()">
+      <app-fin-icon name="plus" [size]="16" />{{ 'fin.common.addEntry' | translate }}
+    </button>
+    <span class="grow"></span>
+    @if (session.isManager()) {
+      <a appV2Button routerLink="/finance/admin/import">
+        <app-fin-icon name="upload" [size]="16" />{{ 'fin.common.importStatement' | translate }}
+      </a>
+    }
+    <button type="button" appV2Button [disabled]="exporting()" (click)="exportCsv()">
+      <app-fin-icon name="download" [size]="16" />{{ 'fin.common.exportCsv' | translate }}
+    </button>
+  </div>
+
+  <section class="card filters">
+    <div class="quick" role="group" [attr.aria-label]="'fin.entries.quick' | translate">
+      <span class="label">{{ 'fin.entries.quick' | translate }}</span>
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="quick() === 'all'"
+        (click)="setQuick('all')"
+      >
+        {{ 'fin.entries.quickAll' | translate }}
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="quick() === 'to_verify'"
+        (click)="setQuick('to_verify')"
+      >
+        <span class="dot dot--verify"></span>{{ 'fin.status.to_verify' | translate }}
+        @if (attention()?.toVerify; as n) {
+          <span class="count">{{ n }}</span>
+        }
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="quick() === 'needs_category'"
+        (click)="setQuick('needs_category')"
+      >
+        <span class="dot dot--cat"></span>{{ 'fin.status.needs_category' | translate }}
+        @if (attention()?.needsCategory; as n) {
+          <span class="count">{{ n }}</span>
+        }
+      </button>
+      @if (cashId()) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="quick() === 'cash'"
+          (click)="setQuick('cash')"
+        >
+          <app-fin-icon name="cash" [size]="15" />{{ 'fin.entries.quickCash' | translate }}
+        </button>
+      }
+    </div>
+
+    <div class="grid">
+      <label class="field">
+        <span class="label">{{ 'fin.entries.period' | translate }}</span>
+        <select class="select" [value]="period()" (change)="setPeriod($any($event.target).value)">
+          @for (m of months(); track m) {
+            <option [value]="m">{{ text.month(m) }}</option>
+          }
+          <option value="all">{{ 'fin.entries.allTime' | translate }}</option>
+          @if (period() === 'custom') {
+            <option value="custom">{{ periodLabel() }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">{{ 'fin.col.type' | translate }}</span>
+        <select
+          class="select"
+          [value]="filters().type"
+          (change)="setFilter('type', $any($event.target).value)"
+        >
+          <option value="">{{ 'fin.entries.allTypes' | translate }}</option>
+          @for (t of types; track t) {
+            <option [value]="t">{{ text.type(t) }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">{{ 'fin.entries.source' | translate }}</span>
+        <select
+          class="select"
+          [value]="filters().accountId"
+          (change)="setFilter('accountId', $any($event.target).value)"
+        >
+          <option value="">{{ 'fin.entries.allSources' | translate }}</option>
+          @for (a of session.accounts(); track a.id) {
+            <option [value]="a.id">{{ text.accountLong(a) }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">{{ 'fin.col.category' | translate }}</span>
+        <select
+          class="select"
+          [value]="filters().categoryId"
+          (change)="setFilter('categoryId', $any($event.target).value)"
+        >
+          <option value="">{{ 'fin.entries.allCategories' | translate }}</option>
+          @for (c of session.categories(); track c.id) {
+            <option [value]="c.id">{{ text.categoryName(c) }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">{{ 'fin.col.person' | translate }}</span>
+        <select
+          class="select"
+          [value]="filters().personId"
+          (change)="setFilter('personId', $any($event.target).value)"
+        >
+          <option value="">{{ 'fin.entries.anyone' | translate }}</option>
+          @for (p of session.people(); track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">{{ 'fin.col.project' | translate }}</span>
+        <select
+          class="select"
+          [value]="filters().projectId"
+          (change)="setFilter('projectId', $any($event.target).value)"
+        >
+          <option value="">{{ 'fin.entries.allProjects' | translate }}</option>
+          @for (p of session.projects(); track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">{{ 'fin.col.status' | translate }}</span>
+        <select
+          class="select"
+          [value]="filters().status"
+          (change)="setFilter('status', $any($event.target).value)"
+        >
+          <option value="">{{ 'fin.entries.anyStatus' | translate }}</option>
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ text.status(s) }}</option>
+          }
+        </select>
+      </label>
+      <label class="field field--search">
+        <span class="label">{{ 'fin.entries.search' | translate }}</span>
+        <span class="search">
+          <app-fin-icon name="search" [size]="16" />
+          <input
+            #q
+            type="search"
+            class="input"
+            [placeholder]="'fin.entries.searchPlaceholder' | translate"
+            [value]="filters().q"
+            (change)="setFilter('q', q.value.trim())"
+            (keydown.enter)="setFilter('q', q.value.trim())"
+          />
+        </span>
+      </label>
+    </div>
+  </section>
+
+  @if (firstPage.error() && !firstPage.hasValue()) {
+    <app-v2-state-panel
+      tone="error"
+      icon="alert"
+      [title]="'fin.entries.loadError' | translate"
+      [hint]="text.error(firstPage.error())"
+    >
+      <button type="button" appV2Button variant="primary" (click)="firstPage.reload()">
+        {{ 'fin.common.retry' | translate }}
+      </button>
+    </app-v2-state-panel>
+  } @else if (!firstPage.hasValue()) {
+    <section class="card skel-card" aria-busy="true">
+      @for (r of [1, 2, 3, 4, 5, 6, 7, 8]; track r) {
+        <div class="skel-row">
+          @for (c of [1, 2, 3, 4, 5, 6]; track c) {
+            <span class="skel"></span>
+          }
+        </div>
+      }
+    </section>
+  } @else {
+    @if (totals(); as t) {
+      <div class="totals">
+        <span class="totals__count">{{ text.plural('fin.entries.count', count()) }}</span>
+        <span class="totals__item">
+          <span>{{ 'fin.overview.in' | translate }}</span>
+          <b>{{ text.money(t.inPln, 'always') }}</b>
+        </span>
+        <span class="totals__item">
+          <span>{{ 'fin.overview.out' | translate }}</span>
+          <b>{{ text.money(-t.outPln) }}</b>
+        </span>
+        <span class="totals__item">
+          <span>{{ 'fin.overview.net' | translate }}</span>
+          <b>{{ text.money(t.netPln, 'always') }}</b>
+        </span>
+        <span class="grow"></span>
+        <span class="muted">{{ 'fin.entries.transfersNote' | translate }}</span>
+      </div>
+    }
+
+    @if (session.isManager() && selected().size) {
+      <div class="bulk" role="toolbar">
+        <b>{{ 'fin.entries.selected' | translate: { n: selected().size } }}</b>
+        @if (bulkMode(); as mode) {
+          <select
+            class="select select--sm"
+            [attr.aria-label]="
+              (mode === 'category'
+                ? 'fin.entries.bulkCategoryTitle'
+                : 'fin.entries.bulkProjectTitle'
+              ) | translate
+            "
+            [value]="bulkValue()"
+            (change)="bulkValue.set($any($event.target).value)"
+          >
+            <option value="">{{ 'fin.entries.pick' | translate }}</option>
+            @if (mode === 'category') {
+              @for (c of session.categories(); track c.id) {
+                @if (c.isActive && c.kind === 'expense') {
+                  <option [value]="c.id">{{ text.categoryName(c) }}</option>
+                }
+              }
+            } @else {
+              @for (p of session.projects(); track p.id) {
+                <option [value]="p.id">{{ p.name }}</option>
+              }
+            }
+          </select>
+          <button
+            type="button"
+            appV2Button
+            size="sm"
+            variant="primary"
+            [disabled]="!bulkValue() || bulkBusy()"
+            (click)="bulk(mode === 'category' ? 'set_category' : 'set_project', bulkValue())"
+          >
+            {{ 'fin.entries.apply' | translate }}
+          </button>
+        } @else {
+          <button
+            type="button"
+            appV2Button
+            size="sm"
+            [disabled]="bulkBusy()"
+            (click)="bulk('verify')"
+          >
+            <app-fin-icon name="check" [size]="15" />{{ 'fin.entries.markVerified' | translate }}
+          </button>
+          <button type="button" appV2Button size="sm" (click)="bulkMode.set('category')">
+            <app-fin-icon name="tag" [size]="15" />{{ 'fin.entries.setCategory' | translate }}
+          </button>
+          <button type="button" appV2Button size="sm" (click)="bulkMode.set('project')">
+            <app-fin-icon name="folder" [size]="15" />{{ 'fin.entries.setProject' | translate }}
+          </button>
+        }
+        <button type="button" appV2Button size="sm" (click)="clearSelection()">
+          {{ 'fin.common.clear' | translate }}
+        </button>
+      </div>
+    }
+
+    @if (items().length === 0) {
+      <app-v2-state-panel
+        tone="empty"
+        icon="search"
+        [title]="'fin.entries.emptyTitle' | translate"
+        [hint]="'fin.entries.emptyHint' | translate"
+      >
+        <button type="button" appV2Button (click)="clearFilters()">
+          {{ 'fin.entries.clearFilters' | translate }}
+        </button>
+        <button type="button" appV2Button variant="primary" (click)="launcher.openAdd()">
+          {{ 'fin.common.addEntry' | translate }}
+        </button>
+      </app-v2-state-panel>
+    } @else {
+      <section class="card table-card">
+        <table>
+          <thead>
+            <tr>
+              @if (session.isManager()) {
+                <th scope="col" class="c-check">
+                  <input
+                    type="checkbox"
+                    [checked]="allSelected()"
+                    [attr.aria-label]="'fin.entries.selectAll' | translate"
+                    (change)="toggleAll()"
+                  />
+                </th>
+              }
+              <th scope="col">{{ 'fin.col.date' | translate }}</th>
+              <th scope="col">{{ 'fin.col.type' | translate }}</th>
+              <th scope="col" class="c-amt">{{ 'fin.col.amount' | translate }}</th>
+              <th scope="col">{{ 'fin.col.flow' | translate }}</th>
+              <th scope="col">{{ 'fin.col.category' | translate }}</th>
+              <th scope="col">{{ 'fin.col.person' | translate }}</th>
+              <th scope="col">{{ 'fin.col.project' | translate }}</th>
+              <th scope="col">{{ 'fin.col.forPeriod' | translate }}</th>
+              <th scope="col">{{ 'fin.col.status' | translate }}</th>
+              <th scope="col" class="c-receipt">{{ 'fin.col.receipt' | translate }}</th>
+              <th scope="col">{{ 'fin.col.createdBy' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of items(); track e.id) {
+              <tr [class.is-deleted]="!!e.deletedAt" [class.is-selected]="selected().has(e.id)">
+                @if (session.isManager()) {
+                  <td class="c-check">
+                    <input
+                      type="checkbox"
+                      [checked]="selected().has(e.id)"
+                      [disabled]="!!e.deletedAt || e.monthClosed"
+                      [attr.aria-label]="
+                        'fin.entries.selectRow' | translate: { date: text.day(e.occurredOn) }
+                      "
+                      (change)="toggle(e.id)"
+                    />
+                  </td>
+                }
+                <td class="c-date">
+                  <button type="button" class="row-btn" (click)="launcher.openDrawer(e.id)">
+                    {{ text.day(e.occurredOn) }}
+                  </button>
+                  <small>{{ text.time(e.createdAt) }}</small>
+                </td>
+                <td><app-fin-type-tag [type]="e.type" /></td>
+                <td class="c-amt">
+                  <span [class]="amountClass(e)">{{ text.entryAmount(e) }}</span>
+                </td>
+                <td class="c-flow"><app-fin-flow-line [entry]="e" [showPerson]="false" /></td>
+                <td>{{ categoryName(e) || '—' }}</td>
+                <td class="c-text">{{ e.person?.name ?? e.counterparty ?? '—' }}</td>
+                <td class="c-text">{{ e.project?.name ?? '—' }}</td>
+                <td>{{ e.forPeriod ? text.monthShort(e.forPeriod) : '—' }}</td>
+                <td>
+                  <app-fin-status-badge [status]="e.deletedAt ? 'deleted' : e.status" />
+                  @if (e.monthClosed) {
+                    <app-fin-icon
+                      class="lock"
+                      name="lock"
+                      [size]="14"
+                      [attr.title]="'fin.common.monthLocked' | translate"
+                    />
+                  }
+                </td>
+                <td class="c-receipt">
+                  @if (e.filesCount) {
+                    <app-fin-icon
+                      name="receipt"
+                      [size]="16"
+                      [attr.title]="'fin.common.receiptAttached' | translate"
+                    />
+                  } @else {
+                    <span class="muted" [attr.title]="'fin.common.noReceipt' | translate">—</span>
+                  }
+                </td>
+                <td class="c-text">{{ e.createdBy?.name ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+      @if (more().cursor) {
+        <button
+          type="button"
+          appV2Button
+          class="more"
+          [disabled]="loadingMore()"
+          (click)="showMore()"
+        >
+          {{ 'fin.entries.showMore' | translate }}
+        </button>
+      }
+    }
+  }
+}
