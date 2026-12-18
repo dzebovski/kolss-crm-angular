@@ -1,7 +1,6 @@
 // Request / response types of the Finance Admin screens (F8): bank import, categories, people,
-// month close. The API handlers for these routes don't exist yet (brief §4 paths); keep the
-// types minimal and align them with `internal/crmapi/fin_*.go` once the backend lands.
-// TODO(finance): re-check every shape here against the admin / import handlers.
+// month close. Wire shapes follow `internal/crmapi/fin_import.go` / `fin_admin.go` (API 2.49.0);
+// the service maps the import answers onto the flatter UI types below.
 
 import type {
   FinCategoryKind,
@@ -51,6 +50,22 @@ export interface FinImportPreview {
   readonly lines: readonly FinImportLine[];
 }
 
+/** Raw `POST /v1/finance/imports/preview` answer. */
+export interface FinImportPreviewWire {
+  readonly fileId: string;
+  readonly accountId: string;
+  readonly statement: {
+    readonly balance: number | null;
+    readonly date: string | null;
+    readonly periodFrom: string | null;
+    readonly periodTo: string | null;
+  };
+  readonly lines: readonly (Omit<FinImportLine, 'id' | 'match'> & {
+    readonly lineId: string;
+    readonly matchEntryId: string | null;
+  })[];
+}
+
 export interface FinImportRequest {
   readonly fileId: string;
   readonly accountId: string;
@@ -75,6 +90,9 @@ export interface FinImport {
   readonly importedBy: FinNamedRef | null;
   readonly importedAt: string;
   readonly undoneAt: string | null;
+  readonly accountName?: string;
+  /** Only the latest import that is not undone can be undone (409 `fin_import_not_latest`). */
+  readonly isLatest?: boolean;
 }
 
 // ---- Categories & people ---------------------------------------------------------------------

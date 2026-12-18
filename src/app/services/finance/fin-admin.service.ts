@@ -8,6 +8,7 @@ import type {
   FinImport,
   FinImportPreview,
   FinImportPreviewRequest,
+  FinImportPreviewWire,
   FinImportRequest,
   FinListBody,
   FinPersonInput,
@@ -15,7 +16,7 @@ import type {
 import type { FinCategory, FinMonthClose, FinPerson } from './finance.types';
 
 /**
- * Finance Admin (F8, manager+): bank import, categories, people, month close. Brief §4 paths;
+ * Finance Admin (F8, manager+): bank import, categories, people, month close (API 2.49.0);
  * every write goes through `FinanceHttp.send` (Idempotency-Key, `changes` tick).
  */
 @Service()
@@ -26,22 +27,42 @@ export class FinAdminService {
 
   // ---- Bank import ----
 
-  preview(body: FinImportPreviewRequest): Promise<FinImportPreview> {
+  async preview(body: FinImportPreviewRequest): Promise<FinImportPreview> {
     // A preview changes nothing: plain POST without the `changes` tick would be nicer, but
     // `send` is the only write helper; the extra reload is harmless.
-    return this.http.send('POST', '/v1/finance/imports/preview', body);
+    const wire = await this.http.send<FinImportPreviewWire>(
+      'POST',
+      '/v1/finance/imports/preview',
+      body,
+    );
+    return {
+      fileId: wire.fileId,
+      accountId: wire.accountId,
+      periodFrom: wire.statement?.periodFrom ?? null,
+      periodTo: wire.statement?.periodTo ?? null,
+      statementBalance: wire.statement?.balance ?? null,
+      statementDate: wire.statement?.date ?? null,
+      lines: wire.lines.map(({ lineId, matchEntryId, ...line }) => ({
+        ...line,
+        id: lineId,
+        match: matchEntryId,
+      })),
+    };
   }
 
-  commitImport(body: FinImportRequest): Promise<FinImport> {
-    return this.http.send('POST', '/v1/finance/imports', body);
+  async commitImport(body: FinImportRequest): Promise<FinImport> {
+    return (
+      await this.http.send<{ readonly import: FinImport }>('POST', '/v1/finance/imports', body)
+    ).import;
   }
 
   async imports(): Promise<readonly FinImport[]> {
     return finListItems(await this.http.get<FinListBody<FinImport>>('/v1/finance/imports'));
   }
 
-  undoImport(id: string): Promise<FinImport> {
-    return this.http.send('POST', `/v1/finance/imports/${encodeURIComponent(id)}/undo`);
+  async undoImport(id: string): Promise<FinImport> {
+    const path = `/v1/finance/imports/${encodeURIComponent(id)}/undo`;
+    return (await this.http.send<{ readonly import: FinImport }>('POST', path)).import;
   }
 
   // ---- Categories ----
@@ -81,8 +102,11 @@ export class FinAdminService {
   }
 
   /** `month` is `YYYY-MM`. */
-  closeMonth(month: string): Promise<FinMonthClose> {
-    return this.http.send('POST', `/v1/finance/month-closes/${encodeURIComponent(month)}/close`);
+  /** `force` (owner only) closes despite open issues; else 409 `fin_validation` lists them. */
+  closeMonth(month: string, force = false): Promise<FinMonthClose> {
+    return this.http.send('POST', `/v1/finance/month-closes/${encodeURIComponent(month)}/close`, {
+      force,
+    });
   }
 
   reopenMonth(month: string): Promise<FinMonthClose> {

@@ -108,8 +108,10 @@ export class FinMonthClosePage {
       !!overview?.balances.some((b) => b.kind === 'bank' && !!b.mismatchPln);
     return this.months().map((month, i) => {
       const t = totals[i]?.totals;
-      const issue = issues.get(month) ?? { toVerify: 0, needsCategory: 0 };
-      const mismatch = month === current && mismatchNow;
+      // Server month state wins (counts, mismatch, closed); entries are the fallback.
+      const state = closures.find((x) => x.month === month);
+      const issue = state ?? issues.get(month) ?? { toVerify: 0, needsCategory: 0 };
+      const mismatch = state ? !!state.mismatchPln : month === current && mismatchNow;
       const c = closing.get(month);
       return {
         month,
@@ -121,8 +123,8 @@ export class FinMonthClosePage {
         needsCategory: issue.needsCategory,
         mismatch,
         issues: issue.toVerify + issue.needsCategory + (mismatch ? 1 : 0),
-        closed: closedMonths.includes(month),
-        closure: closures.find((x) => x.month === month && x.closedAt && !x.reopenedAt) ?? null,
+        closed: state ? state.isClosed : closedMonths.includes(month),
+        closure: state?.isClosed ? state : null,
       };
     });
   });
@@ -136,12 +138,12 @@ export class FinMonthClosePage {
     return this.text.month(month);
   }
 
-  protected async close(row: MonthRow): Promise<void> {
+  protected async close(row: MonthRow, force = false): Promise<void> {
     if (this.busyMonth()) return;
     this.busyMonth.set(row.month);
     this.error.set('');
     try {
-      await this.admin.closeMonth(row.month);
+      await this.admin.closeMonth(row.month, force && this.session.isOwner());
       const name = this.monthName(row.month);
       this.toast.show(this.text.t('fin.admin.month.closedToast', { month: name }), () => {
         void this.reopen(row);

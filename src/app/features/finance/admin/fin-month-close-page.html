@@ -96,7 +96,7 @@
                         | translate
                           : {
                               date: text.day(row.closure!.closedAt!),
-                              name: row.closure!.closedByName || '—',
+                              name: row.closure!.closedBy?.name || '—',
                             }
                     }}
                   } @else {
@@ -160,7 +160,7 @@
                   size="sm"
                   [title]="'fin.admin.month.ownerOverride' | translate"
                   [disabled]="busyMonth() !== null"
-                  (click)="close(row)"
+                  (click)="close(row, true)"
                 >
                   <app-fin-icon name="lock" [size]="14" />
                   {{ 'fin.admin.month.closeAnyway' | translate }}

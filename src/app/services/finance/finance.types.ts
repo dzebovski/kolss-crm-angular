@@ -407,13 +407,20 @@ export interface FinSettings {
   readonly eurRate: number;
 }
 
+/** Month state from `GET /v1/finance/month-closes` and close / reopen answers. */
 export interface FinMonthClose {
   /** `YYYY-MM`. */
   readonly month: string;
+  readonly isClosed: boolean;
   readonly closedAt: string | null;
-  readonly closedByName: string | null;
+  readonly closedBy: FinNamedRef | null;
   readonly reopenedAt: string | null;
-  readonly reopenedByName: string | null;
+  readonly reopenedBy: FinNamedRef | null;
+  readonly entries: number;
+  readonly toVerify: number;
+  readonly needsCategory: number;
+  readonly mismatchPln: number | null;
+  readonly canClose: boolean;
 }
 
 /** `PUT /v1/users/{userId}/finance-access` body. */
