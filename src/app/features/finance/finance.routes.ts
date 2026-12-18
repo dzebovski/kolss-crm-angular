@@ -22,6 +22,10 @@ const FINANCE_ROUTES: Routes = [
           import('./entries/fin-entries-page').then((page) => page.FinEntriesPage),
       },
       {
+        path: 'cash',
+        loadComponent: () => import('./cash/fin-cash-page').then((page) => page.FinCashPage),
+      },
+      {
         path: 'projects',
         loadComponent: () =>
           import('./projects/fin-projects-page').then((page) => page.FinProjectsPage),

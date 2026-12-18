@@ -1,0 +1,295 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/interactive';
+
+// Cash box page: balance card next to the count / correction form, cash movements table below.
+@include fin.skeleton-keyframes;
+
+:host {
+  @include fin.page;
+}
+
+.head {
+  @include fin.page-head;
+
+  h1 {
+    @include fin.page-title;
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  color: var(--v2-muted);
+  font-size: 13px;
+  text-decoration: none;
+
+  @include interactive.states(link);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  a,
+  button {
+    gap: 6px;
+  }
+}
+
+.card {
+  @include fin.card;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.balance {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 340px;
+  padding: 20px;
+}
+
+.balance__amt {
+  @include fin.mono;
+
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.label {
+  @include fin.label;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--v2-muted);
+  font-size: 13px;
+}
+
+.count {
+  display: flex;
+  flex: 3 1 480px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+
+  h2 {
+    @include fin.card-title;
+  }
+}
+
+.count__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.count__grid {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(200px, 1.4fr);
+  gap: 16px;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input {
+  @include fin.input;
+}
+
+.amount {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input--amount {
+  padding-right: 40px;
+  font-family: var(--v2-font-mono);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.amount__cur {
+  position: absolute;
+  right: 14px;
+  color: var(--v2-muted);
+  font-family: var(--v2-font-mono);
+}
+
+.msg {
+  margin: 0;
+  color: var(--v2-muted);
+  font-size: 12px;
+}
+
+.msg--error {
+  color: var(--v2-danger);
+}
+
+.calc {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-sunk);
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.mono {
+  @include fin.mono;
+
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.diff {
+  color: var(--v2-danger);
+}
+
+.count__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.moves {
+  padding: 0;
+  overflow-x: auto;
+
+  table {
+    @include fin.table;
+    @include fin.table-compact;
+
+    width: 100%;
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+}
+
+.moves__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 16px 20px 8px;
+
+  h2 {
+    @include fin.card-title;
+  }
+}
+
+.skel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 20px 20px;
+}
+
+.skel {
+  @include fin.skeleton;
+}
+
+.empty {
+  padding: 12px 20px 24px;
+}
+
+.c-date {
+  width: 14%;
+  white-space: nowrap;
+}
+
+.c-type {
+  width: 13%;
+}
+
+.c-flow {
+  max-width: 0;
+  overflow: hidden;
+}
+
+.comment {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--v2-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c-amt {
+  width: 18%;
+  text-align: right;
+}
+
+.row-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  @include interactive.states(link);
+
+  b {
+    font-weight: 500;
+  }
+
+  small {
+    color: var(--v2-muted);
+    font-size: 12px;
+  }
+}
+
+.amt {
+  @include fin.mono;
+
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding: 12px 20px 20px;
+}

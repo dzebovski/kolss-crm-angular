@@ -357,4 +357,13 @@ export const finCoreMessagesPl: Record<FinCoreMessageKey, string> = {
   'fin.access.badge': 'Finanse · {role}',
   'fin.access.saved': 'Dostęp do finansów zapisany',
   'fin.access.error': 'Nie udało się zmienić dostępu do finansów',
+  'fin.cashPage.title': 'Kasa',
+  'fin.cashPage.balance': 'Gotówka teraz',
+  'fin.cashPage.moves': 'Ruchy gotówki',
+  'fin.cashPage.movesHint': 'Wszystkie wpisy, w których gotówka wpłynęła do kasy lub z niej wyszła',
+  'fin.cashPage.inOut': 'Wpływy {in} · Wydatki {out} · {count} wpisów',
+  'fin.cashPage.openInEntries': 'Otwórz we Wpisach',
+  'fin.cashPage.empty': 'Brak ruchów gotówki',
+  'fin.cashPage.error': 'Nie udało się wczytać kasy',
+  'fin.overview.goTo': 'Przejdź',
 };

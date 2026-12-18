@@ -25,6 +25,8 @@ interface FinTile {
   readonly icon: FinIconName;
   readonly color: string;
   readonly tone: FinTileTone;
+  /** Where a click on the tile goes: cash → Cash box page, other accounts → filtered Entries. */
+  readonly link: { readonly route: string; readonly query: Record<string, string> | null } | null;
 }
 
 /**
@@ -102,6 +104,7 @@ export class FinOverviewPage {
         icon: 'wallet',
         color: 'var(--v2-ink-2)',
         tone: 'normal',
+        link: null,
       },
     ];
   });
@@ -122,6 +125,10 @@ export class FinOverviewPage {
           : this.text.accountLong(account) || b.name,
       icon: look.icon,
       color: look.color,
+      link:
+        b.kind === 'cash'
+          ? { route: '/finance/cash', query: null }
+          : { route: '/finance/entries', query: { accountId: b.accountId, all: '1' } },
     };
     if (b.kind === 'bank' && b.mismatchPln) {
       return {

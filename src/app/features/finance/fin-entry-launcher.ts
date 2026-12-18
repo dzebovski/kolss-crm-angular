@@ -80,9 +80,4 @@ export class FinEntryLauncher {
     });
     await firstValueFrom(ref.closed);
   }
-
-  async openCountCash(): Promise<void> {
-    const { FinCountCashDialog } = await import('./dialogs/fin-count-cash-dialog');
-    await firstValueFrom(this.dialogs.open(FinCountCashDialog).closed);
-  }
 }

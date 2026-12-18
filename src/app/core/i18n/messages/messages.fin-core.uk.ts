@@ -354,6 +354,15 @@ export const finCoreMessagesUk = {
   'fin.access.badge': 'Фінанси · {role}',
   'fin.access.saved': 'Доступ до фінансів збережено',
   'fin.access.error': 'Не вдалося змінити доступ до фінансів',
+  'fin.cashPage.title': 'Каса',
+  'fin.cashPage.balance': 'Готівка зараз',
+  'fin.cashPage.moves': 'Рухи готівки',
+  'fin.cashPage.movesHint': 'Усі записи, де готівка прийшла в касу або вийшла з неї',
+  'fin.cashPage.inOut': 'Прихід {in} · Розхід {out} · {count} записів',
+  'fin.cashPage.openInEntries': 'Відкрити в Записах',
+  'fin.cashPage.empty': 'Рухів готівки ще немає',
+  'fin.cashPage.error': 'Не вдалося завантажити касу',
+  'fin.overview.goTo': 'Перейти',
 } as const;
 
 export type FinCoreMessageKey = keyof typeof finCoreMessagesUk;

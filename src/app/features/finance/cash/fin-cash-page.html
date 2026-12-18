@@ -1,0 +1,192 @@
+<div class="head">
+  <div>
+    <a class="back" routerLink="/finance/overview">
+      <app-fin-icon name="back" [size]="14" />{{ 'fin.nav.overview' | translate }}
+    </a>
+    <h1>{{ 'fin.cashPage.title' | translate }}</h1>
+  </div>
+  <div class="actions">
+    <a
+      appV2Button
+      routerLink="/finance/entries"
+      [queryParams]="cashId() ? { accountId: cashId(), all: '1' } : null"
+    >
+      {{ 'fin.cashPage.openInEntries' | translate }}
+    </a>
+    <button type="button" appV2Button variant="primary" size="lg" (click)="launcher.openAdd()">
+      <app-fin-icon name="plus" [size]="18" />{{ 'fin.common.addEntry' | translate }}
+    </button>
+  </div>
+</div>
+
+@if (overview.error() && !cash()) {
+  <app-v2-state-panel
+    tone="error"
+    icon="alert"
+    [title]="'fin.cashPage.error' | translate"
+    [hint]="'fin.error.loadHint' | translate"
+  >
+    <button type="button" appV2Button variant="primary" (click)="retry()">
+      {{ 'fin.common.retry' | translate }}
+    </button>
+  </app-v2-state-panel>
+} @else {
+  <div class="top">
+    <section class="card balance">
+      <span class="label">
+        <app-fin-icon name="cash" [size]="16" />{{ 'fin.cashPage.balance' | translate }}
+      </span>
+      <span class="balance__amt">{{ cash() ? text.money(cash()!.balancePln, 'none') : '…' }}</span>
+      <span class="muted">{{ lastCount() || today() }}</span>
+    </section>
+
+    @if (session.isManager()) {
+      <form class="card count" (submit)="$event.preventDefault(); save()">
+        <div class="count__head">
+          <h2>{{ 'fin.cash.title' | translate }}</h2>
+          <p class="muted">{{ 'fin.cash.subtitle' | translate }}</p>
+        </div>
+        <div class="count__grid">
+          <div class="field" [attr.data-v2-invalid]="showCountedError() ? '' : null">
+            <label class="label" for="fin-cnt">{{ 'fin.cash.counted' | translate }}</label>
+            <div class="amount">
+              <input
+                #cnt
+                id="fin-cnt"
+                class="input input--amount"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0,00"
+                [value]="countedText()"
+                [attr.aria-invalid]="showCountedError()"
+                (input)="type(cnt)"
+              />
+              <span class="amount__cur">zł</span>
+            </div>
+            @if (showCountedError()) {
+              <p class="msg msg--error">{{ 'fin.cash.err.counted' | translate }}</p>
+            }
+          </div>
+
+          <div class="field" [attr.data-v2-invalid]="showReasonError() ? '' : null">
+            <label class="label" for="fin-rs">{{ 'fin.cash.reason' | translate }}</label>
+            <input
+              #rs
+              id="fin-rs"
+              class="input"
+              maxlength="1000"
+              [value]="reason()"
+              [attr.aria-invalid]="showReasonError()"
+              (input)="reason.set(rs.value)"
+            />
+            <p class="msg" [class.msg--error]="showReasonError()">
+              {{
+                (showReasonError() ? 'fin.entry.err.reason_required' : 'fin.cash.reasonHint')
+                  | translate
+              }}
+            </p>
+          </div>
+        </div>
+
+        <div class="calc">
+          <div>
+            <span class="label">{{ 'fin.cash.computed' | translate }}</span>
+            <span class="mono">{{ cash() ? text.money(cash()!.balancePln, 'none') : '…' }}</span>
+          </div>
+          <div>
+            <span class="label">{{ 'fin.cash.countedShort' | translate }}</span>
+            <span class="mono">{{
+              counted() === null ? '—' : text.money(counted()!, 'none')
+            }}</span>
+          </div>
+          <div>
+            <span class="label">{{ 'fin.cash.difference' | translate }}</span>
+            <span class="mono" [class.diff]="diff() !== 0">{{ text.money(diff()) }}</span>
+          </div>
+        </div>
+
+        <div class="count__foot">
+          <p class="msg" [class.msg--error]="!!error()" aria-live="polite">
+            {{ error() ?? hint() }}
+          </p>
+          <div class="actions">
+            @if (countedText() || reason()) {
+              <button type="button" appV2Button (click)="reset()">
+                {{ 'fin.cash.cancel' | translate }}
+              </button>
+            }
+            <button type="submit" appV2Button variant="primary" [disabled]="saving() || !cash()">
+              {{ 'fin.cash.save' | translate }}
+            </button>
+          </div>
+        </div>
+      </form>
+    }
+  </div>
+
+  <section class="card moves">
+    <div class="moves__head">
+      <div>
+        <h2>{{ 'fin.cashPage.moves' | translate }}</h2>
+        <p class="muted">{{ 'fin.cashPage.movesHint' | translate }}</p>
+      </div>
+      <span class="muted">{{ totalsLine() }}</span>
+    </div>
+
+    @if (firstPage.isLoading() && !items().length) {
+      <div class="skel-list" aria-busy="true">
+        @for (w of [70, 90, 80, 85, 60]; track $index) {
+          <span class="skel" [style.width.%]="w"></span>
+        }
+      </div>
+    } @else if (!items().length) {
+      <p class="empty muted">{{ 'fin.cashPage.empty' | translate }}</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" class="c-date">{{ 'fin.col.date' | translate }}</th>
+            <th scope="col" class="c-type">{{ 'fin.col.type' | translate }}</th>
+            <th scope="col">{{ 'fin.col.flow' | translate }}</th>
+            <th scope="col" class="c-amt">{{ 'fin.col.amount' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of items(); track e.id) {
+            <tr (click)="launcher.openDrawer(e.id)">
+              <td class="c-date">
+                <button
+                  type="button"
+                  class="row-btn"
+                  (click)="$event.stopPropagation(); launcher.openDrawer(e.id)"
+                >
+                  <b>{{ text.day(e.occurredOn) }}</b>
+                  <small>{{ e.occurredOn.slice(0, 4) }}</small>
+                </button>
+              </td>
+              <td><app-fin-type-tag [type]="e.type" /></td>
+              <td class="c-flow">
+                <app-fin-flow-line [entry]="e" />
+                @if (e.comment) {
+                  <small class="comment">{{ e.comment }}</small>
+                }
+              </td>
+              <td class="c-amt">
+                <span class="amt" [class.amt--in]="cashAmount(e) > 0">{{
+                  text.money(cashAmount(e), 'always')
+                }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (hasMore()) {
+        <div class="more">
+          <button type="button" appV2Button [disabled]="loadingMore()" (click)="showMore()">
+            {{ 'fin.entries.showMore' | translate }}
+          </button>
+        </div>
+      }
+    }
+  </section>
+}

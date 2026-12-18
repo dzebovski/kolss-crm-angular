@@ -5,9 +5,9 @@
     <h1>{{ 'fin.overview.title' | translate }}</h1>
     <div class="actions">
       @if (session.isManager()) {
-        <button type="button" appV2Button (click)="launcher.openCountCash()">
+        <a appV2Button routerLink="/finance/cash">
           <app-fin-icon name="cash" [size]="16" />{{ 'fin.common.countCash' | translate }}
-        </button>
+        </a>
         <a appV2Button routerLink="/finance/admin/import">
           <app-fin-icon name="upload" [size]="16" />{{ 'fin.common.importStatement' | translate }}
         </a>
@@ -17,9 +17,19 @@
       </button>
     </div>
   </div>
-  @if (data()) {
-    <p class="updated">{{ lastUpdated() }}</p>
-  }
+  <div class="sub">
+    @if (data()) {
+      <p class="updated">{{ lastUpdated() }}</p>
+    }
+    <nav class="quick" [attr.aria-label]="'fin.overview.goTo' | translate">
+      <a appV2Button size="sm" routerLink="/finance/entries">
+        <app-fin-icon name="doc" [size]="14" />{{ 'fin.overview.allEntries' | translate }}
+      </a>
+      <a appV2Button size="sm" routerLink="/finance/projects">
+        <app-fin-icon name="folder" [size]="14" />{{ 'fin.nav.projects' | translate }}
+      </a>
+    </nav>
+  </div>
 
   @if (overview.error() && !data()) {
     <app-v2-state-panel
@@ -92,14 +102,28 @@
 
     <div class="tiles">
       @for (tile of tiles(); track tile.id) {
-        <app-fin-balance-tile
-          [label]="tile.label"
-          [amount]="tile.amount"
-          [caption]="tile.caption"
-          [icon]="tile.icon"
-          [iconColor]="tile.color"
-          [tone]="tile.tone"
-        />
+        @if (tile.link; as link) {
+          <a class="tile-link" [routerLink]="link.route" [queryParams]="link.query">
+            <app-fin-balance-tile
+              [label]="tile.label"
+              [amount]="tile.amount"
+              [caption]="tile.caption"
+              [icon]="tile.icon"
+              [iconColor]="tile.color"
+              [tone]="tile.tone"
+              [linked]="true"
+            />
+          </a>
+        } @else {
+          <app-fin-balance-tile
+            [label]="tile.label"
+            [amount]="tile.amount"
+            [caption]="tile.caption"
+            [icon]="tile.icon"
+            [iconColor]="tile.color"
+            [tone]="tile.tone"
+          />
+        }
       }
     </div>
 

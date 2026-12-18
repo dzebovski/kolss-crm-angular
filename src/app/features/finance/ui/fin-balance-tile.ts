@@ -9,13 +9,16 @@ export type FinTileTone = 'normal' | 'muted' | 'warning';
 @Component({
   selector: 'app-fin-balance-tile',
   imports: [FinIcon],
-  host: { '[attr.data-tone]': 'tone()' },
+  host: { '[attr.data-tone]': 'tone()', '[class.is-linked]': 'linked()' },
   template: `
     <div class="head">
       @if (icon(); as name) {
         <app-fin-icon [name]="name" [size]="18" [style.color]="iconColor()" />
       }
-      {{ label() }}
+      <span class="label">{{ label() }}</span>
+      @if (linked()) {
+        <app-fin-icon class="go" name="arrow" [size]="14" />
+      }
     </div>
     <div class="amount">{{ amount() }}</div>
     <div class="caption">
@@ -40,6 +43,30 @@ export type FinTileTone = 'normal' | 'muted' | 'warning';
 
     :host([data-tone='muted']) {
       background: #fafaf8;
+    }
+
+    :host(.is-linked) {
+      cursor: pointer;
+      transition: border-color 120ms ease;
+    }
+
+    :host(.is-linked:hover) {
+      border-color: var(--v2-ink-3, #b9b6ae);
+    }
+
+    .label {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .go {
+      color: var(--v2-muted);
+      transition: transform 120ms ease;
+    }
+
+    :host(.is-linked:hover) .go {
+      color: var(--v2-ink);
+      transform: translateX(2px);
     }
 
     :host([data-tone='warning']) {
@@ -91,4 +118,6 @@ export class FinBalanceTile {
   readonly icon = input<FinIconName | null>(null);
   readonly iconColor = input('var(--v2-ink-2)');
   readonly tone = input<FinTileTone>('normal');
+  /** Rendered inside a link: hover border and an arrow after the label. */
+  readonly linked = input(false);
 }

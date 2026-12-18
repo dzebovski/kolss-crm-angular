@@ -359,4 +359,13 @@ export const finCoreMessagesEn: Record<FinCoreMessageKey, string> = {
   'fin.access.badge': 'Finance · {role}',
   'fin.access.saved': 'Finance access saved',
   'fin.access.error': 'Couldn’t change Finance access',
+  'fin.cashPage.title': 'Cash box',
+  'fin.cashPage.balance': 'Cash now',
+  'fin.cashPage.moves': 'Cash movements',
+  'fin.cashPage.movesHint': 'Every entry where cash came into or left the cash box',
+  'fin.cashPage.inOut': 'In {in} · Out {out} · {count} entries',
+  'fin.cashPage.openInEntries': 'Open in Entries',
+  'fin.cashPage.empty': 'No cash movements yet',
+  'fin.cashPage.error': 'Could not load the cash box',
+  'fin.overview.goTo': 'Go to',
 };
