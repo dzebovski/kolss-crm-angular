@@ -1,0 +1,232 @@
+<header class="top">
+  <div class="top__row">
+    @if (entry(); as e) {
+      <app-fin-type-tag [type]="e.type" />
+      <app-fin-status-badge [status]="e.deletedAt ? 'deleted' : e.status" />
+      @if (e.monthClosed) {
+        <app-fin-icon
+          class="lock"
+          name="lock"
+          [size]="14"
+          [attr.title]="'fin.common.monthLocked' | translate"
+        />
+      }
+    }
+    <span class="grow"></span>
+    <button
+      type="button"
+      class="icon-btn"
+      [attr.aria-label]="'fin.drawer.close' | translate"
+      (click)="close()"
+    >
+      <app-fin-icon name="close" [size]="18" />
+    </button>
+  </div>
+  @if (entry(); as e) {
+    <div class="amount" [class.amount--move]="e.type === 'transfer'">{{ text.entryAmount(e) }}</div>
+    <app-fin-flow-line [entry]="e" size="md" />
+    @if (e.currency === 'EUR') {
+      <span class="sub">{{ text.eurLine(e.amount, e.amountPln, e.rate) }}</span>
+    }
+  }
+</header>
+
+@if (detail.error() && !d()) {
+  <div class="state" role="alert">
+    <p>{{ 'fin.drawer.loadError' | translate }}</p>
+    <button type="button" appV2Button (click)="detail.reload()">
+      {{ 'fin.common.retry' | translate }}
+    </button>
+  </div>
+} @else if (!d()) {
+  <div class="state" aria-busy="true">
+    @for (w of [60, 80, 70, 90, 50]; track $index) {
+      <span class="skel" [style.width.%]="w"></span>
+    }
+  </div>
+} @else {
+  @let e = entry()!;
+  @if (e.deletedAt) {
+    <p class="banner">{{ 'fin.drawer.deletedBanner' | translate }}</p>
+  }
+  <div class="tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === 'details'"
+      (click)="tab.set('details')"
+    >
+      {{ 'fin.drawer.details' | translate }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === 'history'"
+      (click)="tab.set('history')"
+    >
+      {{ 'fin.drawer.history' | translate: { n: history().length } }}
+    </button>
+  </div>
+
+  <div class="body" role="tabpanel">
+    @if (tab() === 'details') {
+      <dl class="rows">
+        @if (e.type === 'income') {
+          <dt>{{ 'fin.drawer.from' | translate }}</dt>
+          <dd>{{ 'fin.account.client' | translate }}</dd>
+        } @else if (from()) {
+          <dt>{{ 'fin.drawer.from' | translate }}</dt>
+          <dd><app-fin-source-chip [account]="from()" /></dd>
+        }
+        @if (to()) {
+          <dt>{{ 'fin.drawer.to' | translate }}</dt>
+          <dd><app-fin-source-chip [account]="to()" /></dd>
+        }
+        @if (paidBy(); as name) {
+          <dt>{{ 'fin.drawer.paidBy' | translate }}</dt>
+          <dd>{{ name }}</dd>
+        }
+        @if (e.type === 'expense') {
+          <dt>{{ 'fin.field.category' | translate }}</dt>
+          <dd><app-fin-category-tag [category]="category()" /></dd>
+        }
+        @if (person(); as name) {
+          <dt>{{ 'fin.field.person' | translate }}</dt>
+          <dd>{{ name }}</dd>
+        }
+        @if (e.type === 'expense' || e.type === 'income') {
+          <dt>{{ 'fin.field.project' | translate }}</dt>
+          <dd [class.muted]="!e.project">
+            {{ e.project?.name ?? ('fin.common.notSet' | translate) }}
+            @if (e.projectLine?.name; as line) {
+              · {{ line }}
+            }
+          </dd>
+        }
+        @if (e.forPeriod) {
+          <dt>{{ 'fin.field.forPeriod' | translate }}</dt>
+          <dd>{{ text.month(e.forPeriod) }}</dd>
+        }
+        <dt>{{ 'fin.drawer.date' | translate }}</dt>
+        <dd>{{ text.date(e.occurredOn) }}</dd>
+        @if (e.currency === 'EUR') {
+          <dt>{{ 'fin.drawer.amountEur' | translate }}</dt>
+          <dd class="mono">{{ text.eurLine(e.amount, e.amountPln, e.rate) }}</dd>
+        }
+        <dt>{{ 'fin.drawer.comment' | translate }}</dt>
+        <dd [class.muted]="!e.comment">{{ e.comment || ('fin.common.notSet' | translate) }}</dd>
+        @if (e.source !== 'manual') {
+          <dt>{{ 'fin.drawer.source' | translate }}</dt>
+          <dd>
+            {{ source() }}
+            @if (e.counterparty) {
+              · {{ e.counterparty }}
+            }
+          </dd>
+        }
+        <dt>{{ 'fin.drawer.created' | translate }}</dt>
+        <dd>{{ e.createdBy?.name ?? '—' }} · {{ text.dateTime(e.createdAt) }}</dd>
+        <dt>{{ 'fin.drawer.receipt' | translate }}</dt>
+        <dd class="files">
+          @for (f of d()!.files; track f.id) {
+            <div class="file">
+              <app-fin-icon
+                [name]="f.mimeType === 'application/pdf' ? 'doc' : 'receipt'"
+                [size]="18"
+              />
+              <span class="file__text">
+                <span class="file__name">{{ f.fileName }}</span>
+                <span class="file__meta">{{ fileMeta(f) }}</span>
+              </span>
+              <button type="button" appV2Button size="sm" (click)="open(f)">
+                {{ 'fin.common.open' | translate }}
+              </button>
+            </div>
+          } @empty {
+            <span class="muted">{{ 'fin.drawer.noReceipt' | translate }}</span>
+          }
+          @if (perms()?.canAttach) {
+            <label appV2Button size="sm" class="attach" [class.is-busy]="uploading() !== null">
+              <app-fin-icon name="camera" [size]="15" />
+              @if (uploading() !== null) {
+                {{ 'fin.drawer.uploading' | translate: { n: uploading() ?? 0 } }}
+              } @else {
+                {{ 'fin.drawer.attach' | translate }}
+              }
+              <input
+                #file
+                type="file"
+                class="file-input"
+                accept="image/*,application/pdf"
+                [disabled]="uploading() !== null"
+                (change)="attach(file)"
+              />
+            </label>
+          }
+        </dd>
+      </dl>
+    } @else {
+      <ol class="history">
+        @for (h of history(); track h.id) {
+          <li>
+            <span class="avatar" aria-hidden="true">{{ initials(h.by?.name) || '·' }}</span>
+            <div class="history__body">
+              <span
+                ><b>{{ h.by?.name ?? ('fin.history.someone' | translate) }}</b>
+                {{ actionText(h) }}</span
+              >
+              @for (c of changes(h); track c.field) {
+                <span class="change">
+                  <span class="change__field">{{ fieldLabel(c) }}</span>
+                  <span class="change__old">{{ value(c, c.before) }}</span>
+                  <app-fin-icon name="arrow" [size]="12" />
+                  <span>{{ value(c, c.after) }}</span>
+                </span>
+              }
+              <span class="history__at">{{ text.fullDateTime(h.at) }}</span>
+            </div>
+          </li>
+        }
+      </ol>
+    }
+  </div>
+
+  @if (!e.deletedAt) {
+    <footer class="foot">
+      @if (confirmDelete()) {
+        <span class="foot__confirm">{{ 'fin.drawer.deleteConfirm' | translate }}</span>
+        <button type="button" appV2Button (click)="confirmDelete.set(false)">
+          {{ 'fin.drawer.keep' | translate }}
+        </button>
+        <button type="button" appV2Button variant="danger" [disabled]="busy()" (click)="remove()">
+          {{ 'fin.drawer.deleteEntry' | translate }}
+        </button>
+      } @else if (perms()?.canEdit || perms()?.canDelete || canVerify()) {
+        @if (perms()?.canDelete) {
+          <button type="button" class="del" (click)="confirmDelete.set(true)">
+            <app-fin-icon name="trash" [size]="16" />{{ 'fin.common.delete' | translate }}
+          </button>
+        }
+        <span class="grow"></span>
+        @if (perms()?.canEdit) {
+          <button type="button" appV2Button (click)="edit()">
+            <app-fin-icon name="pencil" [size]="15" />{{ 'fin.common.edit' | translate }}
+          </button>
+        }
+        @if (canVerify()) {
+          <button
+            type="button"
+            appV2Button
+            variant="primary"
+            [disabled]="busy()"
+            (click)="verify()"
+          >
+            <app-fin-icon name="check" [size]="15" />{{ 'fin.entries.markVerified' | translate }}
+          </button>
+        }
+      } @else {
+        <span class="foot__note">{{ 'fin.drawer.basicNote' | translate }}</span>
+      }
+    </footer>
+  }
+}
