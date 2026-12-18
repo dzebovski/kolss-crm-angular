@@ -107,6 +107,13 @@ export const finCoreMessagesUk = {
   'fin.overview.emptyHint':
     'Імпортуйте першу виписку або додайте запис. Баланси, власники та звіти заповнюються із записів.',
   'fin.overview.errorTitle': 'Не вдалося завантажити баланси',
+  'fin.overview.capStatement': 'Виписка {date} · імпорт {at}',
+  'fin.overview.capImported': 'Імпорт {at}',
+  'fin.overview.capLastEntry': 'Останній запис {at}',
+  'fin.overview.capCounted': 'перераховано {date}',
+  'fin.overview.capNothing': 'Записів ще немає',
+  'fin.overview.creditUsed': 'Використано кредиту',
+  'fin.overview.attention': 'Потребує уваги',
   'fin.col.date': 'Дата',
   'fin.col.type': 'Тип',
   'fin.col.flow': 'Звідки → куди',

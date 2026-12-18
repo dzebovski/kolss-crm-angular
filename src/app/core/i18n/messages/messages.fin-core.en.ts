@@ -109,6 +109,13 @@ export const finCoreMessagesEn: Record<FinCoreMessageKey, string> = {
   'fin.overview.emptyHint':
     'Import the first bank statement or add an entry. Balances, owners and reports fill in from entries.',
   'fin.overview.errorTitle': 'Couldn’t load balances',
+  'fin.overview.capStatement': 'Statement {date} · imported {at}',
+  'fin.overview.capImported': 'Imported {at}',
+  'fin.overview.capLastEntry': 'Last entry {at}',
+  'fin.overview.capCounted': 'counted {date}',
+  'fin.overview.capNothing': 'No entries yet',
+  'fin.overview.creditUsed': 'Credit used',
+  'fin.overview.attention': 'Needs attention',
   'fin.col.date': 'Date',
   'fin.col.type': 'Type',
   'fin.col.flow': 'From → to',

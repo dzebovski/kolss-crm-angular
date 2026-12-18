@@ -1,0 +1,206 @@
+@if (mobile()) {
+  <app-fin-mobile-home />
+} @else {
+  <div class="head">
+    <h1>{{ 'fin.overview.title' | translate }}</h1>
+    <div class="actions">
+      @if (session.isManager()) {
+        <button type="button" appV2Button (click)="launcher.openCountCash()">
+          <app-fin-icon name="cash" [size]="16" />{{ 'fin.common.countCash' | translate }}
+        </button>
+        <a appV2Button routerLink="/finance/admin/import">
+          <app-fin-icon name="upload" [size]="16" />{{ 'fin.common.importStatement' | translate }}
+        </a>
+      }
+      <button type="button" appV2Button variant="primary" size="lg" (click)="launcher.openAdd()">
+        <app-fin-icon name="plus" [size]="18" />{{ 'fin.common.addEntry' | translate }}
+      </button>
+    </div>
+  </div>
+  @if (data()) {
+    <p class="updated">{{ lastUpdated() }}</p>
+  }
+
+  @if (overview.error() && !data()) {
+    <app-v2-state-panel
+      tone="error"
+      icon="alert"
+      [title]="'fin.overview.errorTitle' | translate"
+      [hint]="'fin.error.loadHint' | translate"
+    >
+      <button type="button" appV2Button variant="primary" (click)="retry()">
+        {{ 'fin.common.retry' | translate }}
+      </button>
+    </app-v2-state-panel>
+  } @else if (!data()) {
+    <div class="tiles" aria-busy="true">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <section class="card skel-card">
+          <span class="skel" style="width: 40%"></span>
+          <span class="skel skel--big" style="width: 70%"></span>
+          <span class="skel" style="width: 85%"></span>
+        </section>
+      }
+    </div>
+    <section class="card skel-card">
+      @for (w of [60, 90, 80, 85, 70]; track $index) {
+        <span class="skel" [style.width.%]="w"></span>
+      }
+    </section>
+  } @else if (empty()) {
+    <app-v2-state-panel
+      tone="empty"
+      icon="folder"
+      [title]="'fin.overview.emptyTitle' | translate"
+      [hint]="'fin.overview.emptyHint' | translate"
+    >
+      @if (session.isManager()) {
+        <a appV2Button routerLink="/finance/admin/import">
+          {{ 'fin.common.importStatement' | translate }}
+        </a>
+      }
+      <button type="button" appV2Button variant="primary" (click)="launcher.openAdd()">
+        {{ 'fin.common.addEntry' | translate }}
+      </button>
+    </app-v2-state-panel>
+  } @else {
+    @if (mismatch(); as bank) {
+      <div class="alert" role="alert">
+        <app-fin-icon name="alert" [size]="18" />
+        <span class="alert__text">
+          <b>{{
+            'fin.overview.mismatchTitle'
+              | translate: { diff: text.money(bank.mismatchPln ?? 0, 'none') }
+          }}</b>
+          {{
+            'fin.overview.mismatchText'
+              | translate
+                : {
+                    computed: text.money(bank.balancePln, 'none'),
+                    date: bank.statementDate ? text.day(bank.statementDate) : '—',
+                    statement: text.money(bank.statementBalance ?? 0, 'none'),
+                  }
+          }}
+        </span>
+        @if (session.isManager()) {
+          <a appV2Button size="sm" routerLink="/finance/admin/import">
+            {{ 'fin.overview.compare' | translate }}
+          </a>
+        }
+      </div>
+    }
+
+    <div class="tiles">
+      @for (tile of tiles(); track tile.id) {
+        <app-fin-balance-tile
+          [label]="tile.label"
+          [amount]="tile.amount"
+          [caption]="tile.caption"
+          [icon]="tile.icon"
+          [iconColor]="tile.color"
+          [tone]="tile.tone"
+        />
+      }
+    </div>
+
+    <div class="row">
+      @if (data(); as d) {
+        <section class="card month">
+          <div class="card-head">
+            <h2>{{ 'fin.overview.thisMonth' | translate }}</h2>
+            <span class="muted">{{ monthLabel() }}</span>
+          </div>
+          <div class="line">
+            <span class="line__label">
+              <span>{{ 'fin.overview.in' | translate }}</span>
+              <small>{{ 'fin.overview.inHint' | translate }}</small>
+            </span>
+            <span class="line__amt">{{ text.money(d.month.inPln, 'always') }}</span>
+          </div>
+          <div class="line">
+            <span class="line__label">
+              <span>{{ 'fin.overview.out' | translate }}</span>
+              <small>{{ 'fin.overview.outHint' | translate }}</small>
+            </span>
+            <span class="line__amt">{{ text.money(-d.month.outPln, 'always') }}</span>
+          </div>
+          <div class="line line--last">
+            <span class="line__label">
+              <span>{{ 'fin.overview.net' | translate }}</span>
+              <small>{{ 'fin.overview.netHint' | translate }}</small>
+            </span>
+            <span class="line__amt">{{ text.money(d.month.netPln, 'always') }}</span>
+          </div>
+          @if (d.attention.needsCategory || d.attention.toVerify) {
+            <div class="attention">
+              <span class="muted">{{ 'fin.overview.attention' | translate }}</span>
+              @if (d.attention.needsCategory) {
+                <a
+                  class="pill"
+                  [routerLink]="
+                    session.isManager() ? '/finance/admin/categorise' : '/finance/entries'
+                  "
+                  [queryParams]="session.isManager() ? null : { status: 'needs_category' }"
+                >
+                  {{ 'fin.status.needs_category' | translate }} · {{ d.attention.needsCategory }}
+                </a>
+              }
+              @if (d.attention.toVerify) {
+                <a
+                  class="pill"
+                  routerLink="/finance/entries"
+                  [queryParams]="{ status: 'to_verify' }"
+                >
+                  {{ 'fin.status.to_verify' | translate }} · {{ d.attention.toVerify }}
+                </a>
+              }
+            </div>
+          }
+          <a class="link" routerLink="/finance/entries">{{
+            'fin.overview.openEntries' | translate
+          }}</a>
+        </section>
+
+        <section class="card recent">
+          <div class="card-head card-head--pad">
+            <h2>{{ 'fin.overview.recent' | translate }}</h2>
+            <a class="link" routerLink="/finance/entries">{{
+              'fin.overview.allEntries' | translate
+            }}</a>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" class="c-date">{{ 'fin.col.date' | translate }}</th>
+                <th scope="col" class="c-type">{{ 'fin.col.type' | translate }}</th>
+                <th scope="col">{{ 'fin.col.flow' | translate }}</th>
+                <th scope="col" class="c-amt">{{ 'fin.col.amount' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of d.recent; track e.id) {
+                <tr (click)="launcher.openDrawer(e.id)">
+                  <td class="c-date">
+                    <button
+                      type="button"
+                      class="row-btn"
+                      (click)="$event.stopPropagation(); launcher.openDrawer(e.id)"
+                    >
+                      <b>{{ text.day(e.occurredOn) }}</b>
+                      <small>{{ text.time(e.createdAt) }}</small>
+                    </button>
+                  </td>
+                  <td><app-fin-type-tag [type]="e.type" /></td>
+                  <td class="c-flow"><app-fin-flow-line [entry]="e" /></td>
+                  <td class="c-amt">
+                    <span [class]="entryClass(e)">{{ text.entryAmount(e) }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+    </div>
+  }
+}

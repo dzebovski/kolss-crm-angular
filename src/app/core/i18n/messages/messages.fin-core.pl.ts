@@ -109,6 +109,13 @@ export const finCoreMessagesPl: Record<FinCoreMessageKey, string> = {
   'fin.overview.emptyHint':
     'Zaimportuj pierwszy wyciąg lub dodaj wpis. Salda, właściciele i raporty wypełniają się z wpisów.',
   'fin.overview.errorTitle': 'Nie udało się wczytać sald',
+  'fin.overview.capStatement': 'Wyciąg {date} · import {at}',
+  'fin.overview.capImported': 'Import {at}',
+  'fin.overview.capLastEntry': 'Ostatni wpis {at}',
+  'fin.overview.capCounted': 'przeliczono {date}',
+  'fin.overview.capNothing': 'Brak wpisów',
+  'fin.overview.creditUsed': 'Wykorzystany kredyt',
+  'fin.overview.attention': 'Wymaga uwagi',
   'fin.col.date': 'Data',
   'fin.col.type': 'Typ',
   'fin.col.flow': 'Skąd → dokąd',

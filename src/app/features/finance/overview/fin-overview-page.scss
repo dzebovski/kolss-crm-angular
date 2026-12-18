@@ -1,0 +1,257 @@
+@use '../ui/fin';
+@use '../../../../styles/v2/interactive';
+
+// Main board: 28/40/48 page padding, 16 px gaps, 4 tiles in auto-fit 240 px columns,
+// "This month" card max 380 px next to the recent-entries table.
+@include fin.skeleton-keyframes;
+
+:host {
+  @include fin.page;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+:host(.is-mobile) {
+  padding: 0;
+}
+
+.head {
+  @include fin.page-head;
+
+  h1 {
+    @include fin.page-title;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  a,
+  button {
+    gap: 6px;
+  }
+}
+
+.updated {
+  margin: -6px 0 0;
+  color: var(--v2-muted);
+  font-size: 13px;
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--v2-danger-line, #f1c5c0);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-danger-bg);
+  color: var(--v2-danger);
+  font-size: 14px;
+}
+
+.alert__text {
+  flex-grow: 1;
+  color: var(--v2-ink-2);
+
+  b {
+    color: var(--v2-danger);
+    font-weight: 600;
+  }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  @include fin.card;
+}
+
+.skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.skel {
+  @include fin.skeleton;
+}
+
+.skel--big {
+  height: 24px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  h2 {
+    @include fin.card-title;
+  }
+}
+
+.card-head--pad {
+  padding: 16px 20px 8px;
+}
+
+.muted {
+  color: var(--v2-muted);
+  font-size: 13px;
+}
+
+.month {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 380px;
+  padding: 20px;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--v2-line-soft);
+}
+
+.line--last {
+  border-bottom: 0;
+}
+
+.line__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 500;
+
+  small {
+    color: var(--v2-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+}
+
+.line__amt {
+  @include fin.mono;
+
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.attention {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+}
+
+.pill {
+  @include fin.tag(progress);
+
+  text-decoration: none;
+
+  @include interactive.states(surface);
+}
+
+.link {
+  margin-top: 4px;
+  color: var(--v2-ink);
+  font-size: 13px;
+  font-weight: 500;
+
+  @include interactive.states(link);
+}
+
+.recent {
+  flex: 3 1 600px;
+  min-width: 0;
+  padding: 0;
+  overflow-x: auto;
+
+  table {
+    @include fin.table;
+    @include fin.table-compact;
+
+    width: 100%;
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+}
+
+.c-date {
+  width: 15%;
+  white-space: nowrap;
+}
+
+.c-type {
+  width: 14%;
+}
+
+.c-flow {
+  max-width: 0;
+  overflow: hidden;
+}
+
+.c-amt {
+  width: 20%;
+  text-align: right;
+}
+
+.row-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  @include interactive.states(link);
+
+  b {
+    font-weight: 500;
+  }
+
+  small {
+    color: var(--v2-muted);
+    font-size: 12px;
+  }
+}
+
+.amt {
+  @include fin.mono;
+
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.amt--move {
+  color: var(--v2-ink-2);
+}

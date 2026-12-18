@@ -1,6 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { createGlobalPositionStrategy } from '@angular/cdk/overlay';
-import { inject, Injector, Service } from '@angular/core';
+import { DestroyRef, inject, Injector, Service, signal, type Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type { FinEntryListItem, FinEntryType, FinTemplate } from '@services/finance/finance.types';
@@ -8,6 +8,18 @@ import { V2DialogService } from '../v2/ui/dialog/v2-dialog.service';
 
 /** Phone layout of the Finance boards (Mobile page: 390 px; brief: ≤ 600 px). */
 export const FIN_MOBILE_QUERY = '(max-width: 600px)';
+
+/** Live `≤ 600 px` flag for screens that swap to their phone layout. Call in an injection context. */
+export function finMobileSignal(): Signal<boolean> {
+  const query = typeof matchMedia === 'function' ? matchMedia(FIN_MOBILE_QUERY) : null;
+  const value = signal(query?.matches ?? false);
+  if (query) {
+    const listener = (event: MediaQueryListEvent) => value.set(event.matches);
+    query.addEventListener('change', listener);
+    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', listener));
+  }
+  return value.asReadonly();
+}
 
 export interface FinAddOptions {
   readonly type?: FinEntryType;
