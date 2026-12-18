@@ -276,6 +276,11 @@ export const finCoreMessagesUk = {
   'fin.entry.sumEdit': '{acc} уже враховує цей запис. Збереження застосує лише різницю.',
   'fin.entry.sumAdjust': '{acc}: {now} зараз {sign} {amt} =',
   'fin.entry.cashNegative': 'Готівка піде нижче нуля. Зберегти все одно можна.',
+  'fin.entry.adjHint':
+    'Коригування · виправляє касу після перерахунку. Зазвичай створюється з «Перерахувати касу».',
+  'fin.entry.deleteConfirm': 'Видалити запис? Він лишиться в історії, сірим, і вийде з балансів.',
+  'fin.entry.keep': 'Залишити запис',
+  'fin.entry.deleteEntry': 'Видалити запис',
   'fin.entry.footNew': 'Зберігається як «Перевірити» · бухгалтер перевірить пізніше',
   'fin.entry.footEdit': 'Кожна зміна зберігається в історії запису',
   'fin.entry.cancelAdd': 'Скасувати',

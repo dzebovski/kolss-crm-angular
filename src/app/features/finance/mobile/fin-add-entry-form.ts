@@ -23,6 +23,7 @@ import {
 import { finInputText, finParseAmount } from '@domain/finance/fin-money';
 import type {
   FinCurrency,
+  FinEntryListItem,
   FinEntryType,
   FinPerson,
   FinTemplate,
@@ -62,6 +63,8 @@ export class FinAddEntryForm {
   readonly forPeriod = signal<string | null>(null);
   readonly occurredOn = linkedSignal(() => this.session.value()?.today ?? '');
   readonly comment = signal('');
+  /** Adjustments only: +1 more in the cash box, −1 less. */
+  readonly adjSign = signal<1 | -1>(1);
   readonly allCategories = signal(false);
 
   private readonly templates = computed(() => this.session.value()?.templates ?? []);
@@ -83,7 +86,7 @@ export class FinAddEntryForm {
     forPeriod: this.forPeriod(),
     occurredOn: this.occurredOn(),
     comment: this.comment(),
-    adjSign: null,
+    adjSign: this.type() === 'adjustment' ? this.adjSign() : null,
   }));
 
   readonly errors = computed(() => finValidateEntry(this.draft(), this.session.ruleContext()));
@@ -202,6 +205,25 @@ export class FinAddEntryForm {
 
   toggleCurrency(): void {
     this.currency.update((c) => (c === 'PLN' ? 'EUR' : 'PLN'));
+  }
+
+  /** Edit entry: every field from the saved entry. */
+  load(entry: FinEntryListItem): void {
+    this.type.set(entry.type);
+    this.amountText.set(finInputText(entry.amount));
+    this.currency.set(entry.currency);
+    this.rateText.set(entry.currency === 'EUR' ? finInputText(entry.rate) : '');
+    this.fromId.set(entry.from?.id ?? null);
+    this.toId.set(entry.to?.id ?? null);
+    this.categoryId.set(entry.category?.id ?? null);
+    this.personId.set(entry.person?.id ?? null);
+    this.personQuery.set(entry.person?.name ?? '');
+    this.projectId.set(entry.project?.id ?? null);
+    this.projectLineId.set(entry.projectLine?.id ?? null);
+    this.forPeriod.set(entry.forPeriod ? entry.forPeriod.slice(0, 7) : null);
+    this.occurredOn.set(entry.occurredOn);
+    this.comment.set(entry.comment ?? '');
+    this.adjSign.set(entry.adjSign ?? 1);
   }
 
   apply(template: FinTemplate): void {

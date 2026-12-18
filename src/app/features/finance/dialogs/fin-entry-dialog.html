@@ -1,0 +1,488 @@
+<app-v2-dialog
+  [title]="title()"
+  [subtitle]="subtitle()"
+  [saveLabel]="
+    saving()
+      ? ('fin.entry.saving' | translate)
+      : ((isEdit ? 'fin.entry.saveEdit' : 'fin.entry.save') | translate)
+  "
+  [cancelLabel]="(isEdit ? 'fin.entry.discard' : 'fin.entry.cancelAdd') | translate"
+  [saveDisabled]="saving() || preparing() || !ready()"
+  [hint]="hint()"
+  [invalid]="errorCount() > 0"
+  [errorCount]="errorCount()"
+  [hasUnsavedInput]="touched() && !saving()"
+  (invalidAttempt)="markSubmitted()"
+  (save)="save()"
+>
+  @if (isEdit && entry(); as e) {
+    <div class="edit-status"><app-fin-status-badge [status]="e.status" /></div>
+  }
+
+  @if (isEdit && detail.error()) {
+    <p class="note note--error" role="alert">{{ text.error(detail.error()) }}</p>
+  } @else if (!ready()) {
+    <div class="loading" aria-busy="true">
+      <span class="skel"></span><span class="skel skel--wide"></span><span class="skel"></span>
+    </div>
+  } @else {
+    <div class="body" (input)="touched.set(true)" (paste)="pasteReceipt($event)">
+      <div class="seg" role="group" [attr.aria-label]="'fin.entry.typeLabel' | translate">
+        @for (t of mainTypes; track t) {
+          <button type="button" [attr.aria-pressed]="form.type() === t" (click)="setType(t)">
+            {{ text.type(t) }}
+          </button>
+        }
+        <button
+          type="button"
+          class="seg__more"
+          [attr.aria-pressed]="form.type() === 'adjustment'"
+          (click)="setType('adjustment')"
+        >
+          {{ text.type('adjustment') }}
+        </button>
+      </div>
+      @if (form.type() === 'adjustment') {
+        <p class="hint">{{ 'fin.entry.adjHint' | translate }}</p>
+      }
+
+      <div class="row row--amount">
+        <div class="field field--grow" [attr.data-v2-invalid]="error('amount') ? '' : null">
+          <label class="label" for="fin-amt">{{ 'fin.entry.amount' | translate }}</label>
+          <div class="amount">
+            <input
+              #amt
+              id="fin-amt"
+              class="input input--amount"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="0,00"
+              cdkFocusInitial
+              [value]="form.amountText()"
+              [attr.aria-invalid]="!!error('amount')"
+              (input)="typeAmount(amt.value, amt)"
+            />
+            <span class="amount__cur">{{ form.currency() === 'EUR' ? '€' : 'zł' }}</span>
+          </div>
+          @if (error('amount'); as msg) {
+            <p class="msg msg--error">{{ msg }}</p>
+          } @else {
+            <p class="msg">{{ 'fin.entry.amountHint' | translate }}</p>
+          }
+        </div>
+        <div class="field field--cur">
+          <label class="label" for="fin-cur">{{ 'fin.field.currency' | translate }}</label>
+          <select
+            id="fin-cur"
+            class="select select--tall"
+            [value]="form.currency()"
+            (change)="setCurrency($any($event.target).value)"
+          >
+            <option value="PLN">PLN</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+      </div>
+
+      @if (form.currency() === 'EUR') {
+        <div class="row row--eur">
+          <div class="field field--rate" [attr.data-v2-invalid]="error('rate') ? '' : null">
+            <label class="label" for="fin-rate">{{ 'fin.entry.rate' | translate }}</label>
+            <input
+              #rate
+              id="fin-rate"
+              class="input mono"
+              inputmode="decimal"
+              [placeholder]="ratePlaceholder()"
+              [value]="form.rateText()"
+              (input)="form.rateText.set(rate.value)"
+            />
+            @if (error('rate'); as msg) {
+              <p class="msg msg--error">{{ msg }}</p>
+            } @else {
+              <p class="msg">{{ 'fin.entry.rateHint' | translate: { rate: ratePlaceholder() } }}</p>
+            }
+          </div>
+          <div class="field field--grow">
+            <span class="label">{{ 'fin.entry.inPln' | translate }}</span>
+            <div class="pln">{{ text.money(amountPln(), 'none') }}</div>
+            @if (eurLine()) {
+              <p class="msg">{{ 'fin.entry.shownAs' | translate: { line: eurLine() } }}</p>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="field" [attr.data-v2-invalid]="error('from') ? '' : null">
+        <span class="label">{{ 'fin.entry.from' | translate }}</span>
+        @if (form.type() === 'income') {
+          <div class="client">
+            <span class="client__chip"
+              ><app-fin-icon name="client" [size]="15" />{{
+                'fin.account.client' | translate
+              }}</span
+            >
+            <span class="hint">{{ 'fin.entry.fromClient' | translate }}</span>
+          </div>
+        } @else {
+          <div class="chips">
+            @for (a of form.fromOptions(); track a.id) {
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="form.fromId() === a.id"
+                (click)="form.pickFrom(a.id); touched.set(true)"
+              >
+                <app-fin-icon
+                  [name]="chipIcon(a)"
+                  [size]="15"
+                  [style.color]="
+                    form.fromId() === a.id || form.toId() === a.id ? null : chipColor(a)
+                  "
+                />{{ chipName(a) }}
+              </button>
+            }
+          </div>
+          @if (error('from'); as msg) {
+            <p class="msg msg--error">{{ msg }}</p>
+          }
+        }
+      </div>
+
+      @if (form.needsPaidBy()) {
+        <div class="paid-by" [attr.data-v2-invalid]="error('paidBy') ? '' : null">
+          <span class="label label--warn">{{
+            'fin.entry.paidByLabel' | translate: { owner: paidByOwner() }
+          }}</span>
+          <div class="chips">
+            @for (p of form.paidByOptions(); track p.id) {
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="form.personId() === p.id"
+                (click)="pickPerson(p)"
+              >
+                {{ p.name }}
+              </button>
+            }
+          </div>
+          @if (error('paidBy'); as msg) {
+            <p class="msg msg--error">{{ msg }}</p>
+          }
+        </div>
+      }
+
+      @if (form.showsCategory()) {
+        <div class="field" [attr.data-v2-invalid]="error('category') ? '' : null">
+          <span class="label">{{ 'fin.entry.category' | translate }}</span>
+          <div class="cats">
+            @for (c of form.categoryOptions(); track c.id) {
+              <button
+                type="button"
+                class="cat"
+                [attr.aria-pressed]="form.categoryId() === c.id"
+                (click)="form.pickCategory(c.id); touched.set(true)"
+              >
+                <app-fin-icon [name]="categoryIcon(c.code, c.icon)" [size]="16" />
+                <span>{{ text.categoryName(c) }}</span>
+              </button>
+            }
+          </div>
+          <div class="row-between">
+            @if (error('category'); as msg) {
+              <p class="msg msg--error">{{ msg }}</p>
+            } @else {
+              <p class="msg">{{ 'fin.entry.categoryHint' | translate }}</p>
+            }
+            @if (form.hasMoreCategories()) {
+              <button
+                type="button"
+                class="link"
+                (click)="form.allCategories.set(!form.allCategories())"
+              >
+                {{
+                  (form.allCategories() ? 'fin.entry.lessCategories' : 'fin.entry.allCategories')
+                    | translate
+                }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (form.needsTo()) {
+        <div class="field" [attr.data-v2-invalid]="error('to') ? '' : null">
+          <span class="label">{{ 'fin.entry.to' | translate }}</span>
+          <div class="chips">
+            @for (a of form.toOptions(); track a.id) {
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="form.toId() === a.id"
+                (click)="form.toId.set(a.id); touched.set(true)"
+              >
+                <app-fin-icon
+                  [name]="chipIcon(a)"
+                  [size]="15"
+                  [style.color]="
+                    form.fromId() === a.id || form.toId() === a.id ? null : chipColor(a)
+                  "
+                />{{ chipName(a) }}
+              </button>
+            }
+          </div>
+          @if (error('to'); as msg) {
+            <p class="msg msg--error">{{ msg }}</p>
+          } @else {
+            <p class="msg">
+              {{
+                (form.type() === 'transfer'
+                  ? 'fin.entry.toHintTransfer'
+                  : form.type() === 'income'
+                    ? 'fin.entry.toHintIncome'
+                    : 'fin.entry.toHintContribution'
+                ) | translate
+              }}
+            </p>
+          }
+        </div>
+      }
+
+      @if (form.type() === 'adjustment') {
+        <div class="field">
+          <span class="label">{{ 'fin.entry.adjSign' | translate }}</span>
+          <div class="chips">
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="form.adjSign() === 1"
+              (click)="form.adjSign.set(1)"
+            >
+              {{ 'fin.entry.adjPlus' | translate }}
+            </button>
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="form.adjSign() === -1"
+              (click)="form.adjSign.set(-1)"
+            >
+              {{ 'fin.entry.adjMinus' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (form.showsPerson() || form.type() === 'income' || form.type() === 'expense') {
+        <div class="grid2">
+          @if (form.showsPerson()) {
+            <div class="field">
+              <label class="label" for="fin-per">{{
+                (form.type() === 'income' ? 'fin.entry.paidFrom' : 'fin.entry.paidTo') | translate
+              }}</label>
+              <div class="search">
+                <app-fin-icon name="search" [size]="16" />
+                <input
+                  #per
+                  id="fin-per"
+                  class="input input--search"
+                  autocomplete="off"
+                  [placeholder]="'fin.entry.personPlaceholder' | translate"
+                  [value]="form.personQuery()"
+                  (input)="form.typePerson(per.value)"
+                />
+              </div>
+              <p class="msg">
+                {{
+                  (form.type() === 'income'
+                    ? 'fin.entry.personHintIncome'
+                    : 'fin.entry.personHintExpense'
+                  ) | translate
+                }}
+              </p>
+              @if (form.personSuggestions().length) {
+                <div class="recent">
+                  <span>{{ 'fin.entry.recent' | translate }}</span>
+                  @for (p of form.personSuggestions(); track p.id) {
+                    <button type="button" class="tag" (click)="pickPerson(p)">{{ p.name }}</button>
+                  }
+                </div>
+              }
+              <!-- TODO(finance): "+ New person or company" from the dialog (Admin › People has it). -->
+            </div>
+          }
+          <div class="field" [attr.data-v2-invalid]="error('project') ? '' : null">
+            <label class="label" for="fin-prj">{{
+              (form.type() === 'income' ? 'fin.entry.projectRequired' : 'fin.field.project')
+                | translate
+            }}</label>
+            <select
+              id="fin-prj"
+              class="select"
+              [value]="form.projectId() ?? ''"
+              [attr.aria-invalid]="!!error('project')"
+              (change)="form.pickProject($any($event.target).value); touched.set(true)"
+            >
+              <option value="">{{ 'fin.entry.noProject' | translate }}</option>
+              @for (p of session.projects(); track p.id) {
+                <option [value]="p.id">{{ p.crmCode ? p.crmCode + ' · ' : '' }}{{ p.name }}</option>
+              }
+            </select>
+            @if (error('project'); as msg) {
+              <p class="msg msg--error">{{ msg }}</p>
+            } @else {
+              <p class="msg">
+                {{
+                  (form.type() === 'income' ? 'fin.entry.projectHint' : 'fin.entry.projectOptional')
+                    | translate
+                }}
+              </p>
+            }
+            @if (form.projectLines().length) {
+              <select
+                class="select line"
+                [attr.aria-label]="'fin.field.projectLine' | translate"
+                [value]="form.projectLineId() ?? ''"
+                (change)="form.projectLineId.set($any($event.target).value || null)"
+              >
+                <option value="">{{ 'fin.entry.noLine' | translate }}</option>
+                @for (l of form.projectLines(); track l.id) {
+                  <option [value]="l.id">{{ l.name }}</option>
+                }
+              </select>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="grid-date">
+        @if (form.needsPeriod()) {
+          <div class="field" [attr.data-v2-invalid]="error('forPeriod') ? '' : null">
+            <label class="label" for="fin-period">{{ 'fin.entry.forPeriod' | translate }}</label>
+            <input
+              #period
+              id="fin-period"
+              type="month"
+              class="input"
+              [value]="form.forPeriod() ?? ''"
+              [attr.aria-invalid]="!!error('forPeriod')"
+              (change)="form.forPeriod.set(period.value || null)"
+            />
+            @if (error('forPeriod'); as msg) {
+              <p class="msg msg--error">{{ msg }}</p>
+            } @else {
+              <p class="msg">{{ 'fin.entry.forPeriodHint' | translate }}</p>
+            }
+          </div>
+        }
+        <div class="field" [attr.data-v2-invalid]="error('date') ? '' : null">
+          <label class="label" for="fin-dt">{{
+            (form.needsPeriod() ? 'fin.entry.paidOn' : 'fin.entry.date') | translate
+          }}</label>
+          <input
+            #dt
+            id="fin-dt"
+            type="date"
+            class="input"
+            [value]="form.occurredOn()"
+            [attr.aria-invalid]="!!error('date')"
+            (change)="form.occurredOn.set(dt.value)"
+          />
+          @if (error('date'); as msg) {
+            <p class="msg msg--error">{{ msg }}</p>
+          } @else {
+            <p class="msg">
+              {{ (form.needsPeriod() ? 'fin.entry.paidOnHint' : 'fin.entry.dateHint') | translate }}
+            </p>
+          }
+        </div>
+        <div class="field field--grow" [attr.data-v2-invalid]="error('comment') ? '' : null">
+          <label class="label" for="fin-cm">{{
+            (form.type() === 'adjustment' ? 'fin.entry.reason' : 'fin.entry.comment') | translate
+          }}</label>
+          <input
+            #cm
+            id="fin-cm"
+            class="input"
+            maxlength="1000"
+            [placeholder]="'fin.entry.commentPlaceholder' | translate"
+            [value]="form.comment()"
+            [attr.aria-invalid]="!!error('comment')"
+            (input)="form.comment.set(cm.value)"
+          />
+          @if (error('comment'); as msg) {
+            <p class="msg msg--error">{{ msg }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="receipt" (dragover)="$event.preventDefault()" (drop)="dropReceipt($event)">
+        <span class="receipt__icon"><app-fin-icon name="receipt" [size]="18" /></span>
+        <span class="receipt__text">
+          @if (receipt(); as file) {
+            <strong>{{ file.name }}</strong>
+            <span>{{ 'fin.common.receiptAttached' | translate }}</span>
+          } @else if (preparing()) {
+            <strong>{{ 'fin.entry.receipt' | translate }}</strong>
+            <span>{{ 'fin.entry.compressing' | translate }}</span>
+          } @else {
+            <strong>{{ 'fin.entry.receipt' | translate }}</strong>
+            <span>{{ 'fin.entry.receiptHint' | translate }}</span>
+          }
+          @if (receiptError(); as msg) {
+            <span class="msg msg--error">{{ msg }}</span>
+          }
+        </span>
+        @if (receipt()) {
+          <button type="button" appV2Button size="sm" (click)="receipt.set(null)">
+            {{ 'fin.entry.removeFile' | translate }}
+          </button>
+        } @else {
+          <label appV2Button size="sm" class="file-btn">
+            {{ 'fin.entry.chooseFile' | translate }}
+            <input
+              #file
+              type="file"
+              class="file-input"
+              accept="image/*,application/pdf"
+              (change)="pickReceipt(file)"
+            />
+          </label>
+        }
+      </div>
+
+      @if (summaryText(); as s) {
+        <div class="summary">
+          <app-fin-icon name="wallet" [size]="18" />
+          <span class="summary__text">
+            <span class="summary__title">{{ s.title }}</span>
+            <span>{{ s.text }}</span>
+          </span>
+          <span class="summary__amt">{{ s.amount }}</span>
+        </div>
+      }
+      @if (cashNegative()) {
+        <p class="warn">
+          <app-fin-icon name="alert" [size]="14" />{{ 'fin.entry.cashNegative' | translate }}
+        </p>
+      }
+
+      @if (isEdit && detail.value()?.permissions?.canDelete) {
+        @if (confirmDelete()) {
+          <div class="confirm-del" role="alert">
+            <span>{{ 'fin.entry.deleteConfirm' | translate }}</span>
+            <button type="button" appV2Button size="sm" (click)="confirmDelete.set(false)">
+              {{ 'fin.entry.keep' | translate }}
+            </button>
+            <button type="button" appV2Button size="sm" variant="danger" (click)="remove()">
+              {{ 'fin.entry.deleteEntry' | translate }}
+            </button>
+          </div>
+        } @else {
+          <button type="button" class="del" (click)="confirmDelete.set(true)">
+            <app-fin-icon name="trash" [size]="16" />{{ 'fin.common.delete' | translate }}
+          </button>
+        }
+      }
+    </div>
+  }
+</app-v2-dialog>

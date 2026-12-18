@@ -279,6 +279,12 @@ export const finCoreMessagesEn: Record<FinCoreMessageKey, string> = {
   'fin.entry.sumEdit': '{acc} already includes this entry. Saving applies only the difference.',
   'fin.entry.sumAdjust': '{acc}: {now} now {sign} {amt} =',
   'fin.entry.cashNegative': 'Cash would go below zero. You can still save.',
+  'fin.entry.adjHint':
+    'Adjustment · corrects the cash box after a count. Usually made from Count cash.',
+  'fin.entry.deleteConfirm':
+    'Delete this entry? It stays in history, greyed, and leaves the balances.',
+  'fin.entry.keep': 'Keep entry',
+  'fin.entry.deleteEntry': 'Delete entry',
   'fin.entry.footNew': 'Saves as To verify · the accountant checks it later',
   'fin.entry.footEdit': 'Every change is kept in the entry’s history',
   'fin.entry.cancelAdd': 'Cancel adding',

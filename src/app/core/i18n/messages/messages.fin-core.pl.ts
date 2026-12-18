@@ -278,6 +278,11 @@ export const finCoreMessagesPl: Record<FinCoreMessageKey, string> = {
   'fin.entry.sumEdit': '{acc} już uwzględnia ten wpis. Zapis zastosuje tylko różnicę.',
   'fin.entry.sumAdjust': '{acc}: {now} teraz {sign} {amt} =',
   'fin.entry.cashNegative': 'Gotówka spadnie poniżej zera. Nadal możesz zapisać.',
+  'fin.entry.adjHint':
+    'Korekta · poprawia kasę po przeliczeniu. Zwykle tworzona z „Przelicz kasę”.',
+  'fin.entry.deleteConfirm': 'Usunąć wpis? Zostanie w historii, wyszarzony, i zniknie z sald.',
+  'fin.entry.keep': 'Zostaw wpis',
+  'fin.entry.deleteEntry': 'Usuń wpis',
   'fin.entry.footNew': 'Zapisuje się jako „Do sprawdzenia” · księgowa sprawdzi później',
   'fin.entry.footEdit': 'Każda zmiana zostaje w historii wpisu',
   'fin.entry.cancelAdd': 'Anuluj',
