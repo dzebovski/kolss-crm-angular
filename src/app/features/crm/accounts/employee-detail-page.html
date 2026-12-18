@@ -141,6 +141,12 @@
           }
         </ul>
       </section>
+
+      <app-finance-access-card
+        [userId]="employee.id"
+        [role]="employee.financeRole ?? null"
+        (changed)="employeeResource.reload()"
+      />
     </div>
 
     <section class="leads-panel" aria-labelledby="employee-leads-title">

@@ -131,7 +131,12 @@
                 <small>{{ employee.id }}</small>
               </td>
               <td class="cell-truncate">{{ employee.email ?? '—' }}</td>
-              <td>{{ roleLabel(employee.role) }}</td>
+              <td>
+                {{ roleLabel(employee.role) }}
+                @if (financeBadge(employee); as badge) {
+                  <app-ui-badge class="fin-badge" tone="info">{{ badge }}</app-ui-badge>
+                }
+              </td>
               <td class="cell-truncate">{{ officeLabels(employee) }}</td>
               <td>
                 <app-ui-badge [tone]="statusTone(employee)">
@@ -186,7 +191,12 @@
                     <small>{{ employee.id }}</small>
                   </td>
                   <td class="cell-truncate">{{ employee.email ?? '—' }}</td>
-                  <td>{{ roleLabel(employee.role) }}</td>
+                  <td>
+                    {{ roleLabel(employee.role) }}
+                    @if (financeBadge(employee); as badge) {
+                      <app-ui-badge class="fin-badge" tone="info">{{ badge }}</app-ui-badge>
+                    }
+                  </td>
                   <td class="cell-truncate">{{ officeLabels(employee) }}</td>
                   <td>
                     <app-ui-badge [tone]="statusTone(employee)">
@@ -250,7 +260,12 @@
                 <small>{{ employee.id }}</small>
               </td>
               <td class="cell-truncate">{{ employee.email ?? '—' }}</td>
-              <td>{{ roleLabel(employee.role) }}</td>
+              <td>
+                {{ roleLabel(employee.role) }}
+                @if (financeBadge(employee); as badge) {
+                  <app-ui-badge class="fin-badge" tone="info">{{ badge }}</app-ui-badge>
+                }
+              </td>
               <td class="cell-truncate">{{ officeLabels(employee) }}</td>
               <td>
                 <app-ui-badge [tone]="statusTone(employee)">

@@ -23,6 +23,8 @@ export interface CrmEmployee {
   readonly status: 'active' | 'inactive';
   readonly createdAt: string;
   readonly lastActiveAt: string;
+  /** Finance portal role (`owner` for super admins), `null` = no access. */
+  readonly financeRole?: 'owner' | 'manager' | 'basic' | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -83,6 +85,14 @@ export class UsersService {
       status: row.profile.is_active ? 'active' : 'inactive',
       createdAt: row.profile.created_at,
       lastActiveAt: row.profile.updated_at,
+      financeRole: financeRoleOf(row),
     };
   }
+}
+
+/** `financeRole` of a `/v1/users` row (API 2.49.0); super admins are the implicit owner. */
+function financeRoleOf(row: AdminUserRow): CrmEmployee['financeRole'] {
+  const value = (row as { readonly financeRole?: unknown }).financeRole;
+  if (value === 'owner' || value === 'manager' || value === 'basic') return value;
+  return isSuperAdminRole(row.profile.role) ? 'owner' : null;
 }

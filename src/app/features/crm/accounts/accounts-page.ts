@@ -196,6 +196,20 @@ export class AccountsPage {
     return this.i18n.officeFilterLabel(code);
   }
 
+  /** "Finance · Manager" badge (super admins: Owner). */
+  protected financeBadge(employee: CrmEmployee): string {
+    const role = employee.financeRole;
+    if (!role) return '';
+    const label = this.i18n.t(
+      role === 'owner'
+        ? 'fin.role.owner'
+        : role === 'manager'
+          ? 'fin.role.manager'
+          : 'fin.role.basic',
+    );
+    return this.i18n.t('fin.access.badge', { role: label });
+  }
+
   protected statusTone(employee: CrmEmployee): UiBadgeTone {
     return employee.status === 'active' ? 'success' : 'warning';
   }

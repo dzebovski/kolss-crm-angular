@@ -26,6 +26,7 @@ import { UiIcon } from '@ui/icon/ui-icon';
 import { UiUser } from '@ui/user/ui-user';
 import { UiSelect, type UiSelectOption } from '@ui/form/ui-select';
 import { UiTextField } from '@ui/form/ui-text-field';
+import { FinanceAccessCard } from './finance-access-card';
 
 const SUPER_ADMIN_PERMISSIONS = [
   'accounts.permission.allOffices',
@@ -58,6 +59,7 @@ const OFFICE_MEMBER_PERMISSIONS = [
 @Component({
   selector: 'app-employee-detail-page',
   imports: [
+    FinanceAccessCard,
     RouterLink,
     TranslatePipe,
     UiAlert,
