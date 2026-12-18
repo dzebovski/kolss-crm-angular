@@ -7,7 +7,7 @@ import type {
   ShowroomVisitRow,
 } from '@services/leads.mapper';
 
-export const API_CONTRACT_VERSION = '2.48.0' as const;
+export const API_CONTRACT_VERSION = '2.49.0' as const;
 
 /** CRM v2 lead rating (`leads.rating`, OpenAPI `LeadRating`, 2.20.0). */
 export type LeadRating = 'cold' | 'medium' | 'hot';
@@ -259,6 +259,12 @@ export interface MeResponse {
     readonly canChangeLeadManager: boolean;
     /** HR portal admin (super admin), 2.45.0. Optional: an older API omits it (read as false). */
     readonly canManageHr?: boolean;
+    /** Finance portal (2.49.0): owner (super admin) or a finance member. Optional on an older API. */
+    readonly canViewFinance?: boolean;
+    /** Finance manager rights: owner or manager (2.49.0). */
+    readonly canManageFinance?: boolean;
+    /** `owner` | `manager` | `basic` | `null` (2.49.0). */
+    readonly financeRole?: 'owner' | 'manager' | 'basic' | null;
   };
 }
 
@@ -352,6 +358,8 @@ export interface AdminUserRow {
   readonly email: string;
   readonly profile: Profile;
   readonly offices: readonly Office[];
+  /** Finance portal role; `owner` for super admins, `null` = no access (2.49.0). */
+  readonly financeRole?: 'owner' | 'manager' | 'basic' | null;
 }
 
 export type AppointmentStatus = 'scheduled' | 'visited' | 'no_show' | 'canceled' | 'rescheduled';

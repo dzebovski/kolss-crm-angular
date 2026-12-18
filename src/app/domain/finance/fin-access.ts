@@ -10,9 +10,8 @@ export interface FinAccess {
 const ROLES: readonly FinRole[] = ['owner', 'manager', 'basic'];
 
 /**
- * Reads the finance flags from `/v1/me` permissions. The generated `MeResponse` type has no
- * finance fields until the lead syncs the client to 2.49.0, so they are read defensively;
- * anything missing means "no access" (never fail open).
+ * Reads the finance flags from `/v1/me` permissions (optional in `MeResponse`, 2.49.0), read
+ * defensively: anything missing or malformed means "no access" (never fail open).
  */
 export function finAccessFrom(permissions: object | null | undefined): FinAccess {
   const p = (permissions ?? {}) as Readonly<Record<string, unknown>>;

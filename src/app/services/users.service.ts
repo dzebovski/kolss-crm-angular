@@ -92,7 +92,5 @@ export class UsersService {
 
 /** `financeRole` of a `/v1/users` row (API 2.49.0); super admins are the implicit owner. */
 function financeRoleOf(row: AdminUserRow): CrmEmployee['financeRole'] {
-  const value = (row as { readonly financeRole?: unknown }).financeRole;
-  if (value === 'owner' || value === 'manager' || value === 'basic') return value;
-  return isSuperAdminRole(row.profile.role) ? 'owner' : null;
+  return row.financeRole ?? (isSuperAdminRole(row.profile.role) ? 'owner' : null);
 }
