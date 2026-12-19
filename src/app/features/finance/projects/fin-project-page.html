@@ -32,6 +32,23 @@
     </h1>
     <div class="pj-actions">
       @if (session.isManager()) {
+        <div
+          class="pj-seg"
+          role="group"
+          [attr.aria-label]="'fin.projects.statusSwitch' | translate"
+        >
+          @for (s of statuses; track s) {
+            <button
+              type="button"
+              class="pj-seg__btn"
+              [attr.aria-pressed]="p.status === s"
+              [disabled]="savingStatus()"
+              (click)="setStatus(s)"
+            >
+              {{ statusKey(s) | translate }}
+            </button>
+          }
+        </div>
         <button type="button" appV2Button (click)="editProject()">
           <app-fin-icon name="pencil" [size]="16" />{{ 'fin.projects.edit' | translate }}
         </button>
@@ -45,8 +62,38 @@
       <button type="button" appV2Button variant="primary" (click)="addEntry('expense')">
         <app-fin-icon name="plus" [size]="16" />{{ 'fin.projects.addExpense' | translate }}
       </button>
+      @if (session.isManager()) {
+        <button
+          type="button"
+          appV2Button
+          [attr.aria-expanded]="confirmDelete()"
+          (click)="confirmDelete.set(!confirmDelete())"
+        >
+          <app-fin-icon name="trash" [size]="16" />{{ 'fin.projects.delete' | translate }}
+        </button>
+      }
     </div>
   </div>
+  @if (confirmDelete()) {
+    <div class="pj-delete" role="alert">
+      <span>{{ 'fin.projects.deleteConfirm' | translate: { name: p.name } }}</span>
+      <span class="pj-delete__actions">
+        <button type="button" appV2Button size="sm" (click)="confirmDelete.set(false)">
+          {{ 'v2.dialog.cancel' | translate }}
+        </button>
+        <button
+          type="button"
+          appV2Button
+          size="sm"
+          variant="danger"
+          [disabled]="deletingProject()"
+          (click)="deleteProject()"
+        >
+          {{ 'fin.projects.delete' | translate }}
+        </button>
+      </span>
+    </div>
+  }
   <p class="pj-meta">{{ meta() }}</p>
 
   <div class="pj-kpis">

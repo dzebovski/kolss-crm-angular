@@ -6,7 +6,7 @@ import type { MessageKey } from '@core/i18n/messages';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { FIN_MINUS, finDigits, finEur } from '@domain/finance/fin-money';
 import {
-  FIN_PROJECT_STATUSES,
+  FIN_PROJECT_VISIBLE_STATUSES,
   finProjectStatusCounts,
   finProjectsTotals,
   finValueMinusSpent,
@@ -39,7 +39,7 @@ export class FinProjectsPage {
   protected readonly session = inject(FinSession);
   protected readonly text = inject(FinText);
 
-  protected readonly statuses = FIN_PROJECT_STATUSES;
+  protected readonly statuses = FIN_PROJECT_VISIBLE_STATUSES;
   protected readonly status = signal<FinProjectStatus>('active');
   protected readonly skeletonRows = [0, 1, 2];
 

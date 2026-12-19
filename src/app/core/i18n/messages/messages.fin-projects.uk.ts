@@ -4,7 +4,7 @@ export const finProjectsMessagesUk = {
   'fin.projects.new': 'Новий проєкт',
   'fin.projects.statusFilter': 'Статус проєкту',
   'fin.projects.status.active': 'Активний',
-  'fin.projects.status.done': 'Завершений',
+  'fin.projects.status.done': 'Закритий',
   'fin.projects.status.archived': 'В архіві',
   'fin.projects.col.project': 'Проєкт',
   'fin.projects.col.crmCode': 'Код CRM',
@@ -113,6 +113,12 @@ export const finProjectsMessagesUk = {
   'fin.projects.lineDialog.save': 'Зберегти рядок',
   'fin.projects.lineDialog.added': 'Рядок додано',
   'fin.projects.lineDialog.saved': 'Рядок збережено',
+  'fin.projects.statusSwitch': 'Статус проєкту',
+  'fin.projects.delete': 'Видалити проєкт',
+  'fin.projects.deleteConfirm':
+    'Проєкт «{name}» зникне зі списку. Записи й платежі, прив’язані до нього, не зміняться.',
+  'fin.projects.deleted': 'Проєкт прибрано зі списку',
+  'fin.projects.statusSaved': 'Статус: {status}',
 } as const;
 
 export type FinProjectsMessageKey = keyof typeof finProjectsMessagesUk;

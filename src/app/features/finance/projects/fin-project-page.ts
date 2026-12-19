@@ -1,14 +1,20 @@
 import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { KolssApiError } from '@core/api/generated/kolss-api.client';
 import type { MessageKey } from '@core/i18n/messages';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { FIN_MINUS, finDigits, finMoney } from '@domain/finance/fin-money';
-import { finLinesTotals, finLineUsedPct, finReceivedPct } from '@domain/finance/fin-projects-rules';
+import {
+  FIN_PROJECT_VISIBLE_STATUSES,
+  finLinesTotals,
+  finLineUsedPct,
+  finReceivedPct,
+} from '@domain/finance/fin-projects-rules';
 import { v2PluralCategory } from '@domain/v2/plural';
 import type { FinProjectDetail, FinProjectLine } from '@services/finance/fin-projects.types';
+import type { FinProjectStatus } from '@services/finance/finance.types';
 import { FinProjectsService } from '@services/finance/fin-projects.service';
 import { V2DialogService } from '../../v2/ui/dialog/v2-dialog.service';
 import { V2Button } from '../../v2/ui/v2-button';
@@ -44,6 +50,7 @@ type FinProjectTab = 'lines' | 'entries';
 })
 export class FinProjectPage {
   private readonly service = inject(FinProjectsService);
+  private readonly router = inject(Router);
   private readonly dialogs = inject(V2DialogService);
   private readonly launcher = inject(FinEntryLauncher);
   private readonly toast = inject(FinToastService);
@@ -56,6 +63,11 @@ export class FinProjectPage {
   protected readonly tab = signal<FinProjectTab>('lines');
   protected readonly confirmLineId = signal<string | null>(null);
   protected readonly deleting = signal(false);
+  protected readonly statuses = FIN_PROJECT_VISIBLE_STATUSES;
+  protected readonly savingStatus = signal(false);
+  /** Inline "Delete project?" bar under the header. */
+  protected readonly confirmDelete = signal(false);
+  protected readonly deletingProject = signal(false);
 
   protected readonly detail = resource({
     params: () => ({ id: this.projectId(), v: this.service.changes() }),
@@ -166,6 +178,42 @@ export class FinProjectPage {
       this.toast.show(this.text.error(error));
     } finally {
       this.deleting.set(false);
+    }
+  }
+
+  protected statusKey(status: FinProjectStatus): MessageKey {
+    return `fin.projects.status.${status}`;
+  }
+
+  protected async setStatus(status: FinProjectStatus): Promise<void> {
+    if (this.project()?.status === status || this.savingStatus()) return;
+    this.savingStatus.set(true);
+    try {
+      await this.service.update(this.projectId(), { status });
+      this.toast.show(
+        this.text.t('fin.projects.statusSaved', { status: this.text.t(this.statusKey(status)) }),
+      );
+    } catch (error) {
+      this.toast.show(this.text.error(error));
+    } finally {
+      this.savingStatus.set(false);
+    }
+  }
+
+  /**
+   * Delete = status `archived` (owner decision 2026-12-18): the project leaves the list and the
+   * entry pickers; its entries, lines and CRM links stay untouched.
+   */
+  protected async deleteProject(): Promise<void> {
+    if (this.deletingProject()) return;
+    this.deletingProject.set(true);
+    try {
+      await this.service.update(this.projectId(), { status: 'archived' });
+      this.toast.show(this.text.t('fin.projects.deleted'));
+      void this.router.navigate(['/finance/projects']);
+    } catch (error) {
+      this.toast.show(this.text.error(error));
+      this.deletingProject.set(false);
     }
   }
 

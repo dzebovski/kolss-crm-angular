@@ -45,6 +45,62 @@
 .pj-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// Active / Closed switch (owner decision 2026-12-18).
+.pj-seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-sunk);
+}
+
+.pj-seg__btn {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: calc(var(--v2-radius-md) - 2px);
+  background: none;
+  color: var(--v2-ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--v2-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+    color: var(--v2-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--v2-ink);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.pj-delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border: 1px solid #f1c5c0;
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-danger-bg);
+  color: var(--v2-ink-2);
+  font-size: 14px;
+}
+
+.pj-delete__actions {
+  display: flex;
   gap: 8px;
 }
 

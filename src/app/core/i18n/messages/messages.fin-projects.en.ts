@@ -6,7 +6,7 @@ export const finProjectsMessagesEn: Record<FinProjectsMessageKey, string> = {
   'fin.projects.new': 'New project',
   'fin.projects.statusFilter': 'Project status',
   'fin.projects.status.active': 'Active',
-  'fin.projects.status.done': 'Done',
+  'fin.projects.status.done': 'Closed',
   'fin.projects.status.archived': 'Archived',
   'fin.projects.col.project': 'Project',
   'fin.projects.col.crmCode': 'CRM code',
@@ -116,4 +116,10 @@ export const finProjectsMessagesEn: Record<FinProjectsMessageKey, string> = {
   'fin.projects.lineDialog.save': 'Save line',
   'fin.projects.lineDialog.added': 'Line added',
   'fin.projects.lineDialog.saved': 'Line saved',
+  'fin.projects.statusSwitch': 'Project status',
+  'fin.projects.delete': 'Delete project',
+  'fin.projects.deleteConfirm':
+    'Project “{name}” will disappear from the list. Entries and payments linked to it stay unchanged.',
+  'fin.projects.deleted': 'Project removed from the list',
+  'fin.projects.statusSaved': 'Status: {status}',
 };

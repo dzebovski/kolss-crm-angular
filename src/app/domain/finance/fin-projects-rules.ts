@@ -14,6 +14,13 @@ import { finParseAmount, finToPln, roundMoney } from './fin-money';
 
 export const FIN_PROJECT_STATUSES: readonly FinProjectStatus[] = ['active', 'done', 'archived'];
 
+/**
+ * Statuses the owner works with (2026-12-18): Active and Closed (`done`). `archived` means
+ * "deleted from the list" — set by Delete project, hidden from the list and the dialog; the
+ * project's entries are not touched.
+ */
+export const FIN_PROJECT_VISIBLE_STATUSES: readonly FinProjectStatus[] = ['active', 'done'];
+
 export const FIN_PROJECT_NAME_MAX = 160;
 export const FIN_PROJECT_LINE_NAME_MAX = 120;
 export const FIN_PROJECT_CRM_CODE_MAX = 20;

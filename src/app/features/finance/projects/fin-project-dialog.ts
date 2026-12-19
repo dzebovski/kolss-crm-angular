@@ -8,7 +8,7 @@ import {
   FIN_PROJECT_CRM_CODE_MAX,
   FIN_PROJECT_NAME_MAX,
   FIN_PROJECT_NOTE_MAX,
-  FIN_PROJECT_STATUSES,
+  FIN_PROJECT_VISIBLE_STATUSES,
   finDraftContractPln,
   finDraftErrorCount,
   finDraftPlanned,
@@ -60,7 +60,7 @@ export class FinProjectDialog {
 
   protected readonly isNew = !this.data.project;
   protected readonly currencies = CURRENCIES;
-  protected readonly statuses = FIN_PROJECT_STATUSES;
+  protected readonly statuses = FIN_PROJECT_VISIBLE_STATUSES;
   protected readonly nameMax = FIN_PROJECT_NAME_MAX;
   protected readonly crmMax = FIN_PROJECT_CRM_CODE_MAX;
   protected readonly noteMax = FIN_PROJECT_NOTE_MAX;
