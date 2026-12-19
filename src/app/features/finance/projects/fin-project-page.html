@@ -200,9 +200,17 @@
             <tbody>
               @for (line of lines(); track line.id) {
                 <tr>
-                  <th scope="row">{{ line.name }}</th>
+                  <th scope="row">
+                    {{ line.name }}
+                    @if (line.comment) {
+                      <small class="pj-line-comment">{{ line.comment }}</small>
+                    }
+                  </th>
                   <td class="num">
-                    <span class="mono">{{ num(line.planned) }}</span>
+                    <span class="mono">{{ num(plannedPln(line)) }}</span>
+                    @if (line.currency === 'EUR') {
+                      <small class="pj-line-eur">{{ eurNote(line) }}</small>
+                    }
                   </td>
                   <td class="num">
                     <span class="mono" [class.muted]="!line.actualPln">{{

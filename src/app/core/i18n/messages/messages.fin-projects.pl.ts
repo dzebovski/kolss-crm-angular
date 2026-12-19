@@ -122,4 +122,5 @@ export const finProjectsMessagesPl: Record<FinProjectsMessageKey, string> = {
     'Projekt „{name}” zniknie z listy. Wpisy i płatności powiązane z nim się nie zmienią.',
   'fin.projects.deleted': 'Projekt usunięto z listy',
   'fin.projects.statusSaved': 'Status: {status}',
+  'fin.projects.lineDialog.commentPlaceholder': 'Np. skąd cena albo co obejmuje',
 };

@@ -75,9 +75,17 @@ export function finReceivedPct(
 }
 
 /** Width of the "Used" bar, 0..100. A line with no plan but spending counts as full. */
-export function finLineUsedPct(line: Pick<FinProjectLine, 'planned' | 'actualPln'>): number {
-  if (line.planned <= 0) return line.actualPln > 0 ? 100 : 0;
-  return Math.max(0, Math.min(100, Math.round((line.actualPln / line.planned) * 100)));
+/** Planned amount in PLN (API 2.50.0 `plannedPln`; a PLN line on an older API = `planned`). */
+export function finLinePlannedPln(line: Pick<FinProjectLine, 'planned' | 'plannedPln'>): number {
+  return line.plannedPln ?? line.planned;
+}
+
+export function finLineUsedPct(
+  line: Pick<FinProjectLine, 'planned' | 'plannedPln' | 'actualPln'>,
+): number {
+  const planned = finLinePlannedPln(line);
+  if (planned <= 0) return line.actualPln > 0 ? 100 : 0;
+  return Math.max(0, Math.min(100, Math.round((line.actualPln / planned) * 100)));
 }
 
 export interface FinLinesTotals {
@@ -88,13 +96,13 @@ export interface FinLinesTotals {
 
 /** Footer of the budget lines table; `unassignedPln` (expenses without a line) adds to actual. */
 export function finLinesTotals(
-  lines: readonly Pick<FinProjectLine, 'planned' | 'actualPln'>[],
+  lines: readonly Pick<FinProjectLine, 'planned' | 'plannedPln' | 'actualPln'>[],
   unassignedPln = 0,
 ): FinLinesTotals {
   let planned = 0;
   let actual = unassignedPln;
   for (const line of lines) {
-    planned += line.planned;
+    planned += finLinePlannedPln(line);
     actual += line.actualPln;
   }
   return {

@@ -5,9 +5,10 @@ import { firstValueFrom } from 'rxjs';
 import { KolssApiError } from '@core/api/generated/kolss-api.client';
 import type { MessageKey } from '@core/i18n/messages';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { FIN_MINUS, finDigits, finMoney } from '@domain/finance/fin-money';
+import { FIN_MINUS, finDigits, finEur, finMoney, finRate } from '@domain/finance/fin-money';
 import {
   FIN_PROJECT_VISIBLE_STATUSES,
+  finLinePlannedPln,
   finLinesTotals,
   finLineUsedPct,
   finReceivedPct,
@@ -140,6 +141,15 @@ export class FinProjectPage {
   /** Table figure without the currency (`24 000,00`, `−250,00`). */
   protected num(value: number): string {
     return (value < 0 ? FIN_MINUS : '') + finDigits(value);
+  }
+
+  protected plannedPln(line: FinProjectLine): number {
+    return finLinePlannedPln(line);
+  }
+
+  /** `€1 000 × 4,44` under an EUR line's planned PLN. */
+  protected eurNote(line: FinProjectLine): string {
+    return `${finEur(line.planned)} × ${finRate(line.rate ?? 0)}`;
   }
 
   protected used(line: FinProjectLine): number {

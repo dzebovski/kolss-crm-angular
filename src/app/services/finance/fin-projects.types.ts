@@ -41,7 +41,13 @@ export interface FinProjectLine {
   readonly id: string;
   readonly name: string;
   readonly categoryId: string | null;
+  /** Amount in the line currency. */
   readonly planned: number;
+  /** 2.50.0: PLN / EUR, rate (1 for PLN), planned × rate, comment. */
+  readonly currency?: FinCurrency;
+  readonly rate?: number;
+  readonly plannedPln?: number;
+  readonly comment?: string | null;
   readonly sort: number;
   /** Σ expenses linked to the project + this line. */
   readonly actualPln: number;
@@ -67,6 +73,11 @@ export interface FinProjectsList {
 export interface FinProjectLineInput {
   readonly name: string;
   readonly planned: number;
+  readonly currency?: FinCurrency;
+  /** EUR only; the API uses the office EUR rate when it is missing. */
+  readonly rate?: number;
+  /** `''` clears it. */
+  readonly comment?: string | null;
   readonly categoryId?: string | null;
   readonly sort?: number;
 }

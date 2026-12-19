@@ -119,6 +119,7 @@ export const finProjectsMessagesUk = {
     'Проєкт «{name}» зникне зі списку. Записи й платежі, прив’язані до нього, не зміняться.',
   'fin.projects.deleted': 'Проєкт прибрано зі списку',
   'fin.projects.statusSaved': 'Статус: {status}',
+  'fin.projects.lineDialog.commentPlaceholder': 'Наприклад, звідки ціна або що входить',
 } as const;
 
 export type FinProjectsMessageKey = keyof typeof finProjectsMessagesUk;
