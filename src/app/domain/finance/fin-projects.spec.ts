@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  finApplyCrmLead,
   finDraftContractPln,
   finDraftErrorCount,
   finDraftPlanned,
@@ -155,5 +156,43 @@ describe('fin projects: New project draft (FIN-project-new board)', () => {
       startedOn: '2026-12-03',
       note: '',
     });
+  });
+});
+
+describe('finApplyCrmLead', () => {
+  const lead = {
+    code: 'w0257',
+    name: 'Anna Nowak',
+    crmProjectId: 'p1',
+    contract: { amount: 42000, currency: 'PLN', signedAt: null, number: null },
+  };
+
+  it('fills code, CRM project, placeholder name and an empty contract value', () => {
+    const { draft: d, filled } = finApplyCrmLead(
+      draft({ name: 'Gdańsk', contractValue: '0,00' }),
+      lead,
+      true,
+    );
+    expect(d.crmCode).toBe('w0257');
+    expect(d.crmProjectId).toBe('p1');
+    expect(d.name).toBe('Anna Nowak');
+    expect(d.contractValue).toBe('42 000,00');
+    expect(filled).toEqual(['code', 'name', 'contract']);
+  });
+
+  it('keeps a typed name, an existing contract value and skips UAH contracts', () => {
+    const typed = finApplyCrmLead(
+      draft({ name: 'Kuchnia', contractValue: '10 000,00' }),
+      lead,
+      false,
+    );
+    expect(typed.draft.name).toBe('Kuchnia');
+    expect(typed.draft.contractValue).toBe('10 000,00');
+    const uah = finApplyCrmLead(
+      draft({ name: 'X' }),
+      { ...lead, contract: { ...lead.contract, currency: 'UAH' } },
+      false,
+    );
+    expect(uah.filled).toEqual(['code']);
   });
 });

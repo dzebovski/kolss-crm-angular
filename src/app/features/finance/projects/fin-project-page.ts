@@ -29,6 +29,7 @@ import { FinProjectEntries } from './fin-project-entries';
 import { FinProjectDialog, type FinProjectDialogData } from './fin-project-dialog';
 import { FinProjectLineDialog, type FinProjectLineDialogData } from './fin-project-line-dialog';
 import { FinProjectStatusPill } from './fin-project-status';
+import { FinProjectSuggestions } from './fin-project-suggestions';
 
 type FinProjectTab = 'lines' | 'entries';
 
@@ -38,6 +39,7 @@ type FinProjectTab = 'lines' | 'entries';
 @Component({
   selector: 'app-fin-project-page',
   imports: [
+    FinProjectSuggestions,
     TranslatePipe,
     RouterLink,
     V2Button,

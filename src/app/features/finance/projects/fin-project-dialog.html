@@ -35,20 +35,55 @@
       />
     </app-v2-form-field>
     <div class="pd-grid">
-      <app-v2-form-field
-        [label]="'fin.projects.dialog.crmCode' | translate"
-        [hint]="'fin.projects.dialog.crmCodeHint' | translate"
-        [error]="err(errors().crmCode)"
-      >
-        <input
-          class="pd-mono"
-          placeholder="W0xxx"
-          autocomplete="off"
-          [attr.maxlength]="crmMax"
-          [value]="draft().crmCode"
-          (input)="set('crmCode', $any($event.target).value)"
-        />
-      </app-v2-form-field>
+      <div class="pd-crm">
+        <app-v2-form-field
+          [label]="'fin.projects.dialog.crmCode' | translate"
+          [hint]="crmFilledText() || ('fin.projects.crm.hint' | translate)"
+          [error]="err(errors().crmCode)"
+        >
+          <input
+            class="pd-mono"
+            placeholder="W0xxx"
+            autocomplete="off"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="pd-crm-list"
+            [attr.aria-expanded]="crmOpen()"
+            [attr.maxlength]="crmMax"
+            [value]="draft().crmCode"
+            (input)="typeCrmCode($any($event.target).value)"
+            (keydown.escape)="escapeCrm($event)"
+            (blur)="closeCrm()"
+          />
+        </app-v2-form-field>
+        @if (crmOpen()) {
+          <div class="pd-crm__list" id="pd-crm-list" role="listbox">
+            @if (crmSearching() && !crmResults().length) {
+              <p class="pd-crm__state">{{ 'fin.projects.crm.searching' | translate }}</p>
+            } @else if (crmEmpty()) {
+              <p class="pd-crm__state">{{ 'fin.projects.crm.nothing' | translate }}</p>
+            }
+            @for (lead of crmResults(); track lead.leadId) {
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                class="pd-crm__item"
+                (mousedown)="$event.preventDefault()"
+                (click)="pickCrmLead(lead)"
+              >
+                <span class="pd-crm__top">
+                  <b class="pd-mono">{{ lead.code }}</b>
+                  <span>{{ lead.name || '—' }}</span>
+                </span>
+                @if (crmLeadMeta(lead); as meta) {
+                  <small>{{ meta }}</small>
+                }
+              </button>
+            }
+          </div>
+        }
+      </div>
       <app-v2-form-field
         [label]="'fin.projects.dialog.startedOn' | translate"
         [error]="err(errors().startedOn, 'date')"

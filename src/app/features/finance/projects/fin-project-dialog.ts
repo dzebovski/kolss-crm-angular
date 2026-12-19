@@ -1,10 +1,12 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 
 import type { MessageKey } from '@core/i18n/messages';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { finMaskAmount, finMoney, finRate } from '@domain/finance/fin-money';
+import { finDigits, finMaskAmount, finMoney, finRate } from '@domain/finance/fin-money';
 import {
+  finApplyCrmLead,
+  type FinCrmFilled,
   FIN_PROJECT_CRM_CODE_MAX,
   FIN_PROJECT_NAME_MAX,
   FIN_PROJECT_NOTE_MAX,
@@ -21,7 +23,11 @@ import {
   type FinProjectLineDraft,
 } from '@domain/finance/fin-projects-rules';
 import type { FinCurrency, FinProjectStatus } from '@services/finance/finance.types';
-import type { FinProject, FinProjectDetail } from '@services/finance/fin-projects.types';
+import type {
+  FinCrmLead,
+  FinProject,
+  FinProjectDetail,
+} from '@services/finance/fin-projects.types';
 import { FinProjectsService } from '@services/finance/fin-projects.service';
 import { V2DialogShell } from '../../v2/ui/dialog/v2-dialog-shell';
 import { V2FormField } from '../../v2/ui/dialog/v2-form-field';
@@ -107,6 +113,97 @@ export class FinProjectDialog {
     });
   });
 
+  // ---- CRM lead search (F-D16): from 3 characters, read-only, fills code / name / contract ----
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private searchSeq = 0;
+  protected readonly crmResults = signal<readonly FinCrmLead[]>([]);
+  protected readonly crmOpen = signal(false);
+  protected readonly crmSearching = signal(false);
+  protected readonly crmFilled = signal<readonly FinCrmFilled[]>([]);
+  protected readonly crmEmpty = computed(
+    () => this.crmOpen() && !this.crmSearching() && this.crmResults().length === 0,
+  );
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.searchTimer && clearTimeout(this.searchTimer));
+  }
+
+  protected typeCrmCode(value: string): void {
+    this.draft.update((d) => ({ ...d, crmCode: value, crmProjectId: null }));
+    this.crmFilled.set([]);
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    const q = value.trim();
+    if (q.length < 3) {
+      this.crmOpen.set(false);
+      this.crmResults.set([]);
+      return;
+    }
+    this.searchTimer = setTimeout(() => void this.searchCrm(q), 250);
+  }
+
+  private async searchCrm(q: string): Promise<void> {
+    const seq = ++this.searchSeq;
+    this.crmSearching.set(true);
+    this.crmOpen.set(true);
+    try {
+      const { items } = await this.service.crmLeads(q);
+      if (seq === this.searchSeq) this.crmResults.set(items);
+    } catch {
+      if (seq === this.searchSeq) this.crmResults.set([]);
+    } finally {
+      if (seq === this.searchSeq) this.crmSearching.set(false);
+    }
+  }
+
+  protected pickCrmLead(lead: FinCrmLead): void {
+    const placeholder =
+      !!this.data.project?.note?.startsWith('Imported from Ledger') &&
+      this.draft().name.trim() === this.initial.name.trim();
+    const result = finApplyCrmLead(this.draft(), lead, placeholder);
+    this.draft.set(result.draft);
+    this.crmFilled.set(result.filled);
+    this.crmOpen.set(false);
+  }
+
+  /** Esc closes the list first, the dialog only when the list is closed. */
+  protected escapeCrm(event: Event): void {
+    if (!this.crmOpen()) return;
+    event.stopPropagation();
+    this.crmOpen.set(false);
+  }
+
+  protected closeCrm(): void {
+    // Let a click on a result land before the list closes.
+    setTimeout(() => this.crmOpen.set(false), 150);
+  }
+
+  protected crmLeadMeta(lead: FinCrmLead): string {
+    const parts: string[] = [];
+    if (lead.crmProjectId) parts.push(this.text.t('fin.projects.crm.hasProject'));
+    if (lead.contract) {
+      parts.push(
+        this.text.t('fin.projects.crm.contract', {
+          amount: `${finDigitsText(lead.contract.amount)} ${lead.contract.currency}`,
+        }),
+      );
+    }
+    if (lead.linkedProject && lead.linkedProject.id !== this.data.project?.id) {
+      parts.push(this.text.t('fin.projects.crm.usedBy', { name: lead.linkedProject.name }));
+    }
+    return parts.join(' · ');
+  }
+
+  protected readonly crmFilledText = computed(() => {
+    const filled = this.crmFilled().filter((f) => f !== 'code');
+    if (!this.crmFilled().length) return '';
+    if (!filled.length) return this.text.t('fin.projects.crm.linkedOnly');
+    return this.text.t('fin.projects.crm.filled', {
+      fields: filled
+        .map((f) => this.text.t(`fin.projects.crm.field.${f}` as MessageKey))
+        .join(', '),
+    });
+  });
+
   protected set<K extends keyof FinProjectDraft>(key: K, value: FinProjectDraft[K]): void {
     this.draft.update((d) => ({ ...d, [key]: value }));
   }
@@ -184,4 +281,8 @@ export class FinProjectDialog {
       this.saving.set(false);
     }
   }
+}
+
+function finDigitsText(value: number): string {
+  return finDigits(value, value % 1 === 0 ? 0 : 2);
 }

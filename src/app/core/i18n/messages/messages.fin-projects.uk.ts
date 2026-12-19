@@ -120,6 +120,24 @@ export const finProjectsMessagesUk = {
   'fin.projects.deleted': 'Проєкт прибрано зі списку',
   'fin.projects.statusSaved': 'Статус: {status}',
   'fin.projects.lineDialog.commentPlaceholder': 'Наприклад, звідки ціна або що входить',
+  'fin.projects.crm.hint': 'Введіть код або ім’я клієнта (від 3 символів) — знайдемо в CRM',
+  'fin.projects.crm.searching': 'Шукаємо в CRM…',
+  'fin.projects.crm.nothing': 'У CRM Варшави нічого не знайдено',
+  'fin.projects.crm.hasProject': 'є проєкт у CRM',
+  'fin.projects.crm.contract': 'договір {amount}',
+  'fin.projects.crm.usedBy': 'вже в проєкті «{name}»',
+  'fin.projects.crm.filled': 'З CRM заповнено: {fields}. Збережеться після «Зберегти»',
+  'fin.projects.crm.linkedOnly': 'Код із CRM підставлено. Збережеться після «Зберегти»',
+  'fin.projects.crm.field.name': 'назву',
+  'fin.projects.crm.field.contract': 'суму договору',
+  'fin.projects.suggest.title': 'Можливо, належать цьому проєкту',
+  'fin.projects.suggest.hint':
+    'Записи без проєкту, де в коментарі чи в банку згадано проєкт, код або клієнта. Відмітьте свої.',
+  'fin.projects.suggest.all': 'Вибрати всі',
+  'fin.projects.suggest.none': 'Зняти всі',
+  'fin.projects.suggest.link': 'Прив’язати вибрані ({n})',
+  'fin.projects.suggest.linked': 'Прив’язано записів: {n}',
+  'fin.projects.suggest.linkedSkipped': 'Прив’язано: {n}, пропущено: {skipped} (закритий місяць)',
 } as const;
 
 export type FinProjectsMessageKey = keyof typeof finProjectsMessagesUk;

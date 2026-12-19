@@ -132,6 +132,10 @@
     </section>
   </div>
 
+  @if (session.isManager()) {
+    <app-fin-project-suggestions [projectId]="p.id" />
+  }
+
   <div class="pj-tabs" role="tablist" [attr.aria-label]="'fin.projects.tabs' | translate">
     <button
       type="button"

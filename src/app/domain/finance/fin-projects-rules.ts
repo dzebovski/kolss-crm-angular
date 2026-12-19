@@ -1,5 +1,6 @@
 import type { FinCurrency, FinProjectStatus } from '@services/finance/finance.types';
 import type {
+  FinCrmLead,
   FinProject,
   FinProjectInput,
   FinProjectLine,
@@ -125,6 +126,8 @@ export interface FinProjectLineDraft {
 export interface FinProjectDraft {
   readonly name: string;
   readonly crmCode: string;
+  /** CRM project picked from the lead search (kept while the code is unchanged). */
+  readonly crmProjectId: string | null;
   /** `YYYY-MM-DD` or ''. */
   readonly startedOn: string;
   readonly contractValue: string;
@@ -158,6 +161,7 @@ export function finProjectDraftFrom(
   return {
     name: project?.name ?? '',
     crmCode: project?.crmCode ?? '',
+    crmProjectId: project?.crmProjectId ?? null,
     startedOn: project?.startedOn?.slice(0, 10) ?? '',
     contractValue: project ? finInputAmount(project.contractValue) : '',
     currency: project?.currency ?? 'PLN',
@@ -257,6 +261,7 @@ export function finProjectDraftToInput(draft: FinProjectDraft): FinProjectInput 
   return {
     name: draft.name.trim(),
     crmCode: draft.crmCode.trim() || null,
+    ...(draft.crmProjectId ? { crmProjectId: draft.crmProjectId } : {}),
     contractValue: validAmount(draft.contractValue) ?? 0,
     currency: draft.currency,
     status: draft.status,
@@ -271,10 +276,49 @@ export function finProjectDraftToPatch(draft: FinProjectDraft): FinProjectPatch 
   return {
     name: draft.name.trim(),
     crmCode: draft.crmCode.trim(),
+    ...(draft.crmProjectId ? { crmProjectId: draft.crmProjectId } : {}),
     contractValue: validAmount(draft.contractValue) ?? 0,
     currency: draft.currency,
     status: draft.status,
     startedOn: draft.startedOn,
     note: draft.note.trim(),
   };
+}
+
+/** What a picked CRM lead filled in (dialog note). */
+export type FinCrmFilled = 'code' | 'name' | 'contract';
+
+/**
+ * Applies a lead from the CRM search (F-D16): code and CRM project always; the name only when it
+ * is empty or still the imported one; the contract value + currency only when the lead has a
+ * signed PLN / EUR contract and the value is empty or 0. Nothing else changes.
+ */
+export function finApplyCrmLead(
+  draft: FinProjectDraft,
+  lead: Pick<FinCrmLead, 'code' | 'name' | 'crmProjectId' | 'contract'>,
+  nameIsPlaceholder: boolean,
+): { readonly draft: FinProjectDraft; readonly filled: readonly FinCrmFilled[] } {
+  const filled: FinCrmFilled[] = ['code'];
+  let next: FinProjectDraft = { ...draft, crmCode: lead.code, crmProjectId: lead.crmProjectId };
+  const leadName = lead.name?.trim() ?? '';
+  if (leadName && (!draft.name.trim() || nameIsPlaceholder)) {
+    next = { ...next, name: leadName.slice(0, FIN_PROJECT_NAME_MAX) };
+    filled.push('name');
+  }
+  const contract = lead.contract;
+  const current = validAmount(draft.contractValue) ?? 0;
+  if (
+    contract &&
+    contract.amount > 0 &&
+    (contract.currency === 'PLN' || contract.currency === 'EUR') &&
+    current === 0
+  ) {
+    next = {
+      ...next,
+      contractValue: finInputAmount(contract.amount),
+      currency: contract.currency,
+    };
+    filled.push('contract');
+  }
+  return { draft: next, filled };
 }

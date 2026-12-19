@@ -3,11 +3,13 @@ import { inject, Service } from '@angular/core';
 import { FinanceHttp } from './finance-http';
 import type { FinProjectStatus } from './finance.types';
 import type {
+  FinCrmLead,
   FinProjectDetail,
   FinProjectInput,
   FinProjectLineInput,
   FinProjectLinePatch,
   FinProjectPatch,
+  FinProjectSuggestions,
   FinProjectsList,
 } from './fin-projects.types';
 
@@ -23,6 +25,16 @@ export class FinProjectsService {
   /** All projects of the office (no `status` = every status). */
   list(status: readonly FinProjectStatus[] = []): Promise<FinProjectsList> {
     return this.http.get(BASE, { status });
+  }
+
+  /** CRM leads by code prefix or client name (min 3 characters, manager+). */
+  crmLeads(q: string): Promise<{ readonly items: readonly FinCrmLead[] }> {
+    return this.http.get('/v1/finance/crm-leads', { q });
+  }
+
+  /** Unlinked entries that mention the project, its code or client (manager+). */
+  suggestions(id: string): Promise<FinProjectSuggestions> {
+    return this.http.get(`${BASE}/${encodeURIComponent(id)}/suggestions`);
   }
 
   get(id: string): Promise<FinProjectDetail> {

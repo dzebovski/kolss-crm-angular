@@ -97,3 +97,31 @@ export interface FinProjectInput {
 
 /** PATCH: only the sent fields change; `''` / null clears crmCode, startedOn and note. */
 export type FinProjectPatch = Partial<Omit<FinProjectInput, 'lines'>>;
+
+/** `GET /v1/finance/crm-leads?q=` item (API 2.51.0): a CRM lead of the office, read-only. */
+export interface FinCrmLead {
+  readonly leadId: string;
+  /** Lead reference id (`w0257`). */
+  readonly code: string;
+  readonly name: string | null;
+  readonly clientStatus: string | null;
+  readonly v2Status: string | null;
+  /** The lead's CRM project, when it has one. */
+  readonly crmProjectId: string | null;
+  /** Latest signed contract with an amount. */
+  readonly contract: {
+    readonly amount: number;
+    readonly currency: string;
+    readonly signedAt: string | null;
+    readonly number: string | null;
+  } | null;
+  /** Finance project that already uses this code. */
+  readonly linkedProject: { readonly id: string; readonly name: string } | null;
+}
+
+/** `GET /v1/finance/projects/{id}/suggestions` (API 2.51.0). */
+export interface FinProjectSuggestions {
+  /** Words that were matched (folded: lower case, no Polish diacritics). */
+  readonly tokens: readonly string[];
+  readonly items: readonly FinEntryListItem[];
+}
