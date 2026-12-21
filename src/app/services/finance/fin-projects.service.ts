@@ -33,8 +33,23 @@ export class FinProjectsService {
   }
 
   /** Unlinked entries that mention the project, its code or client (manager+). */
-  suggestions(id: string): Promise<FinProjectSuggestions> {
-    return this.http.get(`${BASE}/${encodeURIComponent(id)}/suggestions`);
+  suggestions(id: string, skipped = false): Promise<FinProjectSuggestions> {
+    return this.http.get(
+      `${BASE}/${encodeURIComponent(id)}/suggestions`,
+      skipped ? { skipped: '1' } : {},
+    );
+  }
+
+  /** Skip entries from this project's suggestions for everyone, or restore them (manager+). */
+  setSuggestionSkips(
+    id: string,
+    entryIds: readonly string[],
+    skipped: boolean,
+  ): Promise<{ readonly changed: number }> {
+    return this.http.send('PUT', `${BASE}/${encodeURIComponent(id)}/suggestions/skips`, {
+      entryIds,
+      skipped,
+    });
   }
 
   get(id: string): Promise<FinProjectDetail> {

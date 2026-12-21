@@ -141,4 +141,16 @@ export const finProjectsMessagesPl: Record<FinProjectsMessageKey, string> = {
   'fin.projects.suggest.link': 'Przypisz zaznaczone ({n})',
   'fin.projects.suggest.linked': 'Przypisano wpisów: {n}',
   'fin.projects.suggest.linkedSkipped': 'Przypisano: {n}, pominięto: {skipped} (zamknięty miesiąc)',
+  'fin.projects.suggest.skip': 'Pomiń zaznaczone ({n})',
+  'fin.projects.suggest.skipOne': 'Pomiń',
+  'fin.projects.suggest.skipOneLabel': 'Pomiń wpis z {date} dla tego projektu',
+  'fin.projects.suggest.skippedDone': 'Pominięto: {n}. Nie będą już proponowane temu projektowi',
+  'fin.projects.suggest.showSkipped': 'Pominięte · {n}',
+  'fin.projects.suggest.skippedTitle': 'Pominięte dla tego projektu',
+  'fin.projects.suggest.skippedHint':
+    'Wpisy oznaczone jako „nie ten projekt”. Przywróć wpis, aby znów widzieć go w podpowiedziach.',
+  'fin.projects.suggest.back': 'Wróć do podpowiedzi',
+  'fin.projects.suggest.restore': 'Przywróć',
+  'fin.projects.suggest.restoreLabel': 'Przywróć wpis z {date} do podpowiedzi',
+  'fin.projects.suggest.restored': 'Wróciło do podpowiedzi: {n}',
 };

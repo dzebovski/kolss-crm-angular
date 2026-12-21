@@ -141,4 +141,17 @@ export const finProjectsMessagesEn: Record<FinProjectsMessageKey, string> = {
   'fin.projects.suggest.link': 'Link selected ({n})',
   'fin.projects.suggest.linked': 'Entries linked: {n}',
   'fin.projects.suggest.linkedSkipped': 'Linked: {n}, skipped: {skipped} (closed month)',
+  'fin.projects.suggest.skip': 'Skip selected ({n})',
+  'fin.projects.suggest.skipOne': 'Skip',
+  'fin.projects.suggest.skipOneLabel': 'Skip the entry of {date} for this project',
+  'fin.projects.suggest.skippedDone':
+    'Skipped: {n}. They will not be offered to this project again',
+  'fin.projects.suggest.showSkipped': 'Skipped · {n}',
+  'fin.projects.suggest.skippedTitle': 'Skipped for this project',
+  'fin.projects.suggest.skippedHint':
+    'Entries you marked as not this project. Restore one to see it in suggestions again.',
+  'fin.projects.suggest.back': 'Back to suggestions',
+  'fin.projects.suggest.restore': 'Restore',
+  'fin.projects.suggest.restoreLabel': 'Restore the entry of {date} to suggestions',
+  'fin.projects.suggest.restored': 'Back in suggestions: {n}',
 };

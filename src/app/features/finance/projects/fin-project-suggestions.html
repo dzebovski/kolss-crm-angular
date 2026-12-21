@@ -1,0 +1,123 @@
+@if (visible()) {
+  <section
+    class="ps"
+    [class.ps--skipped]="showSkipped()"
+    [attr.aria-label]="
+      (showSkipped() ? 'fin.projects.suggest.skippedTitle' : 'fin.projects.suggest.title')
+        | translate
+    "
+  >
+    <div class="ps__head">
+      @if (showSkipped()) {
+        <div class="ps__toggle ps__toggle--static">
+          <b>{{ 'fin.projects.suggest.skippedTitle' | translate }} · {{ items().length }}</b>
+          <span class="ps__hint">{{ 'fin.projects.suggest.skippedHint' | translate }}</span>
+        </div>
+        <div class="ps__actions">
+          <button type="button" appV2Button size="sm" (click)="setView(false)">
+            {{ 'fin.projects.suggest.back' | translate }}
+          </button>
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="ps__toggle"
+          [attr.aria-expanded]="open()"
+          (click)="open.set(!open())"
+        >
+          <b>{{ 'fin.projects.suggest.title' | translate }} · {{ items().length }}</b>
+          <span class="ps__hint">{{ 'fin.projects.suggest.hint' | translate }}</span>
+        </button>
+        <div class="ps__actions">
+          @if (skippedCount()) {
+            <button type="button" class="ps__skipped" (click)="setView(true)">
+              {{ 'fin.projects.suggest.showSkipped' | translate: { n: skippedCount() } }}
+            </button>
+          }
+          @if (open() && items().length) {
+            <button type="button" appV2Button size="sm" (click)="toggleAll()">
+              {{
+                (allSelected() ? 'fin.projects.suggest.none' : 'fin.projects.suggest.all')
+                  | translate
+              }}
+            </button>
+            <button
+              type="button"
+              appV2Button
+              size="sm"
+              [disabled]="!selected().size || busy()"
+              (click)="skip([...selected()])"
+            >
+              {{ 'fin.projects.suggest.skip' | translate: { n: selected().size } }}
+            </button>
+            <button
+              type="button"
+              appV2Button
+              size="sm"
+              variant="primary"
+              [disabled]="!selected().size || busy()"
+              (click)="link()"
+            >
+              {{ 'fin.projects.suggest.link' | translate: { n: selected().size } }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+    @if ((open() || showSkipped()) && items().length) {
+      <ul class="ps__list">
+        @for (e of items(); track e.id) {
+          <li class="ps__row">
+            @if (showSkipped()) {
+              <span aria-hidden="true"></span>
+              <span class="ps__date">{{ text.date(e.occurredOn) }}</span>
+            } @else {
+              <input
+                type="checkbox"
+                [id]="'ps-' + e.id"
+                [checked]="selected().has(e.id)"
+                (change)="toggle(e.id)"
+              />
+              <label class="ps__date" [for]="'ps-' + e.id">{{ text.date(e.occurredOn) }}</label>
+            }
+            <app-fin-type-tag [type]="e.type" />
+            <span class="ps__body">
+              <app-fin-flow-line [entry]="e" />
+              <button type="button" class="ps__comment" (click)="launcher.openDrawer(e.id)">
+                {{ e.comment || e.counterparty || '—' }}
+              </button>
+            </span>
+            <span class="ps__amt">{{ text.entryAmount(e) }}</span>
+            @if (showSkipped()) {
+              <button
+                type="button"
+                appV2Button
+                size="sm"
+                [disabled]="busy()"
+                [attr.aria-label]="
+                  'fin.projects.suggest.restoreLabel' | translate: { date: text.date(e.occurredOn) }
+                "
+                (click)="restore(e.id)"
+              >
+                {{ 'fin.projects.suggest.restore' | translate }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                appV2Button
+                size="sm"
+                [disabled]="busy()"
+                [attr.aria-label]="
+                  'fin.projects.suggest.skipOneLabel' | translate: { date: text.date(e.occurredOn) }
+                "
+                (click)="skip([e.id])"
+              >
+                {{ 'fin.projects.suggest.skipOne' | translate }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

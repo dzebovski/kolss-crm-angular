@@ -138,6 +138,18 @@ export const finProjectsMessagesUk = {
   'fin.projects.suggest.link': 'Прив’язати вибрані ({n})',
   'fin.projects.suggest.linked': 'Прив’язано записів: {n}',
   'fin.projects.suggest.linkedSkipped': 'Прив’язано: {n}, пропущено: {skipped} (закритий місяць)',
+  'fin.projects.suggest.skip': 'Пропустити вибрані ({n})',
+  'fin.projects.suggest.skipOne': 'Пропустити',
+  'fin.projects.suggest.skipOneLabel': 'Пропустити запис від {date} для цього проєкту',
+  'fin.projects.suggest.skippedDone': 'Пропущено: {n}. Цьому проєкту їх більше не пропонуватимемо',
+  'fin.projects.suggest.showSkipped': 'Пропущені · {n}',
+  'fin.projects.suggest.skippedTitle': 'Пропущені для цього проєкту',
+  'fin.projects.suggest.skippedHint':
+    'Записи, які ви позначили як «не цей проєкт». Поверніть запис, щоб знову бачити його в підказках.',
+  'fin.projects.suggest.back': 'Назад до підказок',
+  'fin.projects.suggest.restore': 'Повернути',
+  'fin.projects.suggest.restoreLabel': 'Повернути запис від {date} у підказки',
+  'fin.projects.suggest.restored': 'Повернуто в підказки: {n}',
 } as const;
 
 export type FinProjectsMessageKey = keyof typeof finProjectsMessagesUk;

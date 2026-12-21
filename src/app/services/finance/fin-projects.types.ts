@@ -119,9 +119,11 @@ export interface FinCrmLead {
   readonly linkedProject: { readonly id: string; readonly name: string } | null;
 }
 
-/** `GET /v1/finance/projects/{id}/suggestions` (API 2.51.0). */
+/** `GET /v1/finance/projects/{id}/suggestions[?skipped=1]` (API 2.51.0, skips 2.52.0). */
 export interface FinProjectSuggestions {
   /** Words that were matched (folded: lower case, no Polish diacritics). */
   readonly tokens: readonly string[];
   readonly items: readonly FinEntryListItem[];
+  /** Unlinked entries skipped for this project. */
+  readonly skippedCount: number;
 }
