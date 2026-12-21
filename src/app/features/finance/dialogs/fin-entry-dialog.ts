@@ -30,6 +30,8 @@ export interface FinEntryDialogData {
   readonly entryId?: string | null;
   readonly type?: FinEntryType;
   readonly projectId?: string | null;
+  /** Shown when `projectId` is not among the active projects (a closed project page). */
+  readonly projectLabel?: string | null;
   readonly template?: FinTemplate | null;
 }
 
@@ -234,6 +236,14 @@ export class FinEntryDialog {
   protected readonly paidByOwner = computed(() => {
     const from = this.session.accountById().get(this.form.fromId() ?? '');
     return from?.name.replace(/^Owner\s+/i, '') ?? '';
+  });
+
+  /** The opening project when the active-projects list does not hold it (closed project). */
+  protected readonly extraProject = computed(() => {
+    const id = this.data.projectId;
+    if (!id || this.form.projectId() !== id) return null;
+    if (this.session.projects().some((p) => p.id === id)) return null;
+    return { id, label: this.data.projectLabel || id };
   });
 
   constructor() {

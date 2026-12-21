@@ -24,6 +24,7 @@ export function finMobileSignal(): Signal<boolean> {
 export interface FinAddOptions {
   readonly type?: FinEntryType;
   readonly projectId?: string | null;
+  readonly projectLabel?: string | null;
   readonly template?: FinTemplate | null;
 }
 
@@ -55,6 +56,7 @@ export class FinEntryLauncher {
     const ref = this.dialogs.open<FinEntryListItem>(FinEntryDialog, {
       type: options.type,
       projectId: options.projectId ?? null,
+      projectLabel: options.projectLabel ?? null,
     });
     return (await firstValueFrom(ref.closed)) ?? null;
   }

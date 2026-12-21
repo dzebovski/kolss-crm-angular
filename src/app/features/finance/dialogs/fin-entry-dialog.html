@@ -322,9 +322,14 @@
               [attr.aria-invalid]="!!error('project')"
               (change)="form.pickProject($any($event.target).value); touched.set(true)"
             >
-              <option value="">{{ 'fin.entry.noProject' | translate }}</option>
+              <option value="" [selected]="!form.projectId()">{{ 'fin.entry.noProject' | translate }}</option>
+              @if (extraProject(); as extra) {
+                <option [value]="extra.id" selected>{{ extra.label }}</option>
+              }
               @for (p of session.projects(); track p.id) {
-                <option [value]="p.id">{{ p.crmCode ? p.crmCode + ' · ' : '' }}{{ p.name }}</option>
+                <option [value]="p.id" [selected]="form.projectId() === p.id">
+                  {{ p.crmCode ? p.crmCode + ' · ' : '' }}{{ p.name }}
+                </option>
               }
             </select>
             @if (error('project'); as msg) {

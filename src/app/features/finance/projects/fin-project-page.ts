@@ -230,6 +230,11 @@ export class FinProjectPage {
   }
 
   protected addEntry(type: 'expense' | 'income'): void {
-    void this.launcher.openAdd({ type, projectId: this.projectId() });
+    const p = this.project();
+    void this.launcher.openAdd({
+      type,
+      projectId: this.projectId(),
+      projectLabel: p ? (p.crmCode ? `${p.crmCode} · ` : '') + p.name : null,
+    });
   }
 }
