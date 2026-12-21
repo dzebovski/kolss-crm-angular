@@ -10,7 +10,8 @@ import { FinFlowLine } from '../ui/fin-flow-line';
 import { FinStatusBadge } from '../ui/fin-status-badge';
 import { FinTypeTag } from '../ui/fin-type-tag';
 
-// Entries tab of a project (FIN-project board): compact table, a row opens the entry drawer.
+// Entries tab of a project (FIN-project board): compact table. A row opens the Edit form for a
+// manager (owner decision 2026-12-21) and the read-only entry drawer for everyone else.
 @Component({
   selector: 'app-fin-project-entries',
   imports: [TranslatePipe, V2StatePanel, FinFlowLine, FinStatusBadge, FinTypeTag],
@@ -30,6 +31,7 @@ export class FinProjectEntries {
   }
 
   protected openEntry(entry: FinEntryListItem): void {
-    void this.launcher.openDrawer(entry.id);
+    if (this.session.isManager() && !entry.deletedAt) void this.launcher.openEdit(entry.id);
+    else void this.launcher.openDrawer(entry.id);
   }
 }
